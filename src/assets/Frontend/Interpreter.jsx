@@ -6,9 +6,9 @@ import "../../Css/Interpreter.css";
    Asol number boshao
 ------------------------------------------------------------------- */
 const CONTACT = {
-  phone: "+880 1234-567890",
-  phoneLink: "tel:+8801234567890",
-  whatsapp: "https://wa.me/8801234567890",
+  phone: "+8801335-14605",
+  phoneLink: "tel:+880133514605",
+  whatsapp: "https://wa.me/880133514605",
 };
 
 /* ---------------------------- DATA ----------------------------

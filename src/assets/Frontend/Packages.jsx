@@ -22,7 +22,7 @@ const packages = [
     icon: "heart",
     image: imgCardiology,
     items: ["Bypass Surgery", "Angioplasty", "Valve Replacement", "ECG & Echo"],
-    cost: "৳30,000 – ৳5 Lakhs",
+  
     link: "/packages/cardiac-care",
     popular: true,
   },
@@ -32,7 +32,7 @@ const packages = [
     icon: "ribbon",
     image: imgOncology,
     items: ["Chemotherapy", "Radiation Therapy", "Bone Marrow Transplant", "Tumor Surgery"],
-    cost: "৳3 Lakhs – ৳36 Lakhs",
+   
     link: "/packages/cancer-treatment",
   },
   {
@@ -41,7 +41,7 @@ const packages = [
     icon: "bone",
     image: imgOrtho,
     items: ["Knee Replacement", "Hip Replacement", "Spine Surgery", "Sports Injury"],
-    cost: "৳3 Lakhs – ৳8 Lakhs",
+   
     link: "/packages/knee-replacement",
   },
   {
@@ -50,7 +50,7 @@ const packages = [
     icon: "brain",
     image: imgNeurology,
     items: ["Brain Tumour Surgery", "Epilepsy Treatment", "Stroke Rehab", "Parkinson's Care"],
-    cost: "৳3 Lakhs – ৳25 Lakhs",
+
     link: null,
   },
   {
@@ -59,7 +59,7 @@ const packages = [
     icon: "eye",
     image: imgOphthalmology,
     items: ["LASIK Surgery", "Cataract Surgery", "Retina Treatment", "Glaucoma Care"],
-    cost: "৳30,000 – ৳1 Lakh",
+  
     link: null,
   },
   {
@@ -68,7 +68,7 @@ const packages = [
     icon: "female",
     image: imgFertility,
     items: ["IVF Treatment", "IUI", "Egg Freezing", "Surrogacy Support"],
-    cost: "৳2.5 Lakhs – ৳4 Lakhs",
+
     link: "/packages/ivf-fertility",
   },
 ];
@@ -193,13 +193,7 @@ const Packages = () => {
                     ))}
                   </ul>
 
-                  <div className="hpk-cost">
-                    <span className="hpk-cost-icon"><Icon name="wallet" size={18} /></span>
-                    <div>
-                      <small>Estimated cost (BDT)</small>
-                      <strong>{p.cost}</strong>
-                    </div>
-                  </div>
+                  
 
                   <div className="hpk-actions">
                     <Link to={to} className="hpk-btn">

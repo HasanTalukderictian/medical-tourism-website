@@ -4,8 +4,8 @@ import "../../Css/Contact.css";
 /* ---------------------------- DATA ---------------------------- */
 // Ei tothyo gulo tomar asol tothyo diye replace koro
 const contactInfo = {
-  phone: "+880 1700-000000",
-  whatsapp: "8801700000000", // country code soho, + ar space chara
+  phone: "+8801335-14605",
+  whatsapp: "880133514605", // country code soho, + ar space chara
   email: "info@akashbarimedical.com",
   address: "House 00, Road 00, Dhaka, Bangladesh",
   hours: "Sat - Thu: 9:00 AM - 8:00 PM",

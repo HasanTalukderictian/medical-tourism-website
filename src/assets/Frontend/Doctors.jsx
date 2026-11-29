@@ -6,10 +6,7 @@ import { doctors, doctorLink, allDocSpecialties, initials, HOTLINE, HOTLINE_LINK
 import { getHospital } from "./hospitalData";
 import { Icon, Star, Reveal, specialtyIcon } from "./HospitalUi";
 
-/* Route (App.jsx e):
-   <Route path="doctors" element={<Doctors />} />
-   <Route path="doctors/:slug" element={<DoctorsProfile />} />
-*/
+
 
 const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 

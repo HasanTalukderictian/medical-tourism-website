@@ -6,9 +6,9 @@ import { departments, countries, hospitals, getDoctors, packages, estimate, mone
    Asol number boshao
 ------------------------------------------------------------------- */
 const CONTACT = {
-  phone: "+880 1234-567890",
-  phoneLink: "tel:+8801234567890",
-  whatsapp: "https://wa.me/8801234567890",
+  phone: "+8801335-146058",
+  phoneLink: "tel:+8801335-146058",
+  whatsapp: "https://wa.me/8801335-146058",
 };
 
 /* Step gulo (chhobir moto) */

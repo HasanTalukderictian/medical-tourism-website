@@ -8,9 +8,9 @@ import "../../Css/Medicine.css";
    ===================================================== */
 
 const CONTACT = {
-  phone: "+880 1234-567890",
-  phoneLink: "tel:+8801234567890",
-  whatsapp: "https://wa.me/8801234567890",
+  phone: "+8801335-146058",
+  phoneLink: "tel:+880133514605",
+  whatsapp: "https://wa.me/880133514605",
 };
 
 /* 4 ta main promise (tomar business concept) */

@@ -26,8 +26,8 @@ const IMG = {
 
 /* ---------------------------- DATA ---------------------------- */
 // Shob text SAMPLE. Tomar asol service onujayi edit koro
-const HOTLINE = "+880 1XXX-XXXXXX"; // <-- tomar number dao
-const HOTLINE_LINK = "tel:+8801XXXXXXXXX";
+const HOTLINE = "+880133514605"; // <-- tomar number dao
+const HOTLINE_LINK = "tel:+880133514605";
 
 const stats = [
   { value: "24/7", label: "Patient pickup" },

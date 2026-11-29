@@ -5,11 +5,7 @@ import "../../Css/Hospital.css";
 import { hospitals, countries, getCountry, hospitalLink, allSpecialties, HOTLINE, HOTLINE_LINK } from "./hospitalData";
 import { Icon, Star, Pic, Reveal, specialtyIcon } from "./HospitalUi";
 
-/* Route gula (App.jsx e):
-   <Route path="/hospitals" element={<Hospital />} />
-   <Route path="/hospitals/:country" element={<Hospital />} />
-   <Route path="/hospitals/:country/:hospital" element={<HospitalDetails />} />
-*/
+
 
 const steps = [
   { icon: "doc", title: "Send your reports", text: "Share medical reports on WhatsApp or through our form." },

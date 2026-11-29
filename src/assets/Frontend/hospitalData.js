@@ -11,9 +11,9 @@
 export const slugify = (text) =>
     text.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-export const HOTLINE = "+880 1XXX-XXXXXX"; // <-- tomar number dao
-export const HOTLINE_LINK = "tel:+8801XXXXXXXXX";
-export const WHATSAPP_LINK = "https://wa.me/8801XXXXXXXXX";
+export const HOTLINE = "+8801335-14605"; // <-- tomar number dao
+export const HOTLINE_LINK = "tel:+880133514605";
+export const WHATSAPP_LINK = "https://wa.me/880133514605";
 
 const u = (id, w = 1200) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
 

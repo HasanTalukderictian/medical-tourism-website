@@ -6,8 +6,8 @@ import Air from "../Image/Medicalvisa/Air.jpeg";
 
 /* ---------------------------- DATA ---------------------------- */
 // Shob text SAMPLE. Tomar asol service onujayi edit koro
-const HOTLINE = "+880 1XXX-XXXXXX"; // <-- tomar emergency number dao
-const HOTLINE_LINK = "tel:+8801XXXXXXXXX";
+const HOTLINE = "+8801335-146058"; // <-- tomar emergency number dao
+const HOTLINE_LINK = "tel:+8801335146058";
 
 const heroPoints = ["Available 24 hours, 7 days a week", "Doctor and nurse on every flight", "Hospital-to-hospital transfer"];
 
