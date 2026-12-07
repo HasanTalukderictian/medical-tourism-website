@@ -1,0 +1,123 @@
+/* =====================================================
+   ADMIN > HOME > TREATMENT PACKAGES ("hpa-")
+   BannerAdmin.css ("bna-") ar OfferAdmin.css ("ofa-") er upor choto kichu jog
+   Rakhbe: src/assets/Backend/Css/HomePackagesAdmin.css
+   ===================================================== */
+
+
+/* ---------- Preview ---------- */
+
+.hpa-preview {
+    padding-bottom: 22px;
+}
+
+.hpa-preview-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    width: 100%;
+    max-width: 260px;
+    margin: 6px 0 2px;
+}
+
+.hpa-preview-cards i {
+    height: 46px;
+    border: 1px solid var(--bna-border);
+    border-radius: 8px;
+    background: linear-gradient(180deg, var(--bna-green-soft) 0 45%, #fff 45%);
+}
+
+.hpa-preview-note {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 5px;
+    max-width: 320px;
+    color: var(--bna-muted);
+    font-size: 11.5px !important;
+    text-align: left;
+}
+
+.hpa-preview-note svg {
+    flex: none;
+    margin-top: 2px;
+}
+
+.hpa-preview-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--bna-green);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* ---------- Card ---------- */
+
+.hpa-popular {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--bna-red);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(238, 49, 35, 0.3);
+}
+
+.hpa-title-text {
+    display: grid;
+    min-width: 0;
+}
+
+.hpa-title-text small {
+    color: var(--bna-muted);
+    font-size: 11.5px;
+}
+
+.hpa-items {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hpa-items li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+}
+
+.hpa-items li svg {
+    flex: none;
+    color: var(--bna-green);
+}
+
+.hpa-items .hpa-more {
+    padding-left: 17px;
+    color: var(--bna-muted);
+    font-size: 11.5px;
+}
+
+.ofa-link.hpa-link-quote {
+    color: var(--bna-muted);
+}
+
+
+/* ---------- Form ---------- */
+
+.hpa-popular-toggle {
+    margin-top: 2px;
+}
