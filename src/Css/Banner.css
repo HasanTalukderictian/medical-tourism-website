@@ -606,3 +606,28 @@ a.bn-card:hover .bn-card-go {
         animation: none;
     }
 }
+
+
+/* ===== API theke data ashar age content lukano (purono lekha jhilik dey na) ===== */
+
+.bn:not(.is-ready) .bn-in {
+    animation: none;
+    opacity: 0;
+}
+
+
+/* Contact card kom thakle grid thik rakhe */
+
+.bn-cards--2 {
+    grid-template-columns: 1fr 1fr;
+}
+
+.bn-cards--1 {
+    grid-template-columns: 1fr;
+}
+
+@media (max-width: 860px) {
+    .bn-cards--2 {
+        grid-template-columns: 1fr;
+    }
+}
