@@ -1,10 +1,18 @@
 /* Font: public/index.html e Poppins add korben (na thakle default sans-serif)
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap" rel="stylesheet"> */
 
+
+/* ---------- Color (shudhu ekhane bodlalei shob jaygay bodlabe) ---------- */
+
 .wk-section {
-    --wk-navy: #14214f;
-    --wk-ring: #1e2f6b;
+    --wk-navy: #06261a;
+    /* heading (gaar sobuj) */
+    --wk-ring: #016837;
+    /* circle border, dot, number badge (sobuj) */
     --wk-red: #e8202a;
+    /* underline */
+    --wk-soft: #dcefe4;
+    /* circle er bhitorer halka sobuj */
     background: #fff;
     padding: 56px 20px 72px;
     overflow: hidden;
@@ -107,7 +115,7 @@
     transform: translate(-50%, -50%);
     border: 0.7cqw solid var(--wk-ring);
     border-radius: 50%;
-    background: radial-gradient(circle at 50% 40%, #fff, #dfe3ea);
+    background: radial-gradient(circle at 50% 40%, #fff, var(--wk-soft));
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
     overflow: hidden;
     transition: transform 0.25s ease;
@@ -360,7 +368,7 @@
         height: 84px;
         border: 6px solid var(--wk-ring);
         border-radius: 50%;
-        background: radial-gradient(circle at 50% 40%, #fff, #dfe3ea);
+        background: radial-gradient(circle at 50% 40%, #fff, var(--wk-soft));
         box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
     }
     .wk-m-circle img {

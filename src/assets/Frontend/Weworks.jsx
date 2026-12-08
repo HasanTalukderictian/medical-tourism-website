@@ -21,6 +21,9 @@ import step8 from '../Image/works/process-icon-8.jpg';
 const W = 1010;
 const H = 600;
 
+// Brand red (heart ar shield decoration er jonno)
+const BRAND_RED = '#e8202a';
+
 const steps = [
     { no: 1, title: 'Previous Report', text: 'Submit your previous medical history and checkup reports to us.', img: step1, c: [152, 392], dot: [153, 475], badge: [153, 544], t: [16, 508] },
     { no: 2, title: 'Report Analysis', text: 'We will analyze your submitted report with a team doctors.', img: step2, c: [252, 485], dot: [252, 403], badge: [252, 186], t: [280, 156] },
@@ -105,26 +108,34 @@ const Weworks = () => {
                 {/* ===== Desktop: winding road ===== */}
                 <div className="wk-stage-wrap">
                     <div ref={stageRef} className={`wk-stage ${stageVisible ? 'in-view' : ''}`}>
-                        {/* Decoration */}
+                        {/* Heart + majhe heartbeat line (brand red) */}
                         <svg className="wk-deco wk-deco--heart" viewBox="0 0 140 120" aria-hidden="true">
                             <path
                                 d="M70 112 C20 70 8 45 8 30 C8 14 21 6 35 6 C50 6 62 15 70 28 C78 15 90 6 105 6 C119 6 132 14 132 30 C132 45 120 70 70 112Z"
                                 fill="none"
-                                stroke="#f6cfd0"
+                                stroke={BRAND_RED}
                                 strokeWidth="7"
                                 strokeLinejoin="round"
                             />
-                            <path d="M0 55 H30" stroke="#d6d6d6" strokeWidth="5" strokeLinecap="round" />
+                            <polyline
+                                points="0,60 42,60 50,48 58,76 68,40 78,70 86,60 104,60"
+                                fill="none"
+                                stroke={BRAND_RED}
+                                strokeWidth="5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            />
                         </svg>
+
+                        {/* Shield (brand red) */}
                         <svg className="wk-deco wk-deco--shield" viewBox="0 0 200 190" aria-hidden="true">
                             <path
                                 d="M100 8 L170 30 V90 C170 135 140 165 100 182 C60 165 30 135 30 90 V30 Z"
-                                fill="#e6f0fb"
-                                stroke="#d3dbe6"
+                                fill="#fde3e4"
+                                stroke={BRAND_RED}
                                 strokeWidth="4"
                             />
-                            <path d="M100 55 V125 M65 90 H135" stroke="#fff" strokeWidth="22" strokeLinecap="butt" />
-                            <path d="M100 55 V125 M65 90 H135" stroke="#cfdcec" strokeWidth="2" opacity="0" />
+                            <path d="M100 55 V125 M65 90 H135" stroke={BRAND_RED} strokeWidth="22" strokeLinecap="butt" />
                         </svg>
 
                         {/* Road */}
