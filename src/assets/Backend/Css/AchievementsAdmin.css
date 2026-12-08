@@ -1,0 +1,231 @@
+/* =====================================================
+   ADMIN > HOME > ACHIEVEMENTS ("aca-")
+   BannerAdmin.css ("bna-") ar OfferAdmin.css ("ofa-") er upor choto kichu jog
+   Rakhbe: src/assets/Backend/Css/AchievementsAdmin.css
+   ===================================================== */
+
+
+/* ---------- Preview ---------- */
+
+.aca-preview {
+    padding-bottom: 24px;
+}
+
+.aca-preview-eyebrow {
+    color: var(--bna-red);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.aca-preview-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.aca-preview-stats span {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-width: 66px;
+    padding: 8px 6px;
+    border: 1px solid var(--bna-border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--bna-red);
+}
+
+.aca-preview-stats b {
+    color: var(--bna-heading);
+    font-size: 13px;
+    line-height: 1.1;
+}
+
+.aca-preview-stats small {
+    max-width: 80px;
+    overflow: hidden;
+    color: var(--bna-muted);
+    font-size: 10px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+
+/* ---------- Card grid ---------- */
+
+.aca-hint {
+    margin: 0 0 14px;
+}
+
+.aca-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px;
+}
+
+.aca-item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--bna-border);
+    border-radius: 16px;
+    background: #fff;
+    cursor: grab;
+    transition: box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+
+.aca-item:hover {
+    box-shadow: 0 14px 32px rgba(1, 104, 55, 0.12);
+}
+
+.aca-item.is-dragging {
+    opacity: 0.45;
+    transform: scale(0.97);
+}
+
+.aca-item.is-off .aca-stat {
+    opacity: 0.5;
+    filter: grayscale(0.8);
+}
+
+.aca-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 12px 0;
+}
+
+
+/* Pill ta ekhane absolute na */
+
+.aca-top .bna-pill {
+    position: static;
+}
+
+.aca-no {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--bna-soft);
+    color: var(--bna-heading);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.aca-stat {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 18px 16px 20px;
+    transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.aca-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: #fdecec;
+    color: var(--bna-red);
+}
+
+.aca-info {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.aca-info strong {
+    color: var(--bna-heading);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.aca-info strong sup {
+    margin-left: 1px;
+    color: var(--bna-red);
+    font-size: 0.6em;
+}
+
+.aca-info span {
+    color: var(--bna-muted);
+    font-size: 13px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.aca-busy {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.aca-add {
+    min-height: 190px;
+}
+
+
+/* ---------- Modal form ---------- */
+
+.bna-modal.aca-modal {
+    max-width: 680px;
+}
+
+.aca-form-top {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.aca-form-preview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 22px 18px;
+    border: 1px dashed var(--bna-border);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #f3faf6 0%, #fff 100%);
+}
+
+.aca-form-preview .aca-icon {
+    width: 66px;
+    height: 66px;
+}
+
+.aca-num-row {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 700px) {
+    .aca-form-top {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .aca-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .aca-add {
+        min-height: 130px;
+    }
+}
