@@ -9,7 +9,7 @@ import "../Backend/Css/HomeAdmin.css";
    /admin/company            -> /admin/company/about e chole jay (App.jsx e)
    /admin/company/about      -> CompanyAbout.jsx
    /admin/company/team       -> AdminTeam.jsx
-   /admin/company/partners   -> AdminPartner.jsx
+   /admin/company/sisters    -> AdminSister.jsx
 
    Notun page add korte:
    1. Nicher COMPANY_SECTIONS e ekta line add koro
@@ -18,7 +18,7 @@ import "../Backend/Css/HomeAdmin.css";
 export const COMPANY_SECTIONS = [
   { path: "about", site: "/about", label: "About Us", icon: "info" },
   { path: "team", site: "/team", label: "Team", icon: "team" },
-  { path: "partners", site: "/", label: "Partners", icon: "handshake" },
+  { path: "sisters", site: "/sister-concern", label: "Sister Concerns", icon: "handshake" },
 ];
 
 /* ---------- Icons ---------- */
@@ -67,7 +67,7 @@ const AdminCompany = () => {
             <Icon name="building" size={15} /> Website Pages
           </span>
           <h2>Company</h2>
-          <p>Manage the About Us, Team and Partners pages. Pick a page below to edit it.</p>
+          <p>Manage the About Us, Team and Sister Concerns pages. Pick a page below to edit it.</p>
         </div>
         <a href={current ? current.site : "/"} target="_blank" rel="noopener noreferrer" className="hma-btn hma-btn--ghost">
           <Icon name="globe" size={17} /> View on website

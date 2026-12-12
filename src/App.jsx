@@ -78,6 +78,7 @@ import CompanyAbout from './assets/Backend/CompanyAbout';
 import AdminCompany from './assets/Backend/AdminCompany';
 import AdminTeam from './assets/Backend/AdminTeam';
 import AdminPartner from './assets/Backend/AdminPartner';
+import AdminSister from './assets/Backend/AdminSister';
 
 function Services() {
     return <h2>Services Page</h2>;
@@ -223,7 +224,7 @@ function App() {
                         <Route index element={<Navigate to="about" replace />} />
                         <Route path="about" element={<CompanyAbout />} />
                         <Route path="team" element={<AdminTeam />} />
-                        <Route path="partners" element={<AdminPartner />} />
+                        <Route path="sisters" element={<AdminSister />} />
                     </Route>
 
 

@@ -1,0 +1,364 @@
+/* =====================================================
+   ADMIN > COMPANY > SISTER CONCERNS ("asc-")
+   BannerAdmin.css ("bna-"), OfferAdmin.css ("ofa-") ar AboutAdmin.css ("aba-") er upor choto kichu jog
+   Rakhbe: src/assets/Backend/Css/SisterAdmin.css
+   ===================================================== */
+
+.asc-three {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+}
+
+.asc-two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+}
+
+.asc-group-hint {
+    margin: -6px 0 0;
+    color: var(--bna-muted);
+    font-size: 13px;
+}
+
+
+/* ---------- Logo (website er moto: chobi ba initials) ---------- */
+
+.asc-logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid var(--bna-border);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--c, var(--bna-green));
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
+.asc-logo img {
+    width: 100%;
+    height: 100%;
+    padding: 5px;
+    object-fit: contain;
+}
+
+.asc-logo--md {
+    width: 52px;
+    height: 52px;
+    font-size: 16px;
+}
+
+.asc-logo--lg {
+    width: 64px;
+    height: 64px;
+    font-size: 20px;
+}
+
+
+/* ---------- Company card ---------- */
+
+.aba-items--companies {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.asc-company {
+    display: flex;
+    gap: 12px;
+    min-width: 0;
+}
+
+.asc-company-text {
+    display: grid;
+    gap: 3px;
+    align-content: start;
+    min-width: 0;
+}
+
+.asc-company-text strong {
+    color: var(--bna-heading);
+    font-size: 15px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.asc-company-text small {
+    color: var(--bna-text);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.asc-site {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    color: var(--bna-green-dark);
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.asc-site svg {
+    flex: none;
+}
+
+.asc-site.is-none {
+    color: var(--bna-muted);
+}
+
+.asc-head {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #fff4d6;
+    color: #8a5a00;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.asc-auto {
+    margin-top: 4px;
+    color: var(--bna-green-dark);
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 600;
+}
+
+.asc-by {
+    color: var(--bna-green-dark);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* ---------- Company form ---------- */
+
+.bna-modal.asc-modal--lg {
+    max-width: 900px;
+}
+
+.asc-preview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px dashed var(--bna-border);
+    border-left: 4px solid var(--c, var(--bna-green));
+    border-radius: 14px;
+    background: var(--bna-soft);
+}
+
+.asc-preview>div {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.asc-preview strong {
+    color: var(--bna-heading);
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.asc-preview small {
+    color: var(--bna-text);
+    font-size: 13px;
+}
+
+.asc-role {
+    justify-self: start;
+    margin-top: 2px;
+    color: var(--bna-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.asc-form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 230px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.asc-form-media,
+.asc-form-fields {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.asc-image--square .aba-image-box {
+    width: 140px;
+    aspect-ratio: 1 / 1;
+}
+
+.asc-image--square .aba-image-box img {
+    padding: 10px;
+    object-fit: contain;
+    background: #fff;
+}
+
+.asc-image--wide .aba-image-box {
+    aspect-ratio: 16 / 10;
+}
+
+.asc-color {
+    display: flex;
+    gap: 8px;
+}
+
+.asc-color input[type="color"] {
+    flex: none;
+    width: 46px;
+    height: 44px;
+    padding: 3px;
+    border: 1px solid var(--bna-border);
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.asc-color input:not([type="color"]) {
+    flex: 1;
+    min-width: 0;
+}
+
+.asc-site-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.asc-site-modes button {
+    padding: 9px 14px;
+    border: 1px solid var(--bna-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--bna-text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.asc-site-modes button:hover {
+    border-color: var(--bna-green);
+    color: var(--bna-green-dark);
+}
+
+.asc-site-modes button.is-active {
+    border-color: var(--bna-green);
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+    box-shadow: inset 0 0 0 1px var(--bna-green);
+}
+
+.asc-site-modes button:focus-visible {
+    outline: 3px solid rgba(0, 146, 76, 0.35);
+    outline-offset: 2px;
+}
+
+.aba-count.is-over {
+    color: var(--bna-red);
+    font-weight: 700;
+}
+
+.asc-services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: -8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.asc-services li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.asc-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--bna-border);
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.asc-check input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--bna-green);
+}
+
+.asc-check span {
+    display: grid;
+    gap: 2px;
+}
+
+.asc-check strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--bna-heading);
+    font-size: 14px;
+}
+
+.asc-check small {
+    color: var(--bna-text);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+    .asc-three {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 760px) {
+    .asc-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .asc-form-media {
+        grid-template-columns: 150px minmax(0, 1fr);
+        align-items: start;
+    }
+}
+
+@media (max-width: 560px) {
+    .asc-two,
+    .asc-form-media {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .aba-items--companies {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

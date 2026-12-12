@@ -81,8 +81,8 @@ const MENU = [
         children: [
           { to: "/admin/company/about", label: "About Us" },
           { to: "/admin/company/team", label: "Team" },
-          { to: "/admin/company/sister-concern", label: "Sister Concern" },
-          { to: "/admin/company/partners", label: "Partners" },
+          { to: "/admin/company/sisters", label: "Sister Concern" },
+        
         ],
       },
       {
