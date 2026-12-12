@@ -74,6 +74,10 @@ import AirTicketAdmin from './assets/Backend/AirTicket';
 import HotelAdmin from './assets/Backend/Hotel';
 import InterpreterAdmin from './assets/Backend/InterpreterAdmin';
 import HospitalsAdmin from './assets/Backend/Hospitals';
+import CompanyAbout from './assets/Backend/CompanyAbout';
+import AdminCompany from './assets/Backend/AdminCompany';
+import AdminTeam from './assets/Backend/AdminTeam';
+import AdminPartner from './assets/Backend/AdminPartner';
 
 function Services() {
     return <h2>Services Page</h2>;
@@ -214,7 +218,16 @@ function App() {
                     </Route>
 
 
-                       <Route path="hospitals" element={<AdminGuard perm="hospitals"><HospitalsAdmin /></AdminGuard>} />
+                    {/* Company: /admin/company -> /admin/company/about. Proti page alada */}
+                    <Route path="company" element={<AdminGuard perm="company"><AdminCompany /></AdminGuard>}>
+                        <Route index element={<Navigate to="about" replace />} />
+                        <Route path="about" element={<CompanyAbout />} />
+                        <Route path="team" element={<AdminTeam />} />
+                        <Route path="partners" element={<AdminPartner />} />
+                    </Route>
+
+
+                    <Route path="hospitals" element={<AdminGuard perm="hospitals"><HospitalsAdmin /></AdminGuard>} />
 
 
 
