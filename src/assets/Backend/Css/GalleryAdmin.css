@@ -1,0 +1,489 @@
+/* =====================================================
+   ADMIN > MEDIA > GALLERY ("agl-")
+   BannerAdmin.css ("bna-"), OfferAdmin.css ("ofa-") ar AboutAdmin.css ("aba-") er upor choto kichu jog
+   Rakhbe: src/assets/Backend/Css/GalleryAdmin.css
+   ===================================================== */
+
+.agl-group-hint {
+    margin: -6px 0 0;
+    color: var(--bna-muted);
+    font-size: 13px;
+}
+
+
+/* ---------- Category row ---------- */
+
+.agl-cat {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.agl-cat strong {
+    color: var(--bna-heading);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.agl-cat small {
+    color: var(--bna-text);
+    font-size: 13px;
+}
+
+.agl-cat em {
+    color: #a16207;
+    font-style: normal;
+}
+
+.aba-tools .bna-tools button:disabled {
+    cursor: not-allowed;
+}
+
+
+/* ---------- Upload ---------- */
+
+.agl-upload {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 22px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--bna-border);
+}
+
+.agl-upload-opts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 20px;
+}
+
+.agl-upload-opts .bna-field {
+    flex: 0 1 280px;
+    min-width: 0;
+}
+
+.agl-upload-opts .ofa-active {
+    margin: 0 0 10px;
+}
+
+.agl-drop {
+    width: 100%;
+}
+
+.agl-drop.is-over {
+    border-color: var(--bna-green);
+    background: var(--bna-green-soft);
+}
+
+.agl-drop:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+
+/* Upload er list */
+
+.agl-queue {
+    border: 1px solid var(--bna-border);
+    border-radius: 14px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.agl-queue-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--bna-border);
+    background: var(--bna-soft);
+    color: var(--bna-heading);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.agl-queue-head>span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.agl-queue ul {
+    display: grid;
+    max-height: 280px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.agl-queue li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--bna-border);
+}
+
+.agl-queue li:last-child {
+    border-bottom: 0;
+}
+
+.agl-queue li img {
+    flex: none;
+    width: 48px;
+    height: 36px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: var(--bna-soft);
+}
+
+.agl-queue-text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+.agl-queue-text strong {
+    overflow: hidden;
+    color: var(--bna-heading);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.agl-queue-text small {
+    color: var(--bna-muted);
+    font-size: 12px;
+}
+
+.agl-queue-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    color: var(--bna-muted);
+}
+
+.agl-queue li.is-done .agl-queue-icon,
+.agl-queue li.is-done small {
+    color: var(--bna-green-dark);
+}
+
+.agl-queue li.is-error .agl-queue-icon,
+.agl-queue li.is-error small {
+    color: var(--bna-red);
+}
+
+
+/* ---------- Filter ---------- */
+
+.agl-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.agl-select {
+    height: 40px;
+    max-width: 100%;
+    padding: 0 12px;
+    border: 1px solid var(--bna-border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--bna-heading);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.agl-select:focus {
+    outline: none;
+    border-color: var(--bna-green);
+    box-shadow: 0 0 0 4px rgba(0, 146, 76, 0.12);
+}
+
+.agl-selectall {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    color: var(--bna-heading);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.agl-selectall input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--bna-green);
+}
+
+
+/* ---------- Selected photo der kaj ---------- */
+
+.agl-batch {
+    position: sticky;
+    top: 8px;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--bna-green);
+    border-radius: 14px;
+    background: var(--bna-green-soft);
+    box-shadow: 0 8px 24px rgba(11, 58, 34, 0.12);
+}
+
+.agl-batch>strong {
+    color: var(--bna-green-deep);
+    font-size: 14px;
+}
+
+.agl-batch-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.agl-batch .bna-btn {
+    height: 38px;
+    padding: 0 14px;
+    font-size: 13px;
+}
+
+.agl-move {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.agl-move .agl-select {
+    height: 38px;
+}
+
+
+/* ---------- Photo grid ---------- */
+
+.agl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+}
+
+.agl-tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--bna-border);
+    border-radius: 14px;
+    background: #fff;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.agl-tile:hover {
+    box-shadow: 0 8px 20px rgba(11, 58, 34, 0.08);
+}
+
+.agl-tile.is-selected {
+    border-color: var(--bna-green);
+    box-shadow: 0 0 0 2px var(--bna-green);
+}
+
+.agl-tile.is-dragging {
+    opacity: 0.45;
+}
+
+.agl-tile.is-off .agl-thumb img {
+    opacity: 0.5;
+    filter: grayscale(0.6);
+}
+
+.agl-thumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--bna-soft);
+}
+
+.agl-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.agl-thumb .aba-busy {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.6);
+}
+
+
+/* Select er tick */
+
+.agl-check {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    cursor: pointer;
+}
+
+.agl-check input {
+    position: absolute;
+    opacity: 0;
+}
+
+.agl-check span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid #fff;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.35);
+    color: transparent;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    transition: background 0.15s ease;
+}
+
+.agl-check input:checked+span {
+    background: var(--bna-green);
+    color: #fff;
+}
+
+.agl-check input:focus-visible+span {
+    outline: 3px solid rgba(0, 146, 76, 0.5);
+    outline-offset: 2px;
+}
+
+.agl-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(31, 41, 55, 0.85);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.agl-tile-text {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px 4px;
+    min-width: 0;
+}
+
+.agl-tile-text strong {
+    overflow: hidden;
+    color: var(--bna-heading);
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.agl-tile-text small {
+    color: var(--bna-muted);
+    font-size: 12px;
+}
+
+.agl-tile .aba-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: auto;
+    padding: 8px 10px 10px;
+}
+
+.agl-none {
+    margin: 10px 0;
+    padding: 24px;
+    border: 1px dashed var(--bna-border);
+    border-radius: 14px;
+    color: var(--bna-muted);
+    text-align: center;
+}
+
+.agl-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 18px;
+}
+
+
+/* ---------- Photo edit ---------- */
+
+.agl-edit-box {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-height: 320px;
+    padding: 0;
+    border: 1px solid var(--bna-border);
+    border-radius: 14px;
+    background: var(--bna-soft);
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.agl-edit-box img {
+    display: block;
+    width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+}
+
+.agl-edit-image.has-error .agl-edit-box {
+    border-color: var(--bna-red);
+}
+
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 760px) {
+    .agl-selectall {
+        margin-left: 0;
+    }
+    .agl-toolbar .ofa-search {
+        flex: 1 1 100%;
+    }
+    .agl-toolbar .agl-select {
+        flex: 1 1 140px;
+    }
+}
+
+@media (max-width: 560px) {
+    .agl-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+    .agl-tile .aba-tools {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .agl-batch {
+        top: 64px;
+    }
+    .agl-move {
+        flex: 1 1 100%;
+    }
+    .agl-move .agl-select {
+        flex: 1;
+        min-width: 0;
+    }
+}

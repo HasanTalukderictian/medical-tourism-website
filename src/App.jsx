@@ -79,6 +79,10 @@ import AdminCompany from './assets/Backend/AdminCompany';
 import AdminTeam from './assets/Backend/AdminTeam';
 import AdminPartner from './assets/Backend/AdminPartner';
 import AdminSister from './assets/Backend/AdminSister';
+import AdminMedia from './assets/Backend/AdminMedia';
+import AdminBlog from './assets/Backend/AdminBlog';
+import AdminGallery from './assets/Backend/AdminGallery';
+import AdminEvents from './assets/Backend/AdminEvents';
 
 function Services() {
     return <h2>Services Page</h2>;
@@ -229,6 +233,15 @@ function App() {
 
 
                     <Route path="hospitals" element={<AdminGuard perm="hospitals"><HospitalsAdmin /></AdminGuard>} />
+
+                    {/* Media: /admin/media -> /admin/media/blog. Proti page alada */}
+                    <Route path="media" element={<AdminGuard perm="media"><AdminMedia /></AdminGuard>}>
+                        <Route index element={<Navigate to="blog" replace />} />
+                        <Route path="blog" element={<AdminBlog />} />
+                        <Route path="events" element={<AdminEvents />} />
+                        <Route path="gallery" element={<AdminGallery />} />
+                    </Route>
+
 
 
 
