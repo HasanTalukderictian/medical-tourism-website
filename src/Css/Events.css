@@ -4,7 +4,7 @@
     --ev-primary: #689f38;
     --ev-primary-dark: #4f7d29;
     --ev-primary-soft: #eef5e6;
-    --ev-accent: #ee3123;
+    --ev-accent: #f58a3c;
     --ev-accent-soft: #fff1e6;
     --ev-heading: #1f2937;
     --ev-text: #5b6470;
@@ -895,5 +895,648 @@
     }
     .ev-cover img {
         transition: none;
+    }
+}
+
+
+/* =====================================================
+   NEW: Live Now / Upcoming / Past, info card, seat, details popup
+   ===================================================== */
+
+.ev-page {
+    --ev-live: #e53935;
+    --ev-live-soft: #fdecec;
+}
+
+
+/* ---- Live dot (lal, jhilmil kore) ---- */
+
+.ev-live-dot {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ev-live);
+}
+
+.ev-live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: inherit;
+    animation: ev-ping 1.6s ease-out infinite;
+}
+
+@keyframes ev-ping {
+    from {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+    to {
+        transform: scale(2.8);
+        opacity: 0;
+    }
+}
+
+.ev-tab.is-active .ev-live-dot {
+    background: #fff;
+}
+
+
+/* ---- Chip er count ---- */
+
+.ev-chip em {
+    margin-left: 4px;
+    font-style: normal;
+    font-size: 11.5px;
+    opacity: 0.7;
+}
+
+
+/* ---- Info cards ---- */
+
+.ev-stats-wrap {
+    padding: 8px 0 34px;
+}
+
+.ev-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.ev-stat-wrap {
+    display: flex;
+}
+
+.ev-stat {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    width: 100%;
+    padding: 20px;
+    border: 1px solid var(--ev-border);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 8px 26px rgba(31, 41, 55, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.ev-stat:hover {
+    transform: translateY(-4px);
+    border-color: var(--ev-primary);
+    box-shadow: 0 16px 34px rgba(31, 41, 55, 0.1);
+}
+
+.ev-stat-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--ev-primary-soft);
+    color: var(--ev-primary-dark);
+}
+
+.ev-stat--reached .ev-stat-icon,
+.ev-stat--free .ev-stat-icon {
+    background: var(--ev-accent-soft);
+    color: #c2631b;
+}
+
+.ev-stat>div {
+    display: grid;
+    min-width: 0;
+}
+
+.ev-stat strong {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ev-heading);
+    font-variant-numeric: tabular-nums;
+}
+
+.ev-stat span {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ev-heading);
+}
+
+.ev-stat small {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ev-muted);
+}
+
+
+/* ---- Status badge (card er niche-bame) ---- */
+
+.ev-status {
+    position: absolute;
+    z-index: 1;
+    bottom: 14px;
+    left: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 12px rgba(31, 41, 55, 0.18);
+}
+
+.ev-status--running {
+    background: var(--ev-live);
+    color: #fff;
+}
+
+.ev-status--running .ev-live-dot {
+    background: #fff;
+}
+
+.ev-status--upcoming {
+    background: var(--ev-primary);
+    color: #fff;
+}
+
+.ev-status--past {
+    background: rgba(31, 41, 55, 0.78);
+    color: #fff;
+}
+
+
+/* ---- Featured er notun part ---- */
+
+.ev-flag--live {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ev-live);
+}
+
+.ev-flag--live .ev-live-dot {
+    background: #fff;
+}
+
+.ev-featured.is-live {
+    border-color: rgba(229, 57, 53, 0.35);
+}
+
+.ev-count-wrap {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    max-width: 380px;
+}
+
+.ev-count-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ev-muted);
+}
+
+.ev-count-wrap .ev-count {
+    max-width: none;
+}
+
+.ev-featured.is-live .ev-count-box:last-child {
+    background: var(--ev-live-soft);
+}
+
+.ev-featured.is-live .ev-count-box:last-child strong {
+    color: var(--ev-live);
+}
+
+.ev-featured-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.ev-featured-body .ev-featured-actions .ev-btn {
+    margin-top: 0;
+}
+
+
+/* ---- Progress (Live) ar Seat ---- */
+
+.ev-progress,
+.ev-seats {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    max-width: 380px;
+}
+
+.ev-progress-top,
+.ev-seats-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ev-heading);
+}
+
+.ev-progress-top span:last-child,
+.ev-seats-top span:last-child {
+    color: var(--ev-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.ev-progress-bar,
+.ev-seats-bar {
+    height: 7px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #edf1ea;
+}
+
+.ev-progress-bar span,
+.ev-seats-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--ev-primary), var(--ev-primary-dark));
+    transition: width 0.6s ease;
+}
+
+.ev-progress-bar span {
+    background: linear-gradient(90deg, #ff7a6e, var(--ev-live));
+}
+
+.ev-seats.is-few .ev-seats-top span:first-child {
+    color: #c2631b;
+}
+
+.ev-seats.is-few .ev-seats-bar span {
+    background: linear-gradient(90deg, #ffb27a, var(--ev-accent));
+}
+
+.ev-seats.is-full .ev-seats-top span:first-child {
+    color: var(--ev-live);
+}
+
+.ev-seats.is-full .ev-seats-bar span {
+    background: #c9cfd6;
+}
+
+.ev-card-body .ev-progress,
+.ev-card-body .ev-seats {
+    max-width: none;
+}
+
+
+/* ---- Card er tag ar button ---- */
+
+.ev-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ev-tag {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ev-bg-soft);
+    border: 1px solid var(--ev-border);
+    color: var(--ev-heading);
+    font-size: 11.5px;
+    font-weight: 500;
+}
+
+.ev-tag--free {
+    border-color: transparent;
+    background: var(--ev-primary-soft);
+    color: var(--ev-primary-dark);
+    font-weight: 600;
+}
+
+.ev-tag--muted {
+    color: var(--ev-muted);
+}
+
+.ev-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 4px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ev-border);
+}
+
+.ev-card-actions .ev-more {
+    margin-top: 0;
+}
+
+.ev-details {
+    padding: 7px 14px;
+    border: 1px solid var(--ev-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ev-heading);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.ev-details:hover {
+    border-color: var(--ev-primary);
+    color: var(--ev-primary-dark);
+}
+
+.ev-details:focus-visible,
+.ev-modal-close:focus-visible {
+    outline: 3px solid var(--ev-accent);
+    outline-offset: 2px;
+}
+
+.ev-card.is-live {
+    border-color: rgba(229, 57, 53, 0.3);
+}
+
+
+/* ---- Details popup ---- */
+
+.ev-modal-overlay {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(17, 24, 39, 0.6);
+    backdrop-filter: blur(3px);
+    animation: ev-fade 0.25s ease;
+}
+
+@keyframes ev-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.ev-modal {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+    animation: ev-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ev-pop {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+
+/* Sticky: popup scroll korleo X button upore thake */
+
+.ev-modal-close {
+    position: sticky;
+    z-index: 2;
+    top: 14px;
+    margin: 14px 14px -54px auto;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--ev-heading);
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+.ev-modal-media {
+    position: relative;
+}
+
+.ev-modal-cover {
+    height: 260px;
+}
+
+.ev-modal-body {
+    display: grid;
+    gap: 16px;
+    padding: 26px 30px 30px;
+}
+
+.ev-modal-type {
+    justify-self: start;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--ev-primary-soft);
+    color: var(--ev-primary-dark);
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.ev-modal-body h2 {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ev-heading);
+}
+
+.ev-modal-body>p {
+    font-size: 14.5px;
+    line-height: 1.75;
+}
+
+.ev-info {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.ev-info li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--ev-bg-soft);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ev-heading);
+}
+
+.ev-info svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--ev-primary);
+}
+
+.ev-info span {
+    display: grid;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ev-info small {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ev-muted);
+}
+
+.ev-modal-body .ev-progress,
+.ev-modal-body .ev-seats,
+.ev-modal-body .ev-count-wrap {
+    max-width: none;
+}
+
+.ev-agenda h3 {
+    margin-bottom: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ev-heading);
+}
+
+.ev-agenda ul {
+    display: grid;
+    gap: 8px;
+}
+
+.ev-agenda li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13.5px;
+    line-height: 1.6;
+}
+
+.ev-agenda svg {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--ev-primary);
+}
+
+.ev-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 4px;
+}
+
+
+/* ---- Notun part er responsive ---- */
+
+@media (max-width: 1024px) {
+    .ev-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .ev-tab {
+        gap: 6px;
+        padding: 10px 8px;
+        font-size: 12.5px;
+    }
+    .ev-tab em {
+        min-width: 20px;
+        height: 20px;
+        padding: 0 5px;
+        font-size: 11px;
+    }
+    .ev-stats-wrap {
+        padding-bottom: 26px;
+    }
+    .ev-stats {
+        gap: 12px;
+    }
+    .ev-stat {
+        flex-direction: column;
+        gap: 10px;
+        padding: 16px;
+    }
+    .ev-stat-icon {
+        width: 42px;
+        height: 42px;
+    }
+    .ev-stat strong {
+        font-size: 22px;
+    }
+    .ev-stat span {
+        font-size: 13px;
+    }
+    .ev-featured-actions {
+        width: 100%;
+    }
+    .ev-featured-actions .ev-btn {
+        flex: 1;
+    }
+    .ev-modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+    .ev-modal {
+        max-height: 92vh;
+        border-radius: 22px 22px 0 0;
+    }
+    .ev-modal-cover {
+        height: 200px;
+    }
+    .ev-modal-body {
+        padding: 22px 20px 26px;
+    }
+    .ev-modal-body h2 {
+        font-size: 20px;
+    }
+    .ev-info {
+        grid-template-columns: 1fr;
+    }
+    .ev-modal-actions .ev-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .ev-tab {
+        font-size: 12px;
+    }
+    .ev-tab em {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ev-live-dot::after,
+    .ev-modal-overlay,
+    .ev-modal {
+        animation: none;
     }
 }
