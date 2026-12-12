@@ -1,0 +1,462 @@
+/* =====================================================
+   ADMIN > HOME > TESTIMONIALS ("tsa-")
+   BannerAdmin.css ("bna-") ar OfferAdmin.css ("ofa-") er upor choto kichu jog
+   Rakhbe: src/assets/Backend/Css/TestimonialsAdmin.css
+   ===================================================== */
+
+
+/* ---------- Section text card ---------- */
+
+.tsa-settings {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.tsa-fields {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
+
+.tsa-head-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.bna-field input.tsa-seconds {
+    max-width: 160px;
+}
+
+
+/* Preview */
+
+.tsa-preview {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    padding: 40px 20px 22px;
+    border: 1px dashed var(--bna-border);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #f3faf6 0%, #fff 100%);
+}
+
+.tsa-preview-label {
+    justify-self: start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bna-red-soft);
+    color: var(--bna-red);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.tsa-preview h4 {
+    margin: 0;
+    color: var(--bna-heading);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.tsa-preview h4 span {
+    color: var(--bna-green);
+}
+
+.tsa-preview p {
+    margin: 0;
+    color: var(--bna-text);
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.tsa-preview-score {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tsa-preview-score strong {
+    color: var(--bna-heading);
+    font-size: 30px;
+    line-height: 1;
+}
+
+.tsa-preview-score div {
+    display: grid;
+    gap: 2px;
+}
+
+.tsa-preview-score small {
+    color: var(--bna-muted);
+    font-size: 11px;
+}
+
+.tsa-preview-faces {
+    display: flex;
+    padding-left: 8px;
+}
+
+.tsa-preview-faces .tsa-avatar {
+    margin-left: -8px;
+    border: 2px solid #fff;
+}
+
+.tsa-preview-btn {
+    justify-self: start;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: var(--bna-green);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* ---------- Stars + avatar ---------- */
+
+.tsa-stars {
+    display: inline-flex;
+    gap: 1px;
+    color: #d6dbe0;
+}
+
+.tsa-stars .on {
+    color: #f5a623;
+}
+
+.tsa-stars span {
+    display: inline-flex;
+}
+
+.tsa-avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+}
+
+.tsa-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tsa-avatar b {
+    font-weight: 700;
+}
+
+
+/* ---------- Review list ---------- */
+
+.tsa-hint {
+    margin: 0 0 14px;
+}
+
+.tsa-list {
+    display: grid;
+    gap: 12px;
+}
+
+.tsa-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--bna-border);
+    border-radius: 16px;
+    background: #fff;
+    cursor: grab;
+    transition: box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+
+.tsa-item:hover {
+    box-shadow: 0 14px 32px rgba(1, 104, 55, 0.1);
+}
+
+.tsa-item.is-dragging {
+    opacity: 0.45;
+    transform: scale(0.98);
+}
+
+.tsa-item.is-off .tsa-main {
+    opacity: 0.5;
+    filter: grayscale(0.8);
+}
+
+.tsa-no {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--bna-soft);
+    color: var(--bna-heading);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.tsa-main {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+    transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.tsa-info {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.tsa-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+}
+
+.tsa-name-row strong {
+    color: var(--bna-heading);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.tsa-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    color: var(--bna-muted);
+    font-size: 12px;
+}
+
+.tsa-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.tsa-tag {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+    font-weight: 600;
+}
+
+.tsa-info p {
+    display: -webkit-box;
+    margin: 2px 0 0;
+    overflow: hidden;
+    color: var(--bna-text);
+    font-size: 13px;
+    line-height: 1.55;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
+}
+
+.tsa-busy {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.tsa-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+}
+
+.tsa-actions .bna-pill {
+    position: static;
+}
+
+.tsa-add {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 56px;
+    margin-top: 12px;
+}
+
+.tsa-empty {
+    width: 100%;
+    min-height: 170px;
+}
+
+
+/* ---------- Modal form ---------- */
+
+.bna-modal.tsa-modal {
+    max-width: 720px;
+}
+
+.tsa-form-top {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.tsa-photo {
+    justify-items: center;
+    text-align: center;
+}
+
+.tsa-photo-box {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 130px;
+    height: 130px;
+    padding: 0;
+    overflow: visible;
+    border: 2px dashed var(--bna-border);
+    border-radius: 50%;
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+    font-size: 40px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.tsa-photo-box:hover {
+    border-color: var(--bna-green);
+}
+
+.tsa-photo-box img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.tsa-photo-cam {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--bna-green);
+    color: #fff;
+}
+
+.tsa-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--bna-green-dark);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tsa-link-btn.is-danger {
+    color: var(--bna-red);
+}
+
+.tsa-star-pick {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.tsa-star-pick button {
+    display: grid;
+    place-items: center;
+    padding: 2px;
+    border: 0;
+    background: none;
+    color: #d6dbe0;
+    cursor: pointer;
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.tsa-star-pick button.on {
+    color: #f5a623;
+}
+
+.tsa-star-pick button:hover {
+    transform: scale(1.12);
+}
+
+.tsa-star-pick span {
+    margin-left: 8px;
+    color: var(--bna-muted);
+    font-size: 13px;
+}
+
+.tsa-count {
+    justify-self: end;
+    color: var(--bna-muted);
+    font-size: 12px;
+}
+
+.tsa-count.is-near {
+    color: var(--bna-red);
+}
+
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+    .tsa-settings {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 760px) {
+    .tsa-item {
+        flex-wrap: wrap;
+    }
+    .tsa-main {
+        flex-basis: calc(100% - 40px);
+    }
+    .tsa-actions {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 10px;
+        border-top: 1px solid var(--bna-border);
+    }
+}
+
+@media (max-width: 600px) {
+    .tsa-head-row,
+    .tsa-form-top {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .tsa-actions .bna-pill {
+        display: none;
+    }
+}
