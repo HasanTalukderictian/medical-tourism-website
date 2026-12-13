@@ -84,6 +84,7 @@ import AdminBlog from './assets/Backend/AdminBlog';
 import AdminGallery from './assets/Backend/AdminGallery';
 import AdminEvents from './assets/Backend/AdminEvents';
 import AdminFaq from './assets/Backend/AdminFaq';
+import AdminMedicalConsulation from './assets/Backend/AdminMedicalConsulation';
 
 function Services() {
     return <h2>Services Page</h2>;
@@ -202,7 +203,7 @@ function App() {
                     {/* Medical Services: /admin/medical-services -> prothom page. Proti service alada page */}
                     <Route path="medical-services" element={<AdminGuard perm="medical_services"><AdminMedicalServices /></AdminGuard>}>
                         <Route index element={<Navigate to="medical-consultation" replace />} />
-                        <Route path="medical-consultation" element={<MedicalConsultationAdmin />} />
+                        <Route path="medical-consultation" element={<AdminMedicalConsulation />} />
                         <Route path="tele-consultation" element={<TeleConsultationAdmin />} />
                         <Route path="doctor-appointment" element={<DoctorAppointmentAdmin />} />
                         <Route path="medical-accommodation" element={<MedicalAccommodationAdmin />} />

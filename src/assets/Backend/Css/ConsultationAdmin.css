@@ -1,0 +1,552 @@
+/* =====================================================
+   ADMIN > MEDICAL SERVICES > MEDICAL CONSULTATION ("mca-")
+   Rakhbe: src/assets/Backend/Css/ConsultationAdmin.css
+   BannerAdmin.css, OfferAdmin.css, AboutAdmin.css er pore load hoy
+   ===================================================== */
+
+.mca {
+    --mca-blue: #2563eb;
+    --mca-blue-soft: #e8efff;
+    --mca-amber: #b45309;
+    --mca-amber-soft: #fff4e0;
+    --mca-gray: #64748b;
+    --mca-gray-soft: #eef1f5;
+}
+
+.mca-group-hint {
+    margin: -6px 0 0;
+    color: var(--bna-muted);
+    font-size: 13px;
+}
+
+
+/* ---------- "Why choose us": lekha + 2 ta chobi ---------- */
+
+.mca-why {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.mca-why-fields,
+.mca-why-images {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+}
+
+.mca-why-images .aba-image {
+    display: grid;
+    gap: 8px;
+}
+
+
+/* Choto chobi: chhoto box */
+
+.mca-image--small .aba-image-box {
+    max-width: 220px;
+    aspect-ratio: 1 / 1;
+}
+
+
+/* ---------- Steps ---------- */
+
+.mca-step-line {
+    grid-template-columns: auto minmax(0, 0.8fr) minmax(0, 1.4fr) auto;
+}
+
+.mca-step-no {
+    display: grid;
+    place-items: center;
+    align-self: end;
+    width: 32px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--bna-green);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.mca-step-tools {
+    display: flex;
+    gap: 6px;
+}
+
+.mca-step-tools .bna-remove:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+
+/* ---------- List er card (highlight / service) ---------- */
+
+.mca-item {
+    display: flex;
+    gap: 12px;
+    min-width: 0;
+}
+
+.mca-item>div {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    min-width: 0;
+}
+
+.mca-item strong {
+    color: var(--bna-heading);
+    font-size: 14.5px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.mca-item p {
+    color: var(--bna-text);
+    font-size: 13px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    max-height: 4.5em;
+    overflow: hidden;
+}
+
+.mca-faq {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.mca-faq strong {
+    color: var(--bna-heading);
+    font-size: 14.5px;
+    overflow-wrap: anywhere;
+}
+
+.mca-faq p {
+    color: var(--bna-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+
+/* =====================================================
+   CALL-BACK REQUESTS
+   ===================================================== */
+
+.mca-new-badge {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 8px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--bna-red);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    vertical-align: 2px;
+}
+
+.mca-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+
+/* Header er button gula (Excel, Refresh, Hide) */
+
+.mca-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mca .mca-excel-btn {
+    background: #1d6f42;
+    border-color: #1d6f42;
+}
+
+.mca .mca-excel-btn:hover:not(:disabled) {
+    background: #165a35;
+    border-color: #165a35;
+}
+
+.mca-requests .bna-card-body {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.mca-toolbar>* {
+    min-width: 0;
+}
+
+.mca-tabs {
+    display: flex;
+    gap: 6px;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+}
+
+.mca-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.mca-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--bna-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--bna-text);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.mca-tab span {
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--bna-soft);
+    color: var(--bna-heading);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.mca-tab:hover {
+    border-color: var(--bna-green);
+    color: var(--bna-green-dark);
+}
+
+.mca-tab.is-active {
+    border-color: var(--bna-green);
+    background: var(--bna-green);
+    color: #fff;
+}
+
+.mca-tab.is-active span {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+}
+
+.mca-tab--new:not(.is-active) span {
+    background: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.mca-req-loading {
+    padding: 24px 0;
+}
+
+.mca-req-empty {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 34px 16px;
+    border: 1px dashed var(--bna-border);
+    border-radius: 16px;
+    background: var(--bna-soft);
+    text-align: center;
+}
+
+.mca-req-empty>span {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--bna-green);
+}
+
+.mca-req-empty strong {
+    color: var(--bna-heading);
+}
+
+.mca-req-empty small {
+    color: var(--bna-muted);
+    font-size: 13px;
+}
+
+.mca-req-list {
+    display: grid;
+    gap: 10px;
+    transition: opacity 0.2s ease;
+}
+
+.mca-req-list.is-loading {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.mca-req {
+    display: flex;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--bna-border);
+    border-left: 4px solid var(--bna-border);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.mca-req--new {
+    border-left-color: var(--bna-red);
+    background: linear-gradient(90deg, #fff7f6, #fff 40%);
+}
+
+.mca-req--contacted {
+    border-left-color: var(--mca-blue);
+}
+
+.mca-req--booked {
+    border-left-color: var(--bna-green);
+}
+
+.mca-req--closed {
+    border-left-color: #cbd5e1;
+}
+
+.mca-req--closed .mca-req-main {
+    opacity: 0.7;
+}
+
+.mca-req-main {
+    display: grid;
+    gap: 7px;
+    flex: 1;
+    min-width: 0;
+}
+
+.mca-req-who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+}
+
+.mca-req-who strong {
+    color: var(--bna-heading);
+    font-size: 15.5px;
+    overflow-wrap: anywhere;
+}
+
+.mca-req-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--bna-green-dark);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.mca-req-phone:hover {
+    text-decoration: underline;
+}
+
+.mca-req-facts,
+.mca-req-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    color: var(--bna-text);
+    font-size: 13px;
+}
+
+.mca-req-facts span,
+.mca-req-summary span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.mca-req-facts svg,
+.mca-req-summary svg {
+    flex: none;
+    color: var(--bna-muted);
+}
+
+.mca-req-summary {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--bna-soft);
+}
+
+.mca-req-admin {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--mca-amber-soft);
+    color: var(--mca-amber);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.mca-req-admin svg {
+    flex: none;
+    margin-top: 2px;
+}
+
+.mca-req-time {
+    color: var(--bna-muted);
+    font-size: 12px;
+}
+
+.mca-req-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    flex: none;
+}
+
+.mca .mca-status {
+    width: auto;
+    min-width: 132px;
+    height: 36px;
+    padding: 0 30px 0 12px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mca .mca-status--new {
+    background-color: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.mca .mca-status--contacted {
+    background-color: var(--mca-blue-soft);
+    color: var(--mca-blue);
+}
+
+.mca .mca-status--booked {
+    background-color: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+}
+
+.mca .mca-status--closed {
+    background-color: var(--mca-gray-soft);
+    color: var(--mca-gray);
+}
+
+.mca .mca-status:focus-visible {
+    outline: none;
+    border-color: var(--bna-green);
+}
+
+.mca-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.mca-pager small {
+    color: var(--bna-muted);
+    font-size: 13px;
+}
+
+.mca-pager>div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mca-pager span {
+    color: var(--bna-heading);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 900px) {
+    .mca-why {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .mca-step-line {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+    .mca-step-line>.bna-field:nth-of-type(2) {
+        grid-column: 2 / -1;
+        grid-row: 2;
+    }
+}
+
+@media (max-width: 640px) {
+    .mca-toolbar .ofa-search {
+        flex: 1 1 100%;
+    }
+    .mca-req {
+        flex-direction: column;
+        gap: 12px;
+    }
+    .mca-req-side {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 10px;
+        border-top: 1px solid var(--bna-border);
+    }
+    .mca-pager {
+        justify-content: center;
+    }
+    .mca-pager>div {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 760px) {
+    .mca-head-actions {
+        width: 100%;
+    }
+    .mca-head-actions .bna-btn {
+        flex: 1 1 auto;
+        width: auto;
+    }
+}
+
+@media (max-width: 560px) {
+    .mca-step-line {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+    .mca-step-line>.bna-field:nth-of-type(2) {
+        grid-column: 1 / -1;
+    }
+    .mca-step-tools {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+    }
+}

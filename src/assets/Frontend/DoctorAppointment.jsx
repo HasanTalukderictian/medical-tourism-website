@@ -1,9 +1,9 @@
-import  { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../Css/DoctorAppointment.css";
 
 /* ---------------------------- DATA ---------------------------- */
-// Shob list SAMPLE. Tomar asol specialty, desh ar time slot onujayi edit koro
+// Shob list SAMPLE. Tomar asol specialty ar desh onujayi edit koro
 const appointmentTypes = [
   { id: "in-person", title: "In-person Visit", text: "Meet the doctor at a partner hospital", icon: "hospital" },
   { id: "online", title: "Online Video Call", text: "Consult from home, no travel needed", icon: "video" },
@@ -26,13 +26,7 @@ const specialties = [
 
 const countries = ["Bangladesh", "India", "Thailand", "Malaysia", "China", "Any, suggest for me"];
 
-const timeSlots = [
-  { group: "Morning", times: ["9:00 AM", "10:00 AM", "11:00 AM"] },
-  { group: "Afternoon", times: ["2:00 PM", "3:00 PM", "4:00 PM"] },
-  { group: "Evening", times: ["6:00 PM", "7:00 PM"] },
-];
-
-const stepLabels = ["Appointment", "Date & Time", "Your Details"];
+const stepLabels = ["Appointment", "Date", "Your Details"];
 
 const howItWorks = [
   { no: "1", title: "Fill the booking form", text: "Choose your specialty, preferred date, and share a few details." },
@@ -99,13 +93,6 @@ const Icon = ({ name, size = 24 }) => {
         <svg {...p}>
           <rect x="3" y="5" width="18" height="16" rx="2" />
           <path d="M8 3v4M16 3v4M3 10h18" />
-        </svg>
-      );
-    case "clock":
-      return (
-        <svg {...p}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 7v5l3 2" />
         </svg>
       );
     case "doctor":
@@ -187,7 +174,6 @@ const initial = {
   specialty: "",
   country: "",
   dateKey: "",
-  time: "",
   name: "",
   age: "",
   phone: "",
@@ -222,7 +208,6 @@ const DoctorAppointment = () => {
     }
     if (s === 1) {
       if (!data.dateKey) er.dateKey = "Please pick a date";
-      if (!data.time) er.time = "Please pick a time";
     }
     if (s === 2) {
       if (!data.name.trim()) er.name = "Please enter your name";
@@ -234,7 +219,7 @@ const DoctorAppointment = () => {
 
   const scrollToForm = () => {
     // Step bodlale form er upore niye jabe (mobile e dorkar)
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (formRef.current) formRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const goNext = () => {
@@ -277,11 +262,10 @@ const DoctorAppointment = () => {
 
   /* ---- Summary rows (live update) ---- */
   const summary = [
-    { icon: selectedType?.icon || "hospital", label: "Type", value: selectedType?.title },
+    { icon: selectedType ? selectedType.icon : "hospital", label: "Type", value: selectedType ? selectedType.title : "" },
     { icon: "doctor", label: "Specialty", value: data.specialty },
     data.type === "in-person" && { icon: "pin", label: "Country", value: data.country },
     { icon: "calendar", label: "Date", value: selectedDate ? formatFull(selectedDate.full) : "" },
-    { icon: "clock", label: "Time", value: data.time },
     { icon: "user", label: "Patient", value: data.name },
   ].filter(Boolean);
 
@@ -298,8 +282,8 @@ const DoctorAppointment = () => {
             Book your appointment <em>in 3 easy steps</em>
           </h1>
           <p className="da-hero-desc da-in" style={{ "--d": "0.2s" }}>
-            Choose a specialty, pick a time that suits you, and our team will confirm your doctor and guide you
-            before the visit.
+            Choose a specialty, pick a date that suits you, and our team will confirm your doctor and time and
+            guide you before the visit.
           </p>
         </div>
       </section>
@@ -407,7 +391,7 @@ const DoctorAppointment = () => {
                 {/* ===== STEP 2 ===== */}
                 {step === 1 && (
                   <div className="da-panel" key="s1">
-                    <h2>Pick a date and time</h2>
+                    <h2>Pick a date</h2>
 
                     <p className="da-group-title">Available dates</p>
                     <div className="da-dates" role="radiogroup" aria-label="Date">
@@ -428,28 +412,7 @@ const DoctorAppointment = () => {
                     </div>
                     {errors.dateKey && <span className="da-error">{errors.dateKey}</span>}
 
-                    <p className="da-group-title">Preferred time</p>
-                    {timeSlots.map((g) => (
-                      <div className="da-slot-group" key={g.group}>
-                        <span className="da-slot-name">{g.group}</span>
-                        <div className="da-slots" role="radiogroup" aria-label={`${g.group} time`}>
-                          {g.times.map((t) => (
-                            <button
-                              key={t}
-                              type="button"
-                              role="radio"
-                              aria-checked={data.time === t}
-                              className={`da-slot ${data.time === t ? "is-active" : ""}`}
-                              onClick={() => set("time", t)}
-                            >
-                              {t}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                    {errors.time && <span className="da-error">{errors.time}</span>}
-                    <p className="da-note">Final time is confirmed by our team after we check doctor availability.</p>
+                    <p className="da-note">Our team will call you to confirm the exact time after we check doctor availability.</p>
                   </div>
                 )}
 

@@ -1,84 +1,125 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import  '../../Css/Medicalconsultation.css'
+import "../../Css/Medicalconsultation.css";
+import { API_URL } from "../../components/api";
+
+/* =====================================================
+   WEBSITE > MEDICAL CONSULTATION
+   Lekha, list ar chobi ashe Laravel API theke: GET /api/medical-consultation
+   (Admin > Medical Services > Medical Consultation theke edit hoy)
+   Form jay: POST /api/medical-consultation/requests
+   API na pele nicher FALLBACK (sample) dekhay.
+   ===================================================== */
 
 /* ---------------------------- IMAGES ----------------------------
-   Ekhon DEMO image (Unsplash online link) use kora hocche.
-   Nijer image dite chaile import kore link er jaygay boshao. Jemon:
-   import overviewImg from "../Image/consultation/overview.jpg";
+   Admin e chobi na dile ei DEMO image (Unsplash) dekhay.
    Image load na hole sundor placeholder dekhabe.
 ------------------------------------------------------------------- */
 const u = (id, w = 1000) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
 
 const overviewImg = u("photo-1576091160550-2173dba999ef"); // doctor + patient consultation
 const detailImg = u("photo-1579684385127-1ef15d508118", 500); // doctor (chhoto inset image)
-/* ---------------------------- DATA ---------------------------- */
-// Shob likha SAMPLE. Tomar asol service onujayi edit koro
-const trustPoints = ["Experienced specialists", "Partner hospitals in 5 countries", "Transparent cost estimate"];
 
-const specialtyOptions = [
-  "Cardiology",
-  "Oncology",
-  "Orthopedics",
-  "Neurology",
-  "Nephrology & Urology",
-  "Gastroenterology",
-  "Fertility & IVF",
-  "Eye Care",
-  "Dental",
-  "Cosmetic Surgery",
-  "Other / Not sure",
-];
-
-const highlights = [
-  { icon: "doctor", title: "Right Specialist", text: "We match your condition with doctors who have the right experience." },
-  { icon: "hospital", title: "Trusted Hospitals", text: "Choose from carefully selected partner hospitals across Asia." },
-  { icon: "wallet", title: "Clear Cost", text: "Get a transparent estimate before you decide to travel." },
-  { icon: "support", title: "Personal Support", text: "A dedicated coordinator stays with you from start to finish." },
-];
-
-const offers = [
-  { icon: "file", title: "Case Review", text: "Our team studies your reports and history so your case is clear before the consultation." },
-  { icon: "doctor", title: "Specialist Matching", text: "We suggest the most suitable doctors and hospitals for your diagnosis and budget." },
-  { icon: "calendar", title: "Appointment Booking", text: "We schedule your consultation at a time that works for you, in person or online." },
-  { icon: "wallet", title: "Treatment Plan & Cost", text: "Receive a clear treatment direction with an estimated cost and stay duration." },
-  { icon: "language", title: "Interpreter & Coordinator", text: "Language support and a guide who helps you at every visit." },
-  { icon: "heart", title: "Follow-up Care", text: "We help with follow-up visits and reports after your treatment is done." },
-];
-
-const steps = [
-  { title: "Share Your Case", text: "Tell us about your condition and send your medical reports." },
-  { title: "Expert Review", text: "Our team reviews your records and suggests suitable options." },
-  { title: "Choose Doctor & Hospital", text: "Compare options and pick the one that fits you best." },
-  { title: "Book Consultation", text: "We confirm your appointment, visa, travel, and stay." },
-  { title: "Consult & Follow-up", text: "Meet your doctor with our support, then continue care after treatment." },
-];
-
-const whyPoints = [
-  "Guidance in your own language",
-  "No hidden charges, clear estimates",
-  "Visa, travel, and stay arranged for you",
-  "Your information stays private and safe",
-];
-
-const faqs = [
-  {
-    q: "Do I need to travel for a consultation?",
-    a: "Not always. You can start with an online review or video consultation, and travel only if the doctor recommends treatment abroad.",
+/* ---------------------------- DATA (FALLBACK) ---------------------------- */
+const FALLBACK = {
+  settings: {
+    hero_badge: "Medical Consultation",
+    hero_title: "Consult the right specialist,",
+    hero_highlight: "with expert guidance",
+    hero_text:
+      "We help you understand your condition, choose the best doctor and hospital, and book your consultation, so you can decide about treatment with confidence.",
+    trust_points: ["Experienced specialists", "Partner hospitals in 5 countries", "Transparent cost estimate"],
+    hero_btn_label: "Book Appointment",
+    hero_btn_link: "/services/doctor-appointment",
+    hero_btn2_label: "Try Online Consultation",
+    hero_btn2_link: "/services/tele-consultation",
+    form_title: "Request a free consultation",
+    form_text: "Share a few details and we will call you back.",
+    specialties: [
+      "Cardiology",
+      "Oncology",
+      "Orthopedics",
+      "Neurology",
+      "Nephrology & Urology",
+      "Gastroenterology",
+      "Fertility & IVF",
+      "Eye Care",
+      "Dental",
+      "Cosmetic Surgery",
+      "Other / Not sure",
+    ],
+    offers_label: "What We Offer",
+    offers_title: "Everything you need before and after your consultation",
+    offers_text: "From understanding your reports to follow-up care, our team supports you at every step.",
+    steps_label: "How It Works",
+    steps_title: "Your consultation in 5 simple steps",
+    steps: [
+      { title: "Share Your Case", text: "Tell us about your condition and send your medical reports." },
+      { title: "Expert Review", text: "Our team reviews your records and suggests suitable options." },
+      { title: "Choose Doctor & Hospital", text: "Compare options and pick the one that fits you best." },
+      { title: "Book Consultation", text: "We confirm your appointment, visa, travel, and stay." },
+      { title: "Consult & Follow-up", text: "Meet your doctor with our support, then continue care after treatment." },
+    ],
+    why_label: "Why Choose Us",
+    why_title: "A simple, caring path to the right treatment",
+    why_text:
+      "Finding the right doctor can feel confusing and stressful. We take that burden off you with clear advice, honest costs, and a team that stays with you.",
+    why_points: [
+      "Guidance in your own language",
+      "No hidden charges, clear estimates",
+      "Visa, travel, and stay arranged for you",
+      "Your information stays private and safe",
+    ],
+    why_image_url: null,
+    why_inset_image_url: null,
+    why_card_title: "One team",
+    why_card_text: "from first call to follow-up",
+    faq_label: "FAQ",
+    faq_title: "Common questions",
+    cta_title: "Ready to talk to a specialist?",
+    cta_text: "Book your consultation today and take the first step toward the right treatment.",
+    cta_btn_label: "Book Appointment",
+    cta_btn_link: "/services/doctor-appointment",
+    cta_btn2_label: "Contact Us",
+    cta_btn2_link: "/contact",
   },
-  {
-    q: "What reports should I bring or send?",
-    a: "Your diagnosis reports, lab tests, imaging (X-ray, CT, MRI), previous prescriptions, and treatment history. Our team will tell you if more is needed.",
-  },
-  {
-    q: "How soon can I get an appointment?",
-    a: "It depends on the doctor and hospital. After reviewing your case, we confirm the earliest suitable date for you.",
-  },
-  {
-    q: "Is there a fee for guidance?",
-    a: "You can contact us to discuss your case first. We explain clearly if any service fee applies before you decide to continue.",
-  },
-];
+  highlights: [
+    { id: 1, icon: "doctor", title: "Right Specialist", text: "We match your condition with doctors who have the right experience." },
+    { id: 2, icon: "hospital", title: "Trusted Hospitals", text: "Choose from carefully selected partner hospitals across Asia." },
+    { id: 3, icon: "wallet", title: "Clear Cost", text: "Get a transparent estimate before you decide to travel." },
+    { id: 4, icon: "support", title: "Personal Support", text: "A dedicated coordinator stays with you from start to finish." },
+  ],
+  offers: [
+    { id: 1, icon: "file", title: "Case Review", text: "Our team studies your reports and history so your case is clear before the consultation." },
+    { id: 2, icon: "doctor", title: "Specialist Matching", text: "We suggest the most suitable doctors and hospitals for your diagnosis and budget." },
+    { id: 3, icon: "calendar", title: "Appointment Booking", text: "We schedule your consultation at a time that works for you, in person or online." },
+    { id: 4, icon: "wallet", title: "Treatment Plan & Cost", text: "Receive a clear treatment direction with an estimated cost and stay duration." },
+    { id: 5, icon: "language", title: "Interpreter & Coordinator", text: "Language support and a guide who helps you at every visit." },
+    { id: 6, icon: "heart", title: "Follow-up Care", text: "We help with follow-up visits and reports after your treatment is done." },
+  ],
+  faqs: [
+    {
+      id: 1,
+      q: "Do I need to travel for a consultation?",
+      a: "Not always. You can start with an online review or video consultation, and travel only if the doctor recommends treatment abroad.",
+    },
+    {
+      id: 2,
+      q: "What reports should I bring or send?",
+      a: "Your diagnosis reports, lab tests, imaging (X-ray, CT, MRI), previous prescriptions, and treatment history. Our team will tell you if more is needed.",
+    },
+    {
+      id: 3,
+      q: "How soon can I get an appointment?",
+      a: "It depends on the doctor and hospital. After reviewing your case, we confirm the earliest suitable date for you.",
+    },
+    {
+      id: 4,
+      q: "Is there a fee for guidance?",
+      a: "You can contact us to discuss your case first. We explain clearly if any service fee applies before you decide to continue.",
+    },
+  ],
+};
 
 /* ---------------------------- ICONS ---------------------------- */
 const base = {
@@ -233,12 +274,74 @@ const Pic = ({ src, alt, className = "" }) => {
   );
 };
 
+/* ---------------------------- HELPERS ---------------------------- */
+const has = (v) => typeof v === "string" && v.trim() !== "";
+const list = (v) => (Array.isArray(v) ? v : []);
+
+/* "/page" -> Link, "https://" -> notun tab, baki (mailto:, tel:, #) -> <a> */
+const SmartLink = ({ to, className, children }) => {
+  if (!has(to)) return null;
+  if (to.charAt(0) === "/") {
+    return (
+      <Link to={to} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  const external = /^https?:\/\//i.test(to);
+  return (
+    <a href={to} className={className} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+      {children}
+    </a>
+  );
+};
+
+/* API theke data ane; na pele FALLBACK */
+const useConsultationData = () => {
+  const [data, setData] = useState(FALLBACK);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+
+    fetch(`${API_URL}/medical-consultation`, { headers: { Accept: "application/json" }, signal: ctrl.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((json) => {
+        const d = json && json.data;
+        if (!d || !d.settings) return;
+        const s = { ...FALLBACK.settings, ...d.settings };
+        s.trust_points = list(d.settings.trust_points);
+        s.specialties = list(d.settings.specialties).length ? d.settings.specialties : FALLBACK.settings.specialties;
+        s.steps = list(d.settings.steps);
+        s.why_points = list(d.settings.why_points);
+        setData({
+          settings: s,
+          highlights: list(d.highlights),
+          offers: list(d.offers),
+          faqs: list(d.faqs).map((f) => ({ id: f.id, q: f.question, a: f.answer })),
+        });
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") console.warn("Medical Consultation page: API theke data pawa jayni, demo lekha dekhacche.", err.message);
+      });
+
+    return () => ctrl.abort();
+  }, []);
+
+  return data;
+};
+
 /* ---------------------------- PAGE ---------------------------- */
-const emptyForm = { name: "", phone: "", specialty: "" };
+// company = lukano ghor (spam bot dhorar jonno) - manush eta dekhe na
+const emptyForm = { name: "", phone: "", specialty: "", mc_trap: "" };
 
 const MedicalConsultation = () => {
+  const { settings: s, highlights, offers, faqs } = useConsultationData();
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
+  const [sendError, setSendError] = useState("");
   const [status, setStatus] = useState("idle"); // idle | sending | success
   const [openFaq, setOpenFaq] = useState(0);
 
@@ -250,20 +353,63 @@ const MedicalConsultation = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (status === "sending") return;
     const er = {};
     if (!form.name.trim()) er.name = "Please enter your name";
     if (!/^[+\d][\d\s-]{6,}$/.test(form.phone.trim())) er.phone = "Enter a valid phone number";
     if (!form.specialty) er.specialty = "Please select a specialty";
     setErrors(er);
+    setSendError("");
     if (Object.keys(er).length) return;
 
     setStatus("sending");
-    /* EKHANE tomar backend / API call boshao. Ekhon shudhu demo. Jemon:
-       await fetch("/api/consultation", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(form) }); */
-    await new Promise((r) => setTimeout(r, 900));
-    setStatus("success");
-    setForm(emptyForm);
+    try {
+      const res = await fetch(`${API_URL}/medical-consultation/requests`, {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          phone: form.phone.trim(),
+          specialty: form.specialty,
+                    mc_trap: form.mc_trap,
+        }),
+      });
+      let json = {};
+      try {
+        json = await res.json();
+      } catch (x) {
+        json = {};
+      }
+
+      if (res.ok) {
+        setStatus("success");
+        setForm(emptyForm);
+        return;
+      }
+      if (res.status === 422 && json.errors) {
+        const out = {};
+        ["name", "phone", "specialty"].forEach((k) => {
+          if (json.errors[k]) out[k] = json.errors[k][0];
+        });
+        setErrors(out);
+        if (!Object.keys(out).length) setSendError(json.message || "Please check the form and try again.");
+      } else if (res.status === 429) {
+        setSendError("Too many requests. Please wait a minute and try again.");
+      } else {
+        setSendError(json.message || "Something went wrong. Please try again or call us.");
+      }
+    } catch (x) {
+      setSendError("Could not send your request. Please check your internet and try again.");
+    }
+    setStatus("idle");
   };
+
+  const showHeroBtn1 = has(s.hero_btn_label) && has(s.hero_btn_link);
+  const showHeroBtn2 = has(s.hero_btn2_label) && has(s.hero_btn2_link);
+  const showCtaBtn1 = has(s.cta_btn_label) && has(s.cta_btn_link);
+  const showCtaBtn2 = has(s.cta_btn2_label) && has(s.cta_btn2_link);
+  const showCta = has(s.cta_title) || has(s.cta_text) || showCtaBtn1 || showCtaBtn2;
+  const showWhy = has(s.why_title) || has(s.why_text) || s.why_points.length > 0;
 
   return (
     <main className="mc-page">
@@ -274,32 +420,45 @@ const MedicalConsultation = () => {
 
         <div className="mc-container mc-hero-grid">
           <div className="mc-hero-text">
-            <span className="mc-badge mc-in" style={{ "--d": "0s" }}>Medical Consultation</span>
+            {has(s.hero_badge) && (
+              <span className="mc-badge mc-in" style={{ "--d": "0s" }}>
+                {s.hero_badge}
+              </span>
+            )}
             <h1 className="mc-hero-title mc-in" style={{ "--d": "0.1s" }}>
-              Consult the right specialist, <em>with expert guidance</em>
+              {s.hero_title} {has(s.hero_highlight) && <em>{s.hero_highlight}</em>}
             </h1>
-            <p className="mc-hero-desc mc-in" style={{ "--d": "0.2s" }}>
-              We help you understand your condition, choose the best doctor and hospital, and book your
-              consultation, so you can decide about treatment with confidence.
-            </p>
+            {has(s.hero_text) && (
+              <p className="mc-hero-desc mc-in" style={{ "--d": "0.2s" }}>
+                {s.hero_text}
+              </p>
+            )}
 
-            <ul className="mc-trust mc-in" style={{ "--d": "0.3s" }}>
-              {trustPoints.map((t) => (
-                <li key={t}>
-                  <span className="mc-tick"><CheckIcon /></span>
-                  {t}
-                </li>
-              ))}
-            </ul>
+            {s.trust_points.length > 0 && (
+              <ul className="mc-trust mc-in" style={{ "--d": "0.3s" }}>
+                {s.trust_points.map((t) => (
+                  <li key={t}>
+                    <span className="mc-tick"><CheckIcon /></span>
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            )}
 
-            <div className="mc-hero-actions mc-in" style={{ "--d": "0.4s" }}>
-              <Link to="/services/doctor-appointment" className="mc-btn">
-                Book Appointment <ArrowIcon />
-              </Link>
-              <Link to="/services/tele-consultation" className="mc-btn mc-btn--ghost">
-                Try Online Consultation
-              </Link>
-            </div>
+            {(showHeroBtn1 || showHeroBtn2) && (
+              <div className="mc-hero-actions mc-in" style={{ "--d": "0.4s" }}>
+                {showHeroBtn1 && (
+                  <SmartLink to={s.hero_btn_link} className="mc-btn">
+                    {s.hero_btn_label} <ArrowIcon />
+                  </SmartLink>
+                )}
+                {showHeroBtn2 && (
+                  <SmartLink to={s.hero_btn2_link} className="mc-btn mc-btn--ghost">
+                    {s.hero_btn2_label}
+                  </SmartLink>
+                )}
+              </div>
+            )}
           </div>
 
           {/* ---- Quick request form ---- */}
@@ -315,8 +474,8 @@ const MedicalConsultation = () => {
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate>
-                <h2>Request a free consultation</h2>
-                <p className="mc-form-sub">Share a few details and we will call you back.</p>
+                {has(s.form_title) && <h2>{s.form_title}</h2>}
+                {has(s.form_text) && <p className="mc-form-sub">{s.form_text}</p>}
 
                 <div className={`mc-field ${errors.name ? "has-error" : ""}`}>
                   <label htmlFor="mc-name">Full Name</label>
@@ -348,12 +507,24 @@ const MedicalConsultation = () => {
                   <label htmlFor="mc-specialty">Specialty Needed</label>
                   <select id="mc-specialty" name="specialty" value={form.specialty} onChange={handleChange}>
                     <option value="">Select a specialty</option>
-                    {specialtyOptions.map((s) => (
-                      <option key={s} value={s}>{s}</option>
+                    {s.specialties.map((sp) => (
+                      <option key={sp} value={sp}>{sp}</option>
                     ))}
                   </select>
                   {errors.specialty && <span className="mc-error">{errors.specialty}</span>}
                 </div>
+
+                {/* Lukano ghor: manush dekhe na, bot puron kore. Server oi request rakhe na. */}
+                <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", top: "auto", width: 1, height: 1, overflow: "hidden" }}>
+                                    <label htmlFor="mc-trap">Leave this field empty</label>
+                  <input id="mc-trap" name="mc_trap" type="text" tabIndex={-1} autoComplete="new-password" value={form.mc_trap} onChange={handleChange} />
+                </div>
+
+                {sendError && (
+                  <p className="mc-error mc-send-error" role="alert">
+                    {sendError}
+                  </p>
+                )}
 
                 <button type="submit" className="mc-btn mc-btn--block" disabled={status === "sending"}>
                   {status === "sending" ? (
@@ -373,152 +544,134 @@ const MedicalConsultation = () => {
       </section>
 
       {/* ================= HIGHLIGHTS ================= */}
-      <section className="mc-highlights">
-        <div className="mc-container">
-          <div className="mc-highlights-grid">
-            {highlights.map((h, i) => (
-              <Reveal key={h.title} delay={i * 0.1} className="mc-highlight">
-                <span className="mc-ico"><Icon name={h.icon} size={24} /></span>
-                <div>
-                  <h3>{h.title}</h3>
-                  <p>{h.text}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ================= WHAT WE OFFER ================= */}
-      <section className="mc-section">
-        <div className="mc-container">
-          <Reveal className="mc-head">
-            <span className="mc-label">What We Offer</span>
-            <h2 className="mc-title">Everything you need before and after your consultation</h2>
-            <p className="mc-sub">
-              From understanding your reports to follow-up care, our team supports you at every step.
-            </p>
-          </Reveal>
-
-          <div className="mc-offers">
-            {offers.map((o, i) => (
-              <Reveal key={o.title} delay={(i % 3) * 0.1} className="mc-offer">
-                <span className="mc-offer-icon"><Icon name={o.icon} /></span>
-                <h3>{o.title}</h3>
-                <p>{o.text}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ================= PROCESS ================= */}
-      <section className="mc-section mc-section--soft">
-        <div className="mc-container">
-          <Reveal className="mc-head">
-            <span className="mc-label">How It Works</span>
-            <h2 className="mc-title">Your consultation in 5 simple steps</h2>
-          </Reveal>
-
-          <ol className="mc-steps">
-            {steps.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.1} className="mc-step">
-                <span className="mc-step-no">{i + 1}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* ================= WHY US ================= */}
-      <section className="mc-section">
-        <div className="mc-container mc-why">
-          <Reveal direction="left" className="mc-why-media">
-            <Pic src={overviewImg} alt="Doctor discussing a treatment plan with a patient" className="mc-why-pic" />
-            <Pic src={detailImg} alt="Specialist doctor" className="mc-why-inset" />
-            <div className="mc-why-card">
-              <strong>One team</strong>
-              <span>from first call to follow-up</span>
-            </div>
-          </Reveal>
-
-          <Reveal direction="right" className="mc-why-text">
-            <span className="mc-label">Why Choose Us</span>
-            <h2 className="mc-title">A simple, caring path to the right treatment</h2>
-            <p>
-              Finding the right doctor can feel confusing and stressful. We take that burden off you with
-              clear advice, honest costs, and a team that stays with you.
-            </p>
-            <ul className="mc-points">
-              {whyPoints.map((p) => (
-                <li key={p}>
-                  <span className="mc-tick"><CheckIcon /></span>
-                  {p}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ================= FAQ ================= */}
-      <section className="mc-section mc-section--soft">
-        <div className="mc-container mc-container--narrow">
-          <Reveal className="mc-head">
-            <span className="mc-label">FAQ</span>
-            <h2 className="mc-title">Common questions</h2>
-          </Reveal>
-
-          <div className="mc-faq">
-            {faqs.map((f, i) => {
-              const open = openFaq === i;
-              return (
-                <Reveal key={f.q} delay={i * 0.06} className={`mc-faq-item ${open ? "is-open" : ""}`}>
-                  <h3>
-                    <button
-                      type="button"
-                      className="mc-faq-q"
-                      aria-expanded={open}
-                      aria-controls={`mc-faq-a-${i}`}
-                      onClick={() => setOpenFaq(open ? null : i)}
-                    >
-                      <span>{f.q}</span>
-                      <span className="mc-chevron"><ChevronIcon /></span>
-                    </button>
-                  </h3>
-                  <div className="mc-faq-a" id={`mc-faq-a-${i}`} role="region">
-                    <div className="mc-faq-inner">
-                      <p>{f.a}</p>
-                    </div>
+      {highlights.length > 0 && (
+        <section className="mc-highlights">
+          <div className="mc-container">
+            <div className="mc-highlights-grid">
+              {highlights.map((h, i) => (
+                <Reveal key={h.id} delay={i * 0.1} className="mc-highlight">
+                  <span className="mc-ico"><Icon name={h.icon} size={24} /></span>
+                  <div>
+                    <h3>{h.title}</h3>
+                    {has(h.text) && <p>{h.text}</p>}
                   </div>
                 </Reveal>
-              );
-            })}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      {/* ================= WHAT WE OFFER ================= */}
+      {offers.length > 0 && (
+        <section className="mc-section">
+          <div className="mc-container">
+            <Reveal className="mc-head">
+              {has(s.offers_label) && <span className="mc-label">{s.offers_label}</span>}
+              {has(s.offers_title) && <h2 className="mc-title">{s.offers_title}</h2>}
+              {has(s.offers_text) && <p className="mc-sub">{s.offers_text}</p>}
+            </Reveal>
+
+            <div className="mc-offers">
+              {offers.map((o, i) => (
+                <Reveal key={o.id} delay={(i % 3) * 0.1} className="mc-offer">
+                  <span className="mc-offer-icon"><Icon name={o.icon} /></span>
+                  <h3>{o.title}</h3>
+                  {has(o.text) && <p>{o.text}</p>}
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ================= PROCESS ================= */}
+      {s.steps.length > 0 && (
+        <section className="mc-section mc-section--soft">
+          <div className="mc-container">
+            <Reveal className="mc-head">
+              {has(s.steps_label) && <span className="mc-label">{s.steps_label}</span>}
+              {has(s.steps_title) && <h2 className="mc-title">{s.steps_title}</h2>}
+            </Reveal>
+
+            <ol className="mc-steps">
+              {s.steps.map((st, i) => (
+                <Reveal key={`${st.title}-${i}`} delay={i * 0.1} className="mc-step">
+                  <span className="mc-step-no">{i + 1}</span>
+                  <h3>{st.title}</h3>
+                  {has(st.text) && <p>{st.text}</p>}
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
+      {/* ================= WHY US ================= */}
+      {showWhy && (
+        <section className="mc-section">
+          <div className="mc-container mc-why">
+            <Reveal direction="left" className="mc-why-media">
+              <Pic src={s.why_image_url || overviewImg} alt="Doctor discussing a treatment plan with a patient" className="mc-why-pic" />
+              <Pic src={s.why_inset_image_url || detailImg} alt="Specialist doctor" className="mc-why-inset" />
+              {(has(s.why_card_title) || has(s.why_card_text)) && (
+                <div className="mc-why-card">
+                  {has(s.why_card_title) && <strong>{s.why_card_title}</strong>}
+                  {has(s.why_card_text) && <span>{s.why_card_text}</span>}
+                </div>
+              )}
+            </Reveal>
+
+            <Reveal direction="right" className="mc-why-text">
+              {has(s.why_label) && <span className="mc-label">{s.why_label}</span>}
+              {has(s.why_title) && <h2 className="mc-title">{s.why_title}</h2>}
+              {has(s.why_text) && <p>{s.why_text}</p>}
+              {s.why_points.length > 0 && (
+                <ul className="mc-points">
+                  {s.why_points.map((p) => (
+                    <li key={p}>
+                      <span className="mc-tick"><CheckIcon /></span>
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Reveal>
+          </div>
+        </section>
+      )}
+
+    
 
       {/* ================= CTA ================= */}
-      <section className="mc-cta-wrap">
-        <div className="mc-container">
-          <Reveal className="mc-cta">
-            <div>
-              <h2>Ready to talk to a specialist?</h2>
-              <p>Book your consultation today and take the first step toward the right treatment.</p>
-            </div>
-            <div className="mc-cta-actions">
-              <Link to="/services/doctor-appointment" className="mc-btn mc-btn--white">
-                Book Appointment <ArrowIcon />
-              </Link>
-              <Link to="/contact" className="mc-btn mc-btn--outline-white">
-                Contact Us
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      {showCta && (
+        <section className="mc-cta-wrap">
+          <div className="mc-container">
+            <Reveal className="mc-cta">
+              {(has(s.cta_title) || has(s.cta_text)) && (
+                <div>
+                  {has(s.cta_title) && <h2>{s.cta_title}</h2>}
+                  {has(s.cta_text) && <p>{s.cta_text}</p>}
+                </div>
+              )}
+              {(showCtaBtn1 || showCtaBtn2) && (
+                <div className="mc-cta-actions">
+                  {showCtaBtn1 && (
+                    <SmartLink to={s.cta_btn_link} className="mc-btn mc-btn--white">
+                      {s.cta_btn_label} <ArrowIcon />
+                    </SmartLink>
+                  )}
+                  {showCtaBtn2 && (
+                    <SmartLink to={s.cta_btn2_link} className="mc-btn mc-btn--outline-white">
+                      {s.cta_btn2_label}
+                    </SmartLink>
+                  )}
+                </div>
+              )}
+            </Reveal>
+          </div>
+        </section>
+      )}
     </main>
   );
 };
