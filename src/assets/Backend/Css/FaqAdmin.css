@@ -1,0 +1,171 @@
+/* =====================================================
+   ADMIN > HOME PAGE > FAQ  ("fqa-" class)
+   Rakhbe: src/assets/Backend/Css/FaqAdmin.css
+   Banner (bna-), Offer (ofa-), About (aba-) er CSS er upor kaj kore
+   ===================================================== */
+
+.fqa-group-hint {
+    margin: -6px 0 0;
+    color: var(--bna-muted);
+    font-size: 13px;
+}
+
+
+/* ---------- Category card ---------- */
+
+.fqa-cat {
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    min-width: 0;
+}
+
+.fqa-cat strong {
+    color: var(--bna-heading);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.fqa-cat small {
+    color: var(--bna-muted);
+    font-size: 13px;
+}
+
+.fqa-warn {
+    justify-self: start;
+    margin-top: 2px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fff4e5;
+    color: #9a5b00;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* ---------- Question list ---------- */
+
+.fqa-questions.bna-card-body {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.fqa-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.fqa-toolbar>* {
+    min-width: 0;
+}
+
+.fqa-select {
+    height: 40px;
+    max-width: 100%;
+    padding: 0 12px;
+    border: 1px solid var(--bna-border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--bna-heading);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.fqa-select:focus {
+    outline: none;
+    border-color: var(--bna-green);
+    box-shadow: 0 0 0 4px rgba(0, 146, 76, 0.12);
+}
+
+.fqa-select--full {
+    width: 100%;
+    height: 44px;
+}
+
+.fqa-found {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    color: var(--bna-muted);
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.fqa-none {
+    margin: 6px 0;
+    padding: 22px;
+    border: 1px dashed var(--bna-border);
+    border-radius: 14px;
+    color: var(--bna-muted);
+    text-align: center;
+    font-size: 14px;
+}
+
+.fqa-q {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.fqa-q strong {
+    color: var(--bna-heading);
+    font-size: 14.5px;
+    overflow-wrap: anywhere;
+}
+
+.fqa-q p {
+    margin: 0;
+    color: var(--bna-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.fqa-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.fqa-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(0, 146, 76, 0.1);
+    color: var(--bna-green);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.fqa-tag--off {
+    background: #fdecec;
+    color: #b42318;
+}
+
+.fqa-tag--open {
+    background: #eef2ff;
+    color: #3d4db7;
+}
+
+@media (max-width: 640px) {
+    .fqa-toolbar .ofa-search {
+        flex: 1 1 100%;
+    }
+    .fqa-toolbar .fqa-select {
+        flex: 1 1 calc(50% - 5px);
+    }
+    .fqa-found {
+        margin-left: 0;
+    }
+}

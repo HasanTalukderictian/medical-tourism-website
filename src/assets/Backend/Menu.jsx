@@ -36,6 +36,7 @@ const MENU = [
           { to: "/admin/home/achievements", label: "Achievements" },
           { to: "/admin/home/how-we-work", label: "How We Work" },
           { to: "/admin/home/testimonials", label: "Testimonials" },
+          { to: "/admin/home/faq", label: "FAQ" },
         ],
       },
       {

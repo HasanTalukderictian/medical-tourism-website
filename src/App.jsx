@@ -83,6 +83,7 @@ import AdminMedia from './assets/Backend/AdminMedia';
 import AdminBlog from './assets/Backend/AdminBlog';
 import AdminGallery from './assets/Backend/AdminGallery';
 import AdminEvents from './assets/Backend/AdminEvents';
+import AdminFaq from './assets/Backend/AdminFaq';
 
 function Services() {
     return <h2>Services Page</h2>;
@@ -189,6 +190,7 @@ function App() {
                     {/* Home Page: /admin/home -> /admin/home/banner. Proti section alada page */}
                     <Route path="home" element={<AdminGuard perm="home"><AdminHome /></AdminGuard>}>
                         <Route index element={<Navigate to="banner" replace />} />
+                        <Route path="faq" element={<AdminFaq />} />
                         <Route path="banner" element={<BannerAdmin />} />
                         <Route path="offer" element={<OfferAdmin />} />
                         <Route path="packages" element={<HomePackagesAdmin />} />

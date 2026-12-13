@@ -15,6 +15,7 @@ export const HOME_SECTIONS = [
     { path: "achievements", file: "Achievements.jsx", label: "Achievements", icon: "award", text: "Numbers like patients helped and partner hospitals." },
     { path: "how-we-work", file: "HowWeWork.jsx", label: "How We Work", icon: "route", text: "The step by step process section." },
     { path: "testimonials", file: "Testimonials.jsx", label: "Testimonials", icon: "quote", text: "Patient reviews and stories." },
+    { path: "faq", file: "Faq.jsx", label: "FAQ", icon: "help", text: "Common questions and answers on the home page." },
 ];
 
 export const MEDICAL_SECTIONS = [
