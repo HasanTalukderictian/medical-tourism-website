@@ -366,47 +366,7 @@ const Interpreter = () => {
         </div>
       </section>
 
-      {/* ================= MODES ================= */}
-      <section className="ip-section">
-        <div className="ip-container">
-          <SectionHead
-            eyebrow="How you can book"
-            title="In person, on video or by phone"
-            text="Sample starting prices in USD. Final price depends on city, language and hours."
-          />
-          <div className="ip-modes">
-            {modes.map((m, i) => (
-              <Reveal key={m.id} className={`ip-mode ${m.popular ? "is-popular" : ""}`} delay={i * 0.1}>
-                {m.popular && <span className="ip-popular">Most booked</span>}
-                <span className="ip-mode-icon">
-                  <Icon name={m.icon} size={28} />
-                </span>
-                <h3>{m.title}</h3>
-                <p>{m.text}</p>
-                <div className="ip-mode-price">
-                  <small>From</small>
-                  <strong>${m.price}</strong>
-                  <span>{m.unit}</span>
-                </div>
-                <ul>
-                  {m.points.map((pt) => (
-                    <li key={pt}>
-                      <Icon name="check" size={15} /> {pt}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  type="button"
-                  className={`ip-btn ip-btn--full ${m.popular ? "" : "ip-btn--ghost"}`}
-                  onClick={() => goToForm({ mode: m.id, city: m.id === "person" ? form.city : "Online (video / phone)" })}
-                >
-                  Book {m.title}
-                </button>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+    
 
       {/* ================= BOOKING ================= */}
       <section className="ip-section ip-book-wrap" ref={formRef} id="book">
@@ -583,55 +543,7 @@ const Interpreter = () => {
         </div>
       </section>
 
-      {/* ================= FAQ ================= */}
-      <section className="ip-section">
-        <div className="ip-container ip-faq-wrap">
-          <SectionHead eyebrow="FAQ" title="Questions about interpreting" />
-          <div className="ip-faqs">
-            {faqs.map((f, i) => {
-              const open = openFaq === i;
-              return (
-                <div key={f.q} className={`ip-faq ${open ? "is-open" : ""}`}>
-                  <button type="button" aria-expanded={open} aria-controls={`ip-faq-${i}`} onClick={() => setOpenFaq(open ? -1 : i)}>
-                    {f.q}
-                    <span className="ip-faq-icon">
-                      <Icon name="plus" size={18} />
-                    </span>
-                  </button>
-                  <div className="ip-faq-body" id={`ip-faq-${i}`}>
-                    <div>
-                      <p>{f.a}</p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="ip-related">
-            <Link to="/services/local-guide" className="ip-rel">
-              <span className="ip-rel-icon">
-                <Icon name="compass" size={22} />
-              </span>
-              <div>
-                <strong>Local Guide</strong>
-                <small>Help around the city & hospital</small>
-              </div>
-              <Icon name="arrow" size={18} />
-            </Link>
-            <Link to="/services/pick-and-drop" className="ip-rel">
-              <span className="ip-rel-icon">
-                <Icon name="car" size={22} />
-              </span>
-              <div>
-                <strong>Airport Pick &amp; Drop</strong>
-                <small>A ride from the airport</small>
-              </div>
-              <Icon name="arrow" size={18} />
-            </Link>
-          </div>
-        </div>
-      </section>
+      
     </main>
   );
 };

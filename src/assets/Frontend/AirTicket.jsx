@@ -472,27 +472,7 @@ const AirTicket = () => {
         </div>
       </section>
 
-      {/* ================= OFFERS ================= */}
-      <section className="at-section">
-        <div className="at-container">
-          <Reveal className="at-head">
-            <span className="at-label">What We Offer</span>
-            <h2 className="at-title">Flights planned around your treatment</h2>
-            <p className="at-sub">More than just a ticket. We think about comfort, flexibility, and support.</p>
-          </Reveal>
-
-          <div className="at-offers">
-            {offers.map((o, i) => (
-              <Reveal key={o.title} delay={(i % 3) * 0.1} className="at-offer">
-                <span className="at-offer-icon"><Icon name={o.icon} /></span>
-                <h3>{o.title}</h3>
-                <p>{o.text}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
+     
       {/* ================= POPULAR ROUTES ================= */}
       <section className="at-section at-section--soft">
         <div className="at-container">
@@ -540,61 +520,8 @@ const AirTicket = () => {
         </div>
       </section>
 
-      {/* ================= AMBULANCE NOTE ================= */}
-      <section className="at-section at-section--tight">
-        <div className="at-container">
-          <Reveal className="at-ambulance">
-            <div>
-              <h3>Cannot travel on a regular flight?</h3>
-              <p>
-                For patients who need medical care during the journey, we also arrange an air ambulance service
-                with trained medical support.
-              </p>
-            </div>
-            <Link to="/services/air-ambulance-service" className="at-btn at-btn--white">
-              Air Ambulance Service <ArrowIcon />
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ================= FAQ ================= */}
-      <section className="at-section at-section--soft">
-        <div className="at-container at-container--narrow">
-          <Reveal className="at-head">
-            <span className="at-label">FAQ</span>
-            <h2 className="at-title">Common questions</h2>
-          </Reveal>
-
-          <div className="at-faq">
-            {faqs.map((f, i) => {
-              const open = openFaq === i;
-              return (
-                <Reveal key={f.q} delay={i * 0.06} className={`at-faq-item ${open ? "is-open" : ""}`}>
-                  <h3>
-                    <button
-                      type="button"
-                      className="at-faq-q"
-                      aria-expanded={open}
-                      aria-controls={`at-faq-a-${i}`}
-                      onClick={() => setOpenFaq(open ? null : i)}
-                    >
-                      <span>{f.q}</span>
-                      <span className="at-chevron"><ChevronIcon /></span>
-                    </button>
-                  </h3>
-                  <div className="at-faq-a" id={`at-faq-a-${i}`} role="region">
-                    <div className="at-faq-inner">
-                      <p>{f.a}</p>
-                    </div>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
+      
+    
       {/* ================= CTA ================= */}
       <section className="at-cta-wrap">
         <div className="at-container">

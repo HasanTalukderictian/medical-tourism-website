@@ -213,16 +213,7 @@ const Faq = () => {
             need? Our team is happy to help.
           </p>
 
-          <div className="fq-search fq-in" style={{ "--d": "0.3s" }}>
-            <SearchIcon />
-            <input
-              type="search"
-              placeholder="Search your question..."
-              aria-label="Search questions"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
+        
         </div>
       </section>
 

@@ -423,53 +423,7 @@ const Medicine = () => {
         </div>
       </section>
 
-      {/* ================= COLD CHAIN ================= */}
-      <section className="md-cold">
-        <div className="md-container md-cold-grid">
-          <div>
-            <SectionHead
-              light
-              eyebrow="Cold-chain handling"
-              title="Temperature-sensitive medicines stay safe, all the way"
-              text="Insulin, biologics, vaccines and many cancer medicines lose strength if they get warm. We pack them in validated insulated boxes with ice packs and a temperature logger, from the pharmacy to your hand."
-            />
-            <div className="md-cold-stats">
-              {coldPoints.map((c) => (
-                <div key={c.label}>
-                  <strong>{c.value}</strong>
-                  <span>{c.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <Reveal className="md-thermo-card">
-            <div className="md-thermo">
-              <span className="md-thermo-fill" />
-              <span className="md-thermo-bulb" />
-            </div>
-            <div className="md-thermo-text">
-              <small>Live temperature</small>
-              <strong>4.2°C</strong>
-              <span className="md-safe">
-                <Icon name="check" size={14} /> Within safe range (2–8°C)
-              </span>
-              <ul>
-                <li>
-                  <Icon name="check" size={14} /> Insulated, sealed packaging
-                </li>
-                <li>
-                  <Icon name="check" size={14} /> Temperature logger in every box
-                </li>
-                <li>
-                  <Icon name="check" size={14} /> Fast customs handling
-                </li>
-              </ul>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
+    
       {/* ================= REQUEST FORM ================= */}
       <section className="md-section md-form-wrap" ref={formRef} id="request">
         <div className="md-container md-request">
@@ -706,47 +660,7 @@ const Medicine = () => {
         </div>
       </section>
 
-      {/* ================= FAQ ================= */}
-      <section className="md-section">
-        <div className="md-container md-faq-wrap">
-          <SectionHead eyebrow="FAQ" title="Questions about medicine delivery" />
-          <div className="md-faqs">
-            {faqs.map((f, i) => {
-              const open = openFaq === i;
-              return (
-                <div key={f.q} className={`md-faq ${open ? "is-open" : ""}`}>
-                  <button type="button" aria-expanded={open} aria-controls={`md-faq-${i}`} onClick={() => setOpenFaq(open ? -1 : i)}>
-                    {f.q}
-                    <span className="md-faq-icon">
-                      <Icon name="plus" size={18} />
-                    </span>
-                  </button>
-                  <div className="md-faq-body" id={`md-faq-${i}`}>
-                    <div>
-                      <p>{f.a}</p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <Reveal className="md-cta">
-            <div>
-              <h2>Need a medicine that&apos;s hard to find?</h2>
-              <p>Send your prescription today. Our pharmacist will check availability for free.</p>
-            </div>
-            <div className="md-cta-actions">
-              <button type="button" className="md-btn md-btn--white" onClick={goToForm}>
-                <Icon name="upload" size={18} /> Upload Prescription
-              </button>
-              <Link to="/services/medical-consultation" className="md-cta-link">
-                Need a doctor first? <Icon name="arrow" size={16} />
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+     
     </main>
   );
 };

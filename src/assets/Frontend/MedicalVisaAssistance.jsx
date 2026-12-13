@@ -377,42 +377,7 @@ const MedicalVisaAssistance = () => {
         </div>
       </section>
 
-      {/* ================= FAQ ================= */}
-      <section className="vs-section">
-        <div className="vs-container vs-container--narrow">
-          <Reveal className="vs-head">
-            <span className="vs-label">FAQ</span>
-            <h2 className="vs-title">Common visa questions</h2>
-          </Reveal>
-
-          <div className="vs-faq">
-            {faqs.map((f, i) => {
-              const open = openFaq === i;
-              return (
-                <Reveal key={f.q} delay={i * 0.06} className={`vs-faq-item ${open ? "is-open" : ""}`}>
-                  <h3>
-                    <button
-                      type="button"
-                      className="vs-faq-q"
-                      aria-expanded={open}
-                      aria-controls={`vs-faq-a-${i}`}
-                      onClick={() => setOpenFaq(open ? null : i)}
-                    >
-                      <span>{f.q}</span>
-                      <span className="vs-chevron"><ChevronIcon /></span>
-                    </button>
-                  </h3>
-                  <div className="vs-faq-a" id={`vs-faq-a-${i}`} role="region">
-                    <div className="vs-faq-inner">
-                      <p>{f.a}</p>
-                    </div>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+    
 
       {/* ================= CTA ================= */}
       <section className="vs-cta-wrap">

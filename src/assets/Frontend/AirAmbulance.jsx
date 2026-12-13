@@ -525,42 +525,7 @@ const AirAmbulance = () => {
         </div>
       </section>
 
-      {/* ================= FAQ ================= */}
-      <section className="aa-section aa-section--soft">
-        <div className="aa-container aa-container--narrow">
-          <Reveal className="aa-head">
-            <span className="aa-label">FAQ</span>
-            <h2 className="aa-title">Common questions</h2>
-          </Reveal>
-
-          <div className="aa-faq">
-            {faqs.map((f, i) => {
-              const open = openFaq === i;
-              return (
-                <Reveal key={f.q} delay={i * 0.06} className={`aa-faq-item ${open ? "is-open" : ""}`}>
-                  <h3>
-                    <button
-                      type="button"
-                      className="aa-faq-q"
-                      aria-expanded={open}
-                      aria-controls={`aa-faq-a-${i}`}
-                      onClick={() => setOpenFaq(open ? null : i)}
-                    >
-                      <span>{f.q}</span>
-                      <span className="aa-chevron"><ChevronIcon /></span>
-                    </button>
-                  </h3>
-                  <div className="aa-faq-a" id={`aa-faq-a-${i}`} role="region">
-                    <div className="aa-faq-inner">
-                      <p>{f.a}</p>
-                    </div>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+     
 
       {/* ================= CTA ================= */}
       <section className="aa-cta-wrap">
