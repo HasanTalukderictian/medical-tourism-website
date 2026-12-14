@@ -87,6 +87,7 @@ import AdminFaq from './assets/Backend/AdminFaq';
 import AdminMedicalConsulation from './assets/Backend/AdminMedicalConsulation';
 import AdminDoctorAppointment from './assets/Backend/AdminDoctorAppointment';
 import AdminTeleConsulation from './assets/Backend/AdminTeleConsulation';
+import AdminAirAmbulance from './assets/Backend/AdminAirAmbulance';
 
 function Services() {
     return <h2>Services Page</h2>;
@@ -209,7 +210,7 @@ function App() {
                         <Route path="tele-consultation" element={<AdminTeleConsulation />} />
                         <Route path="doctor-appointment" element={<AdminDoctorAppointment />} />
                         <Route path="medical-accommodation" element={<MedicalAccommodationAdmin />} />
-                        <Route path="air-ambulance" element={<AirAmbulanceAdmin />} />
+                        <Route path="air-ambulance" element={<AdminAirAmbulance />} />
                         <Route path="medicine" element={<MedicineAdmin />} />
                         <Route path="training-development" element={<TrainingDevelopmentAdmin />} />
                     </Route>

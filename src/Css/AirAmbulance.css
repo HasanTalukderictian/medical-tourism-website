@@ -701,16 +701,51 @@
     padding: 13px 14px;
     border: 1.5px solid var(--aa-border);
     border-radius: 12px;
-    background: #fbfcf9;
+    background-color: #fbfcf9;
     color: var(--aa-heading);
     font-family: inherit;
     font-size: 14px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .aa-field textarea {
     resize: vertical;
     min-height: 84px;
+}
+
+
+/* Dropdown: select ar city box ek rokom (dane choto arrow) */
+
+.aa-field select,
+.aa-field input[list] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding-right: 42px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f2937' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px 16px;
+    cursor: pointer;
+}
+
+.aa-field input[list] {
+    cursor: text;
+}
+
+
+/* Chrome er kalo ▼ lukai, kintu click korle city list khule */
+
+.aa-field input[list]::-webkit-calendar-picker-indicator {
+    opacity: 0;
+    width: 28px;
+    height: 28px;
+    margin-right: -36px;
+    cursor: pointer;
+}
+
+.aa-field select::-ms-expand {
+    display: none;
 }
 
 .aa-field input::placeholder,
@@ -723,13 +758,15 @@
 .aa-field textarea:focus {
     outline: none;
     border-color: var(--aa-primary);
-    background: #fff;
+    background-color: #fff;
     box-shadow: 0 0 0 4px rgba(104, 159, 56, 0.14);
 }
 
-.aa-field.has-error input {
+.aa-field.has-error input,
+.aa-field.has-error select,
+.aa-field.has-error textarea {
     border-color: var(--aa-error);
-    background: #fff;
+    background-color: #fff;
 }
 
 .aa-error {
