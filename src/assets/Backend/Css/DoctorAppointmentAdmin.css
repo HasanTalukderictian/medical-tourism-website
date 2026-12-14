@@ -1,0 +1,267 @@
+/* =====================================================
+   ADMIN > MEDICAL SERVICES > DOCTOR APPOINTMENT ("dpa-")
+   Rakhbe: ConsultationAdmin.css er pashei (same Css folder)
+   BannerAdmin.css, OfferAdmin.css, AboutAdmin.css, ConsultationAdmin.css er pore load hoy
+   ===================================================== */
+
+
+/* ---------- Status er rong (New ta Consultation theke ashe) ---------- */
+
+.mca-req--confirmed {
+    border-left-color: var(--mca-blue);
+}
+
+.mca-req--completed {
+    border-left-color: var(--bna-green);
+}
+
+.mca-req--cancelled {
+    border-left-color: #cbd5e1;
+}
+
+.mca-req--cancelled .mca-req-main {
+    opacity: 0.7;
+}
+
+.mca .mca-status--confirmed {
+    background-color: var(--mca-blue-soft);
+    color: var(--mca-blue);
+}
+
+.mca .mca-status--completed {
+    background-color: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+}
+
+.mca .mca-status--cancelled {
+    background-color: var(--mca-gray-soft);
+    color: var(--mca-gray);
+}
+
+
+/* ---------- Toolbar: type filter + search ---------- */
+
+.dpa-filters {
+    display: flex;
+    flex: 0 1 460px;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.dpa-filters .ofa-search {
+    flex: 1 1 260px;
+}
+
+.dpa .dpa-type-filter {
+    width: auto;
+    flex: none;
+    height: 42px;
+    padding: 0 30px 0 12px;
+    border: 1px solid var(--bna-border);
+    border-radius: 999px;
+    background-color: #fff;
+    color: var(--bna-heading);
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+}
+
+.dpa .dpa-type-filter:focus-visible {
+    outline: none;
+    border-color: var(--bna-green);
+}
+
+
+/* ---------- Ekta booking ---------- */
+
+.dpa-ref {
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: var(--bna-soft);
+    color: var(--bna-heading);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.dpa-age {
+    color: var(--bna-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.dpa-mail {
+    color: var(--bna-text);
+    font-weight: 500;
+}
+
+.mca-req-facts .dpa-type {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mca-req-facts .dpa-type svg {
+    color: currentColor;
+}
+
+.dpa-type--in-person {
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+}
+
+.dpa-type--online {
+    background: var(--mca-blue-soft);
+    color: var(--mca-blue);
+}
+
+.mca-req-facts .dpa-date {
+    color: var(--bna-heading);
+    font-weight: 600;
+}
+
+.mca-req-facts .dpa-date.is-past,
+.mca-req-facts .dpa-date.is-past svg {
+    color: var(--bna-red-dark);
+}
+
+.dpa-notes {
+    margin: 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--bna-border);
+    border-radius: 0 10px 10px 0;
+    background: var(--bna-soft);
+    color: var(--bna-text);
+    font-size: 13px;
+    font-style: italic;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+
+/* ---------- Settings: appointment type box ---------- */
+
+.dpa-types {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dpa-type-box {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    padding: 14px 16px;
+    border: 1px solid var(--bna-border);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.dpa-type-box.is-off {
+    background: var(--bna-soft);
+}
+
+.dpa-type-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--bna-heading);
+    font-weight: 600;
+}
+
+.dpa-type-head>svg {
+    color: var(--bna-green);
+}
+
+.dpa-type-head small {
+    margin-left: auto;
+    color: var(--bna-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.dpa-off-text {
+    margin: 0;
+    color: var(--bna-muted);
+    font-size: 13px;
+}
+
+
+/* On / Off switch */
+
+.dpa-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    color: var(--bna-text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dpa-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.dpa-switch>span {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: background 0.2s ease;
+}
+
+.dpa-switch>span::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s ease;
+}
+
+.dpa-switch input:checked+span {
+    background: var(--bna-green);
+}
+
+.dpa-switch input:checked+span::after {
+    transform: translateX(18px);
+}
+
+.dpa-switch input:focus-visible+span {
+    outline: 2px solid var(--bna-green);
+    outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+    .dpa-types {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .dpa-filters {
+        flex: 1 1 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .dpa-filters {
+        flex-wrap: wrap;
+    }
+    .dpa .dpa-type-filter {
+        width: 100%;
+    }
+}

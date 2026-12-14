@@ -85,6 +85,7 @@ import AdminGallery from './assets/Backend/AdminGallery';
 import AdminEvents from './assets/Backend/AdminEvents';
 import AdminFaq from './assets/Backend/AdminFaq';
 import AdminMedicalConsulation from './assets/Backend/AdminMedicalConsulation';
+import AdminDoctorAppointment from './assets/Backend/AdminDoctorAppointment';
 
 function Services() {
     return <h2>Services Page</h2>;
@@ -205,7 +206,7 @@ function App() {
                         <Route index element={<Navigate to="medical-consultation" replace />} />
                         <Route path="medical-consultation" element={<AdminMedicalConsulation />} />
                         <Route path="tele-consultation" element={<TeleConsultationAdmin />} />
-                        <Route path="doctor-appointment" element={<DoctorAppointmentAdmin />} />
+                        <Route path="doctor-appointment" element={<AdminDoctorAppointment />} />
                         <Route path="medical-accommodation" element={<MedicalAccommodationAdmin />} />
                         <Route path="air-ambulance" element={<AirAmbulanceAdmin />} />
                         <Route path="medicine" element={<MedicineAdmin />} />

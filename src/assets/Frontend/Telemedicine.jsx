@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../Css/Telemedicine.css";
 
@@ -452,46 +452,7 @@ const Telemedicine = () => {
         </div>
       </section>
 
-      {/* ================= FAQ ================= */}
-      <section className="te-section te-section--soft">
-        <div className="te-container te-faq-grid">
-          <Reveal direction="left" className="te-faq-intro">
-            <span className="te-label">FAQ</span>
-            <h2 className="te-title">Common questions</h2>
-            <p>Can't find your answer? Our coordinators are happy to help you choose the right option.</p>
-            <Link to="/contact" className="te-btn te-btn--outline">
-              Ask our team <Icon name="arrow" size={16} />
-            </Link>
-          </Reveal>
-
-          <div className="te-faq">
-            {faqs.map((f, i) => {
-              const open = openFaq === i;
-              return (
-                <Reveal key={f.q} delay={i * 0.05} className={`te-faq-item ${open ? "is-open" : ""}`}>
-                  <h3>
-                    <button
-                      type="button"
-                      className="te-faq-q"
-                      aria-expanded={open}
-                      aria-controls={`te-faq-a-${i}`}
-                      onClick={() => setOpenFaq(open ? null : i)}
-                    >
-                      <span>{f.q}</span>
-                      <span className="te-chevron"><Icon name="chevron" size={18} /></span>
-                    </button>
-                  </h3>
-                  <div className="te-faq-a" id={`te-faq-a-${i}`} role="region">
-                    <div className="te-faq-inner">
-                      <p>{f.a}</p>
-                    </div>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+   
 
       {/* ================= FINAL CTA ================= */}
       <section className="te-cta-wrap">
