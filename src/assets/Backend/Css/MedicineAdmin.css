@@ -1,0 +1,264 @@
+/* =====================================================
+   ADMIN > MEDICAL SERVICES > MEDICINE ("mda-")
+   Rakhbe: ConsultationAdmin.css er pashei (same Css folder)
+   BannerAdmin.css, OfferAdmin.css, AboutAdmin.css, ConsultationAdmin.css er pore load hoy
+   ===================================================== */
+
+
+/* ---------- Phone / WhatsApp nai: upore shotorkota ---------- */
+
+.mda-warn {
+    margin-bottom: 18px;
+}
+
+
+/* ---------- Status er rong (New ta Consultation theke ashe) ---------- */
+
+.mca-req--quoted {
+    border-left-color: var(--mca-blue);
+}
+
+.mca-req--ordered {
+    border-left-color: #b45309;
+}
+
+.mca-req--delivered {
+    border-left-color: var(--bna-green);
+}
+
+.mca-req--cancelled {
+    border-left-color: #cbd5e1;
+}
+
+.mca-req--cancelled .mca-req-main {
+    opacity: 0.7;
+}
+
+.mca .mca-status--quoted {
+    background-color: var(--mca-blue-soft);
+    color: var(--mca-blue);
+}
+
+.mca .mca-status--ordered {
+    background-color: #fff4e5;
+    color: #b45309;
+}
+
+.mca .mca-status--delivered {
+    background-color: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+}
+
+.mca .mca-status--cancelled {
+    background-color: var(--mca-gray-soft);
+    color: var(--mca-gray);
+}
+
+
+/* ---------- Toolbar: urgency filter + search ---------- */
+
+.mda-filters {
+    display: flex;
+    flex: 0 1 460px;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.mda-filters .ofa-search {
+    flex: 1 1 260px;
+}
+
+.mda .mda-filter {
+    width: auto;
+    flex: none;
+    height: 42px;
+    padding: 0 30px 0 12px;
+    border: 1px solid var(--bna-border);
+    border-radius: 999px;
+    background-color: #fff;
+    color: var(--bna-heading);
+    font: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+}
+
+.mda .mda-filter:focus-visible {
+    outline: none;
+    border-color: var(--bna-green);
+}
+
+
+/* ---------- Ekta request ---------- */
+
+.mda-ref {
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: var(--bna-soft);
+    color: var(--bna-heading);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.mca-req-facts .mda-urgency {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mca-req-facts .mda-urgency svg {
+    color: currentColor;
+}
+
+.mda-urgency--urgent {
+    background: var(--bna-red-soft, #fdecec);
+    color: var(--bna-red-dark, #b42318);
+}
+
+.mda-urgency--regular {
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+}
+
+.mca-req-facts a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.mca-req-facts a:hover {
+    color: var(--bna-green-dark);
+}
+
+
+/* Medicine er list */
+
+.mda-meds {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--bna-soft);
+    list-style: none;
+}
+
+.mda-meds li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    color: var(--bna-heading);
+    font-size: 13px;
+}
+
+.mda-meds li svg {
+    flex: none;
+    color: var(--bna-green);
+}
+
+.mda-meds li span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.mda-meds li b {
+    flex: none;
+    margin-left: auto;
+    color: var(--bna-text);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+
+/* Prescription file */
+
+.mda-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.mda .mda-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 5px 11px;
+    border: 1px solid var(--bna-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--bna-heading);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.mda .mda-file:hover:not(:disabled) {
+    border-color: var(--bna-green);
+    background: var(--bna-green-soft);
+}
+
+.mda .mda-file:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.mda .mda-file svg {
+    flex: none;
+    color: var(--bna-green-dark);
+}
+
+.mda .mda-file span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mda .mda-file small {
+    flex: none;
+    color: var(--bna-muted, #8a93a0);
+    font-size: 11px;
+}
+
+.mda .mda-file .bna-spinner {
+    width: 14px;
+    height: 14px;
+}
+
+.mda-notes {
+    margin: 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--bna-border);
+    border-radius: 0 10px 10px 0;
+    background: var(--bna-soft);
+    color: var(--bna-text);
+    font-size: 13px;
+    font-style: italic;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+@media (max-width: 760px) {
+    .mda-filters {
+        flex: 1 1 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .mda-filters {
+        flex-wrap: wrap;
+    }
+    .mda .mda-filter {
+        width: 100%;
+    }
+}

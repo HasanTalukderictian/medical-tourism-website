@@ -62,7 +62,7 @@ import TeleConsultationAdmin from './assets/Backend/TeleConsultation';
 import DoctorAppointmentAdmin from './assets/Backend/DoctorAppointment';
 import MedicalAccommodationAdmin from './assets/Backend/MedicalAccommodationAdmin';
 import AirAmbulanceAdmin from './assets/Backend/AirAmbulance';
-import MedicineAdmin from './assets/Backend/Medicine';
+
 import TrainingDevelopmentAdmin from './assets/Backend/TrainingDevelopment';
 import AdminNonMedicalServices from './assets/Backend/AdminNonMedicalServices';
 import PatientSupportAdmin from './assets/Backend/PatientSupport';
@@ -88,6 +88,7 @@ import AdminMedicalConsulation from './assets/Backend/AdminMedicalConsulation';
 import AdminDoctorAppointment from './assets/Backend/AdminDoctorAppointment';
 import AdminTeleConsulation from './assets/Backend/AdminTeleConsulation';
 import AdminAirAmbulance from './assets/Backend/AdminAirAmbulance';
+import MedicineAdmin from './assets/Backend/MedicineAdmin';
 
 function Services() {
     return <h2>Services Page</h2>;

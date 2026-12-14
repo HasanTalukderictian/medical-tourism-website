@@ -1836,3 +1836,62 @@
         animation: none !important;
     }
 }
+
+
+/* =====================================================
+   NOTUN (API er jonno) — Medicine.css er SHESHE jog koro
+   ===================================================== */
+
+
+/* Order card bondho korle lekha ta puro jayga nay */
+
+.md-hero-grid--solo {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 760px;
+}
+
+
+/* Pathanor shomoy button */
+
+.md-btn:disabled {
+    opacity: 0.75;
+    cursor: wait;
+    transform: none;
+}
+
+.md-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: md-spin 0.7s linear infinite;
+}
+
+@keyframes md-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* Server / internet er shomossa */
+
+.md-send-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 4px 0 14px;
+    padding: 10px 14px;
+    border: 1px solid #f3c2c2;
+    border-radius: 12px;
+    background: #fdf1f1;
+    color: var(--md-red, #dc3545);
+    font-size: 13.5px;
+    line-height: 1.55;
+}
+
+.md-send-error svg {
+    flex: none;
+    margin-top: 2px;
+}
