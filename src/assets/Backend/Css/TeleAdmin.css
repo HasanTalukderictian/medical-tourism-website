@@ -1,0 +1,63 @@
+/* =====================================================
+   ADMIN > MEDICAL SERVICES > TELE CONSULTATION ("tca-")
+   Rakhbe: ConsultationAdmin.css er pashei (same Css folder)
+   BannerAdmin.css, OfferAdmin.css, AboutAdmin.css, ConsultationAdmin.css er pore load hoy
+   ===================================================== */
+
+
+/* ---------- Process step: choto chobi + lekha ---------- */
+
+.tca-step {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    min-width: 0;
+    flex: 1;
+}
+
+.tca-step-pic {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 96px;
+    height: 64px;
+    overflow: hidden;
+    border: 1px solid var(--bna-border);
+    border-radius: 10px;
+    background: var(--bna-soft);
+    color: var(--bna-muted);
+}
+
+.tca-step-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.tca-muted {
+    color: var(--bna-muted);
+    font-size: 12px;
+}
+
+
+/* Hero ar CTA er boro chobi: pash e thakle 16:9 er moto dekhay */
+
+.tca .mca-why-images .aba-image--wide .aba-image-box {
+    aspect-ratio: 16 / 10;
+}
+
+
+/* Modal er bhitore step er chobi */
+
+.tca .ofa-form .aba-image--wide .aba-image-box {
+    max-width: 420px;
+    aspect-ratio: 3 / 2;
+}
+
+@media (max-width: 560px) {
+    .tca-step-pic {
+        width: 72px;
+        height: 52px;
+    }
+}

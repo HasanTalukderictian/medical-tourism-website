@@ -1,223 +1,135 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { API_URL } from "../../components/api";
 import "../../Css/Telemedicine.css";
 
 /* ---------------------------- IMAGES ----------------------------
-   Image gula import kora hoyeche, tai path vul hole build er somoy-i error dekhabe.
-   Folder: Image/telemedicine/  (tomar agey kora import path ei rakhlam)
+   Admin theke photo na dile ei local image gula dekhabe (fallback).
 ------------------------------------------------------------------- */
 import imgHero from "../Image/telemedicine/online telemedicine.jpg";
-import imgHe from "../Image/telemedicine/dr-he-zhifeng.jpg";
-import imgChen from "../Image/telemedicine/dr-chen-lifang.jpg";
-import imgGuo from "../Image/telemedicine/dr-guo-yawen.jpg";
-import imgYuan from "../Image/telemedicine/dr-yuan-shijie.jpg";
-import imgDeng from "../Image/telemedicine/dr-deng-ruihua.jpg.jpg";
-import imgWritten from "../Image/telemedicine/option-written.jpg";
 import imgVideo from "../Image/telemedicine/option-video.jpg";
-import imgMdt from "../Image/telemedicine/option-mdt.jpg";
 import imgStep1 from "../Image/telemedicine/step-1.jpg";
 import imgStep2 from "../Image/telemedicine/online-consultation-doctor-B4ejjnK1.jpg";
 import imgStep3 from "../Image/telemedicine/telemedicine-process-china-access-Bu2wCtqR_1.jpg";
-// step-4, step-5 er alada image pele ekhane import kore niche steps array te boshao
 
-/* ---------------------------- DATA ---------------------------- */
-// Shob likha SAMPLE. Tomar asol service onujayi edit koro
-const BRAND = "Akashbari Medical";
+// Step e photo na thakle number onujayi ei gula ghure ghure boshbe
+const STEP_IMAGES = [imgStep1, imgStep2, imgStep3, imgStep1, imgStep2];
 
-const heroPoints = ["Records reviewed by senior specialists", "English & Bangla coordination", "No obligation to travel"];
+/* ---------------------------- FALLBACK DATA ----------------------------
+   Lekha ashe admin panel theke (Medical Services > Tele Consultation).
+   API na pele nicher FALLBACK dekhay.
+-------------------------------------------------------------------------- */
+const FALLBACK = {
+  settings: {
+    hero_eyebrow: "Online consultation with top Chinese specialists",
+    hero_title: "Not sure about your diagnosis or",
+    hero_highlight: "treatment plan?",
+    hero_text:
+      "Get a written review, video consultation, or multidisciplinary second opinion from top Chinese specialists. Upload your medical records and receive expert guidance before your next decision.",
+    hero_points: ["Records reviewed by senior specialists", "English & Bangla coordination", "No obligation to travel"],
+    hero_btn_label: "Book Online Consultation",
+    hero_btn_link: "/contact",
+    hero_btn2_label: "See How It Works",
+    hero_btn2_link: "#process",
+    hero_card_title: "Video consultation",
+    hero_card_text: "With interpreter support",
+    hero_image_url: null,
 
-const highlights = [
-  { icon: "doctor", title: "Top Chinese Doctors", text: "Specialists are matched based on your condition." },
-  { icon: "file", title: "Medical Records First", text: "Reports, scans, pathology, labs, and history come first." },
-  { icon: "language", title: "Multilingual Coordination", text: "We organize, translate, and summarize your case." },
-  { icon: "plane", title: "Travel Optional", text: "Start online. Travel only if it fits your care." },
-];
+    process_label: "Process",
+    process_title: "How the second opinion process works",
 
-const specialties = [
-  "Reproductive medicine",
-  "Oncology",
-  "Cardiology",
-  "Neurology",
-  "Orthopaedics",
-  "Aesthetic surgery",
-  "Stem cell therapy",
-  "Dentistry",
-  "Pediatrics",
-  "Urology",
-  "Endocrinology",
-  "Ophthalmology",
-];
-const VISIBLE_CHIPS = 6;
+    notice_title: "Important medical notice",
+    notice_text:
+      "Akashbari Medical's second opinion service is based on the medical records you provide. It is not emergency care and does not replace your local physician. Any treatment decision should be made together with your licensed healthcare provider.",
 
-const doctors = [
-  {
-    id: 1,
-    name: "Dr. He Zhifeng",
-    specialty: "Reproductive medicine",
-    hospital: "Shanghai assisted reproductive medicine collaboration center",
-    experience: "15+ years clinical experience",
-    focus: "IVF protocol and stimulation review",
-    level: "Tertiary hospital specialist",
-    tags: ["Written review", "Video consult", "English support"],
-    text: "Reviews hormone, AMH, ultrasound findings, previous stimulation cycles, and embryo records to help explain whether an IVF plan should be adjusted.",
-    image: imgHe,
+    cta_label: "Start remotely",
+    cta_title: "Get another expert view before your next medical decision",
+    cta_text: "Choose a written review, video consultation, or multidisciplinary case review from selected Chinese specialists.",
+    cta_btn_label: "Book Online Consultation",
+    cta_btn_link: "/contact",
+    cta_btn2_label: "Talk to a Coordinator",
+    cta_btn2_link: "/contact",
+    cta_note: "Start remotely. No obligation to travel.",
+    cta_card_title: "Live with specialist",
+    cta_card_text: "Interpreter included",
+    cta_image_url: null,
   },
-  {
-    id: 2,
-    name: "Dr. Chen Lifang",
-    specialty: "Reproductive medicine",
-    hospital: "Beijing reproductive consultation remote consultation network",
-    experience: "10+ years clinical experience",
-    focus: "Ovarian reserve and reduced implantation",
-    level: "Tertiary hospital specialist",
-    tags: ["Written review", "Video consult", "English support"],
-    text: "Focuses on diminished ovarian reserve, recurrent implantation failure, and advanced maternal age cases, turning records into practical next-step questions.",
-    image: imgChen,
-    badge: "Selected match",
-  },
-  {
-    id: 3,
-    name: "Dr. Guo Yawen",
-    specialty: "Reproductive medicine",
-    hospital: "Guangzhou obstetrics, gynecology, and reproductive medicine network",
-    experience: "8+ years clinical experience",
-    focus: "PCOS and ovulation disorder management",
-    level: "Tertiary hospital specialist",
-    tags: ["Written review", "Video consult", "English support"],
-    text: "Helps patients with irregular cycles, PCOS, ovulation disorders, or prolonged time trying to conceive organize key tests and treatment pathways.",
-    image: imgGuo,
-  },
-  {
-    id: 4,
-    name: "Dr. Yuan Shijie",
-    specialty: "Reproductive medicine",
-    hospital: "Reproductive medicine collaboration center",
-    experience: "8+ years clinical experience",
-    focus: "Male factor infertility and sperm evaluation",
-    level: "Tertiary hospital specialist",
-    tags: ["Written review", "Video consult", "English support"],
-    text: "Reviews semen analysis, hormone results, and treatment history to explain male-factor findings and possible assisted reproduction routes.",
-    image: imgYuan,
-  },
-  {
-    id: 5,
-    name: "Dr. Deng Ruihua",
-    specialty: "Reproductive medicine",
-    hospital: "Reproductive medicine consultation network",
-    experience: "10+ years clinical experience",
-    focus: "Recurrent pregnancy loss evaluation",
-    level: "Tertiary hospital specialist",
-    tags: ["Written review", "Video consult", "English support"],
-    text: "Supports patients with repeated pregnancy loss by organizing prior results and highlighting what to discuss with the treating team.",
-    image: imgDeng,
-  },
-];
+  highlights: [
+    { id: "h1", icon: "doctor", title: "Top Chinese Doctors", text: "Specialists are matched based on your condition." },
+    { id: "h2", icon: "file", title: "Medical Records First", text: "Reports, scans, pathology, labs, and history come first." },
+    { id: "h3", icon: "language", title: "Multilingual Coordination", text: "We organize, translate, and summarize your case." },
+    { id: "h4", icon: "plane", title: "Travel Optional", text: "Start online. Travel only if it fits your care." },
+  ],
+  steps: [
+    { id: "s1", title: "Submit Your Medical Records", text: "Upload diagnosis reports, imaging, pathology, lab results, treatment plans, and medication history.", image_url: null },
+    { id: "s2", title: "Case Intake & Medical Summary", text: "Our team organizes your documents, translates key information if needed, and prepares a structured case summary.", image_url: null },
+    { id: "s3", title: "Specialist Review or Consultation", text: "Your case is reviewed by a specialist, discussed in a video consultation, or evaluated by a multidisciplinary team.", image_url: null },
+    { id: "s4", title: "Receive Your Second Opinion", text: "You receive a written summary with key observations, treatment considerations, and suggested next steps.", image_url: null },
+    { id: "s5", title: "Explore Treatment in China, If Suitable", text: "If your case may benefit from treatment in China, we help with hospital matching, cost estimates, appointments, and travel.", image_url: null },
+  ],
+  notices: [
+    { id: "n1", title: "Not Emergency Care", text: "For urgent symptoms or emergencies, contact local emergency services immediately." },
+    { id: "n2", title: "Records-Based Review", text: "The review depends on the quality and completeness of the medical records provided." },
+    { id: "n3", title: "Discuss With Your Local Doctor", text: "Use the second opinion as an additional perspective for discussion with your treating physician." },
+  ],
+};
 
-const options = [
-  {
-    id: "written",
-    badge: "Essential",
-    price: "$99",
-    title: "Written Review",
-    desc: "A specialist studies your records and sends a clear written opinion.",
-    features: ["Full record review", "Written report with next steps", "Delivered in 48-72 hours"],
-    cta: "Book Written Review",
-    image: imgWritten,
-  },
-  {
-    id: "video",
-    badge: "Most Popular",
-    price: "$399",
-    title: "Video Consultation",
-    desc: "Talk face to face with the specialist and ask all your questions.",
-    features: ["Live video call with specialist", "Interpreter on the call", "Written summary after the call"],
-    cta: "Book Video Consult",
-    popular: true,
-    image: imgVideo,
-  },
-  {
-    id: "mdt",
-    badge: "Advanced Review",
-    price: "$1,299",
-    title: "Multidisciplinary Review",
-    desc: "A team of specialists reviews complex cases together.",
-    features: ["Multiple specialists together", "For complex & cancer cases", "Detailed combined report"],
-    cta: "Request MDT Review",
-    image: imgMdt,
-  },
-];
+/* ---------------------------- HELPERS ---------------------------- */
+const has = (v) => typeof v === "string" && v.trim() !== "";
+const list = (v) => (Array.isArray(v) ? v : []);
 
-// Compare table: true = ache, false = nai, string = text
-const compareRows = [
-  { label: "Specialist reviews your records", values: [true, true, true] },
-  { label: "Written report with next steps", values: [true, true, true] },
-  { label: "Live video call with the doctor", values: [false, true, "Optional"] },
-  { label: "Interpreter & case summary", values: [true, true, true] },
-  { label: "Multiple specialists", values: [false, false, true] },
-  { label: "Best for", values: ["Clear questions", "Discussing options", "Complex cases"] },
-  { label: "Typical timeline", values: ["48-72 hours", "By appointment", "Case-based"] },
-];
+/* "/page" -> Link, "https://" -> notun tab, baki (#process, mailto:, tel:) -> <a> */
+const SmartLink = ({ to, className, children }) => {
+  if (!has(to)) return null;
+  if (to.charAt(0) === "/") {
+    return (
+      <Link to={to} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  const external = /^https?:\/\//i.test(to);
+  return (
+    <a href={to} className={className} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+      {children}
+    </a>
+  );
+};
 
-const steps = [
-  {
-    title: "Submit Your Medical Records",
-    text: "Upload diagnosis reports, imaging, pathology, lab results, treatment plans, and medication history.",
-    image: imgStep1,
-  },
-  {
-    title: "Case Intake & Medical Summary",
-    text: "Our team organizes your documents, translates key information if needed, and prepares a structured case summary.",
-    image: imgStep2,
-  },
-  {
-    title: "Specialist Review or Consultation",
-    text: "Your case is reviewed by a specialist, discussed in a video consultation, or evaluated by a multidisciplinary team.",
-    image: imgStep3,
-  },
-  {
-    title: "Receive Your Second Opinion",
-    text: "You receive a written summary with key observations, treatment considerations, and suggested next steps.",
-    image: imgStep1, // step-4 er image pele bodlao
-  },
-  {
-    title: "Explore Treatment in China, If Suitable",
-    text: "If your case may benefit from treatment in China, we help with hospital matching, cost estimates, appointments, and travel.",
-    image: imgStep2, // step-5 er image pele bodlao
-  },
-];
+/* API theke lekha ane; na pele FALLBACK */
+const useTeleData = () => {
+  const [data, setData] = useState(FALLBACK);
 
-const notices = [
-  { title: "Not Emergency Care", text: "For urgent symptoms or emergencies, contact local emergency services immediately." },
-  { title: "Records-Based Review", text: "The review depends on the quality and completeness of the medical records provided." },
-  { title: "Discuss With Your Local Doctor", text: "Use the second opinion as an additional perspective for discussion with your treating physician." },
-];
+  useEffect(() => {
+    const ctrl = new AbortController();
 
-const faqs = [
-  {
-    q: "Is this an online diagnosis?",
-    a: "No. It is a second opinion based on the records you provide. It does not replace an in-person examination or your local physician's care.",
-  },
-  {
-    q: "Which option should I choose?",
-    a: "A written review suits clear, record-based questions. A video consultation is better if you want to speak with the specialist. Complex cases may need a multidisciplinary review.",
-  },
-  {
-    q: "Can I start with a written review and upgrade later?",
-    a: "Yes. You can begin with a written review and move to a video consultation or a multidisciplinary review if you need more discussion.",
-  },
-  {
-    q: "What records do I need?",
-    a: "Diagnosis reports, imaging, pathology, lab results, current treatment plans, and a list of medications. Our team will tell you if anything else is needed.",
-  },
-  {
-    q: "How long does it take?",
-    a: "Written reviews are usually returned within 48-72 hours after your records are complete. Video consultations are scheduled based on specialist availability.",
-  },
-  {
-    q: "Do I have to travel to China?",
-    a: "No. Everything can be done remotely. Travel is only an option if your case may benefit from treatment in China.",
-  },
-];
+    fetch(`${API_URL}/tele-consultation`, { headers: { Accept: "application/json" }, signal: ctrl.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((json) => {
+        const d = json && json.data;
+        if (!d || !d.settings) return;
+        // Admin e khali rakha lekha = website e lukano, tai API er value-i boshbe
+        const settings = { ...FALLBACK.settings, ...d.settings };
+        settings.hero_points = list(d.settings.hero_points);
+        setData({
+          settings,
+          highlights: list(d.highlights),
+          steps: list(d.steps),
+          notices: list(d.notices),
+        });
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") console.warn("Telemedicine page: API theke data pawa jayni, demo lekha dekhacche.", err.message);
+      });
+
+    return () => ctrl.abort();
+  }, []);
+
+  return data;
+};
 
 /* ---------------------------- ICONS ---------------------------- */
 const base = {
@@ -255,10 +167,6 @@ const Icon = ({ name, size = 22 }) => {
       return <svg {...p}><path d="M12 3l9.5 17h-19z" /><path d="M12 10v4M12 17v.01" /></svg>;
     case "arrow":
       return <svg {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
-    case "chevron":
-      return <svg {...p}><path d="M6 9l6 6 6-6" /></svg>;
-    case "x":
-      return <svg {...p}><path d="M7 7l10 10M17 7L7 17" /></svg>;
     case "image":
       return <svg {...p}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.8" /><path d="M21 16l-5-5-8 8" /></svg>;
     default:
@@ -314,180 +222,195 @@ const Pic = ({ src, alt, className = "" }) => {
   );
 };
 
-const Cell = ({ v }) => {
-  if (v === true) return <span className="te-yes" aria-label="Included"><Icon name="check" size={16} /></span>;
-  if (v === false) return <span className="te-no-x" aria-label="Not included"><Icon name="x" size={16} /></span>;
-  return <span className="te-cell-text">{v}</span>;
-};
-
 /* ---------------------------- PAGE ---------------------------- */
 const Telemedicine = () => {
-  const [active, setActive] = useState(specialties[0]);
-  const [showAll, setShowAll] = useState(false);
-  const [openFaq, setOpenFaq] = useState(0);
+  const { settings: s, highlights, steps, notices } = useTeleData();
 
-  const counts = useMemo(() => {
-    const c = {};
-    doctors.forEach((d) => (c[d.specialty] = (c[d.specialty] || 0) + 1));
-    return c;
-  }, []);
-
-  const chips = showAll ? specialties : specialties.slice(0, VISIBLE_CHIPS);
-  const filtered = doctors.filter((d) => d.specialty === active);
+  const heroPoints = list(s.hero_points).filter(has);
+  const showHeroBtns = has(s.hero_btn_label) || has(s.hero_btn2_label);
+  const showHeroCard = has(s.hero_card_title) || has(s.hero_card_text);
+  const showProcessHead = has(s.process_label) || has(s.process_title);
+  const showNotice = has(s.notice_title) || has(s.notice_text) || notices.length > 0;
+  const showCtaBtns = has(s.cta_btn_label) || has(s.cta_btn2_label);
+  const showCta = has(s.cta_title) || has(s.cta_text) || showCtaBtns;
+  const showCtaCard = has(s.cta_card_title) || has(s.cta_card_text);
 
   return (
     <main className="te-page">
       {/* ================= HERO ================= */}
       <section className="te-hero">
-        <Pic src={imgHero} alt="Specialist doctor on a video consultation" className="te-hero-pic" />
+        <Pic src={s.hero_image_url || imgHero} alt="Specialist doctor on a video consultation" className="te-hero-pic" />
         <div className="te-hero-fade" aria-hidden="true" />
 
         <div className="te-container te-hero-inner">
-          <p className="te-eyebrow te-in" style={{ "--d": "0s" }}>
-            <span className="te-live" /> Online consultation with top Chinese specialists
-          </p>
+          {has(s.hero_eyebrow) && (
+            <p className="te-eyebrow te-in" style={{ "--d": "0s" }}>
+              <span className="te-live" /> {s.hero_eyebrow}
+            </p>
+          )}
           <h1 className="te-hero-title te-in" style={{ "--d": "0.1s" }}>
-            Not sure about your diagnosis or <em>treatment plan?</em>
+            {s.hero_title} {has(s.hero_highlight) && <em>{s.hero_highlight}</em>}
           </h1>
-          <p className="te-hero-text te-in" style={{ "--d": "0.2s" }}>
-            Get a written review, video consultation, or multidisciplinary second opinion from top Chinese
-            specialists. Upload your medical records and receive expert guidance before your next decision.
-          </p>
+          {has(s.hero_text) && (
+            <p className="te-hero-text te-in" style={{ "--d": "0.2s" }}>
+              {s.hero_text}
+            </p>
+          )}
 
-          <ul className="te-hero-points te-in" style={{ "--d": "0.3s" }}>
-            {heroPoints.map((p) => (
-              <li key={p}>
-                <span><Icon name="check" size={12} /></span> {p}
-              </li>
-            ))}
-          </ul>
+          {heroPoints.length > 0 && (
+            <ul className="te-hero-points te-in" style={{ "--d": "0.3s" }}>
+              {heroPoints.map((p) => (
+                <li key={p}>
+                  <span><Icon name="check" size={12} /></span> {p}
+                </li>
+              ))}
+            </ul>
+          )}
 
-          <div className="te-hero-actions te-in" style={{ "--d": "0.4s" }}>
-            <a href="#options" className="te-btn">
-              Book Online Consultation <Icon name="arrow" size={16} />
-            </a>
-            <a href="#specialists" className="te-btn te-btn--ghost">
-              Meet the Specialists
-            </a>
-          </div>
+          {showHeroBtns && (
+            <div className="te-hero-actions te-in" style={{ "--d": "0.4s" }}>
+              {has(s.hero_btn_label) && (
+                <SmartLink to={s.hero_btn_link} className="te-btn">
+                  {s.hero_btn_label} <Icon name="arrow" size={16} />
+                </SmartLink>
+              )}
+              {has(s.hero_btn2_label) && (
+                <SmartLink to={s.hero_btn2_link} className="te-btn te-btn--ghost">
+                  {s.hero_btn2_label}
+                </SmartLink>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Floating "video call" card */}
-        <div className="te-hero-card te-in" style={{ "--d": "0.5s" }} aria-hidden="true">
-          <span className="te-hero-card-icon"><Icon name="video" size={20} /></span>
-          <div>
-            <strong>Video consultation</strong>
-            <small>With interpreter support</small>
+        {showHeroCard && (
+          <div className="te-hero-card te-in" style={{ "--d": "0.5s" }} aria-hidden="true">
+            <span className="te-hero-card-icon"><Icon name="video" size={20} /></span>
+            <div>
+              {has(s.hero_card_title) && <strong>{s.hero_card_title}</strong>}
+              {has(s.hero_card_text) && <small>{s.hero_card_text}</small>}
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       {/* ================= HIGHLIGHTS ================= */}
-      <section className="te-highlights">
-        <div className="te-container te-highlights-grid">
-          {highlights.map((h, i) => (
-            <Reveal key={h.title} delay={i * 0.08} className="te-highlight">
-              <span className="te-highlight-icon"><Icon name={h.icon} size={22} /></span>
-              <div>
-                <h3>{h.title}</h3>
-                <p>{h.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-     
-     
-
-      {/* ================= PROCESS ================= */}
-      <section className="te-section te-section--soft" id="process">
-        <div className="te-container">
-          <Reveal className="te-head">
-            <span className="te-label">Process</span>
-            <h2 className="te-title">How the second opinion process works</h2>
-          </Reveal>
-
-          <ol className="te-steps">
-            {steps.map((s, i) => (
-              <Reveal as="li" key={s.title} direction={i % 2 === 0 ? "left" : "right"} className="te-step">
-                <Pic src={s.image} alt={s.title} className="te-step-pic" />
-                <span className="te-step-no">{String(i + 1).padStart(2, "0")}</span>
-                <div className="te-step-body">
-                  <span className="te-step-label">Step {i + 1}</span>
-                  <h3>{s.title}</h3>
-                  <p>{s.text}</p>
+      {highlights.length > 0 && (
+        <section className="te-highlights">
+          <div className="te-container te-highlights-grid">
+            {highlights.map((h, i) => (
+              <Reveal key={h.id} delay={i * 0.08} className="te-highlight">
+                <span className="te-highlight-icon"><Icon name={h.icon} size={22} /></span>
+                <div>
+                  <h3>{h.title}</h3>
+                  {has(h.text) && <p>{h.text}</p>}
                 </div>
               </Reveal>
             ))}
-          </ol>
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
+
+      {/* ================= PROCESS ================= */}
+      {steps.length > 0 && (
+        <section className="te-section te-section--soft" id="process">
+          <div className="te-container">
+            {showProcessHead && (
+              <Reveal className="te-head">
+                {has(s.process_label) && <span className="te-label">{s.process_label}</span>}
+                {has(s.process_title) && <h2 className="te-title">{s.process_title}</h2>}
+              </Reveal>
+            )}
+
+            <ol className="te-steps">
+              {steps.map((st, i) => (
+                <Reveal as="li" key={st.id} direction={i % 2 === 0 ? "left" : "right"} className="te-step">
+                  <Pic src={st.image_url || STEP_IMAGES[i % STEP_IMAGES.length]} alt={st.title} className="te-step-pic" />
+                  <span className="te-step-no">{String(i + 1).padStart(2, "0")}</span>
+                  <div className="te-step-body">
+                    <span className="te-step-label">Step {i + 1}</span>
+                    <h3>{st.title}</h3>
+                    {has(st.text) && <p>{st.text}</p>}
+                  </div>
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
 
       {/* ================= NOTICE ================= */}
-      <section className="te-section">
-        <div className="te-container te-container--narrow">
-          <Reveal className="te-notice-box">
-            <div className="te-notice-head">
-              <span className="te-notice-icon"><Icon name="alert" size={24} /></span>
-              <div>
-                <h2>Important medical notice</h2>
-                <p>
-                  {BRAND}&apos;s second opinion service is based on the medical records you provide. It is not
-                  emergency care and does not replace your local physician. Any treatment decision should be
-                  made together with your licensed healthcare provider.
-                </p>
-              </div>
-            </div>
-            <div className="te-notices">
-              {notices.map((n, i) => (
-                <div key={n.title} className="te-notice">
-                  <span className="te-notice-no">0{i + 1}</span>
-                  <h3>{n.title}</h3>
-                  <p>{n.text}</p>
+      {showNotice && (
+        <section className="te-section">
+          <div className="te-container te-container--narrow">
+            <Reveal className="te-notice-box">
+              {(has(s.notice_title) || has(s.notice_text)) && (
+                <div className="te-notice-head">
+                  <span className="te-notice-icon"><Icon name="alert" size={24} /></span>
+                  <div>
+                    {has(s.notice_title) && <h2>{s.notice_title}</h2>}
+                    {has(s.notice_text) && <p>{s.notice_text}</p>}
+                  </div>
                 </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-   
+              )}
+              {notices.length > 0 && (
+                <div className="te-notices">
+                  {notices.map((n, i) => (
+                    <div key={n.id} className="te-notice">
+                      <span className="te-notice-no">{String(i + 1).padStart(2, "0")}</span>
+                      <h3>{n.title}</h3>
+                      {has(n.text) && <p>{n.text}</p>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Reveal>
+          </div>
+        </section>
+      )}
 
       {/* ================= FINAL CTA ================= */}
-      <section className="te-cta-wrap">
-        <div className="te-container">
-          <Reveal className="te-cta">
-            <div className="te-cta-text">
-              <span className="te-label te-label--light">Start remotely</span>
-              <h2>Get another expert view before your next medical decision</h2>
-              <p>
-                Choose a written review, video consultation, or multidisciplinary case review from selected
-                Chinese specialists.
-              </p>
-              <div className="te-cta-actions">
-                <a href="#options" className="te-btn te-btn--white">
-                  Book Online Consultation <Icon name="arrow" size={16} />
-                </a>
-                <Link to="/contact" className="te-btn te-btn--outline-white">
-                  Talk to a Coordinator
-                </Link>
+      {showCta && (
+        <section className="te-cta-wrap">
+          <div className="te-container">
+            <Reveal className="te-cta">
+              <div className="te-cta-text">
+                {has(s.cta_label) && <span className="te-label te-label--light">{s.cta_label}</span>}
+                {has(s.cta_title) && <h2>{s.cta_title}</h2>}
+                {has(s.cta_text) && <p>{s.cta_text}</p>}
+                {showCtaBtns && (
+                  <div className="te-cta-actions">
+                    {has(s.cta_btn_label) && (
+                      <SmartLink to={s.cta_btn_link} className="te-btn te-btn--white">
+                        {s.cta_btn_label} <Icon name="arrow" size={16} />
+                      </SmartLink>
+                    )}
+                    {has(s.cta_btn2_label) && (
+                      <SmartLink to={s.cta_btn2_link} className="te-btn te-btn--outline-white">
+                        {s.cta_btn2_label}
+                      </SmartLink>
+                    )}
+                  </div>
+                )}
+                {has(s.cta_note) && <small>{s.cta_note}</small>}
               </div>
-              <small>Start remotely. No obligation to travel.</small>
-            </div>
-            <div className="te-cta-art" aria-hidden="true">
-              <Pic src={imgVideo} alt="" className="te-cta-pic" />
-              <div className="te-cta-float">
-                <span><Icon name="video" size={18} /></span>
-                <div>
-                  <strong>Live with specialist</strong>
-                  <small>Interpreter included</small>
-                </div>
+              <div className="te-cta-art" aria-hidden="true">
+                <Pic src={s.cta_image_url || imgVideo} alt="" className="te-cta-pic" />
+                {showCtaCard && (
+                  <div className="te-cta-float">
+                    <span><Icon name="video" size={18} /></span>
+                    <div>
+                      {has(s.cta_card_title) && <strong>{s.cta_card_title}</strong>}
+                      {has(s.cta_card_text) && <small>{s.cta_card_text}</small>}
+                    </div>
+                  </div>
+                )}
               </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+            </Reveal>
+          </div>
+        </section>
+      )}
     </main>
   );
 };
