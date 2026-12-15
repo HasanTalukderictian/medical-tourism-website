@@ -49,9 +49,9 @@ const MENU = [
           { to: "/admin/medical-services/tele-consultation", label: "Tele Consultation" },
           { to: "/admin/medical-services/doctor-appointment", label: "Doctor Appointment" },
           { to: "/admin/medical-services/medical-accommodation", label: "Medical Accommodation" },
-          { to: "/admin/medical-services/air-ambulance-service", label: "Air Ambulance" },
+          { to: "/admin/medical-services/air-ambulance", label: "Air Ambulance" },
           { to: "/admin/medical-services/medicine", label: "Medicine" },
-          { to: "/admin/medical-services/training-development", label: "Training & Development" },
+         
         ],
       },
       {

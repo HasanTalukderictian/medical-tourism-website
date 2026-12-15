@@ -1,0 +1,103 @@
+/* =====================================================
+   ADMIN > CONTACT PAGE ("cta-")
+   Rakhbe: ConsultationAdmin.css er pashei (same Css folder)
+   BannerAdmin.css, OfferAdmin.css, AboutAdmin.css, ConsultationAdmin.css er pore load hoy
+   ===================================================== */
+
+
+/* ---------- Phone / WhatsApp / email / address nai: upore shotorkota ---------- */
+
+.cta-warn {
+    margin-bottom: 18px;
+}
+
+
+/* ---------- Status er rong (New ta Consultation theke ashe) ---------- */
+
+.mca-req--replied {
+    border-left-color: var(--bna-green);
+}
+
+.mca-req--closed {
+    border-left-color: #cbd5e1;
+}
+
+.mca-req--closed .mca-req-main {
+    opacity: 0.7;
+}
+
+.mca .mca-status--replied {
+    background-color: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+}
+
+.mca .mca-status--closed {
+    background-color: var(--mca-gray-soft);
+    color: var(--mca-gray);
+}
+
+
+/* ---------- Toolbar search ---------- */
+
+.cta-search {
+    flex: 0 1 340px;
+}
+
+
+/* ---------- Ekta message ---------- */
+
+.cta-ref {
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: var(--bna-soft);
+    color: var(--bna-heading);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.cta .mca-req-facts a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.cta .mca-req-facts a:hover {
+    color: var(--bna-green-dark);
+}
+
+.mca-req-facts .cta-subject {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mca-req-facts .cta-subject svg {
+    color: currentColor;
+}
+
+.cta-message {
+    margin: 0;
+    padding: 10px 14px;
+    border-left: 3px solid var(--bna-green);
+    border-radius: 0 10px 10px 0;
+    background: var(--bna-soft);
+    color: var(--bna-heading);
+    font-size: 13.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+@media (max-width: 760px) {
+    .cta-search {
+        flex: 1 1 100%;
+    }
+}

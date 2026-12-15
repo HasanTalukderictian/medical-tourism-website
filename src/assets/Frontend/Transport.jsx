@@ -574,50 +574,7 @@ const Transport = () => {
         </div>
       </section>
 
-      {/* ================= FLEET ================= */}
-      <section className="tr-section tr-section--soft">
-        <div className="tr-container">
-          <Reveal className="tr-head tr-head--row">
-            <div>
-              <span className="tr-label">Our Vehicles</span>
-              <h2 className="tr-title">A vehicle for every patient's condition</h2>
-            </div>
-            <p className="tr-sub">All vehicles are clean, air-conditioned, and sanitised before every patient ride.</p>
-          </Reveal>
-
-          <div className="tr-fleet">
-            {fleet.map((f, i) => (
-              <Reveal key={f.id} delay={i * 0.08} className="tr-car">
-                <div className="tr-car-media">
-                  <Pic src={f.img} alt={f.name} className="tr-car-pic" />
-                  <span className="tr-car-tag">{f.tag}</span>
-                </div>
-                <div className="tr-car-body">
-                  <h3>{f.name}</h3>
-                  <p>{f.extra}</p>
-                  <div className="tr-car-specs">
-                    <span><Icon name="users" size={16} /> {f.seats}</span>
-                    <span><Icon name={f.icon === "car" ? "bag" : f.icon} size={16} /> {f.bags}</span>
-                    <span><Icon name="snow" size={16} /> AC</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="tr-car-btn"
-                    onClick={() =>
-                      goToForm({
-                        vehicle: f.id,
-                        mobility: f.id === "van" ? "wheelchair" : f.id === "ambulance" ? "stretcher" : "walk",
-                      })
-                    }
-                  >
-                    Choose this vehicle <Icon name="arrow" size={16} />
-                  </button>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+     
 
       {/* ================= PERKS (dark band) ================= */}
       <section className="tr-dark">

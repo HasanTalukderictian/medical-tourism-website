@@ -89,6 +89,7 @@ import AdminDoctorAppointment from './assets/Backend/AdminDoctorAppointment';
 import AdminTeleConsulation from './assets/Backend/AdminTeleConsulation';
 import AdminAirAmbulance from './assets/Backend/AdminAirAmbulance';
 import MedicineAdmin from './assets/Backend/MedicineAdmin';
+import ContactMessage from './assets/Backend/ContactMessage';
 
 function Services() {
     return <h2>Services Page</h2>;
@@ -213,7 +214,7 @@ function App() {
                         <Route path="medical-accommodation" element={<MedicalAccommodationAdmin />} />
                         <Route path="air-ambulance" element={<AdminAirAmbulance />} />
                         <Route path="medicine" element={<MedicineAdmin />} />
-                        <Route path="training-development" element={<TrainingDevelopmentAdmin />} />
+
                     </Route>
 
                     {/* Non Medical Services: /admin/non-medical-services -> prothom page. Proti service alada page */}
@@ -249,6 +250,9 @@ function App() {
                         <Route path="gallery" element={<AdminGallery />} />
                     </Route>
 
+
+
+                    <Route path="contact-page" element={<AdminGuard perm="contact_page"><ContactMessage /></AdminGuard>} />
 
 
 

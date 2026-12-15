@@ -25,7 +25,6 @@ export const MEDICAL_SECTIONS = [
     { path: "medical-accommodation", site: "/services/medical-accommodation", file: "MedicalAccommodation.jsx", label: "Medical Accommodation", icon: "bed", text: "Stay options near partner hospitals." },
     { path: "air-ambulance", site: "/services/air-ambulance-service", file: "AirAmbulance.jsx", label: "Air Ambulance", icon: "plane", text: "Air ambulance service page content." },
     { path: "medicine", site: "/services/medicine", file: "Medicine.jsx", label: "Medicine", icon: "pill", text: "Overseas pharmacy and medicine request page." },
-    { path: "training-development", site: "/services/training-development", file: "TrainingDevelopment.jsx", label: "Training & Development", icon: "cap", text: "Training programs page content." },
 ];
 
 
