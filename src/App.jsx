@@ -90,6 +90,7 @@ import AdminTeleConsulation from './assets/Backend/AdminTeleConsulation';
 import AdminAirAmbulance from './assets/Backend/AdminAirAmbulance';
 import MedicineAdmin from './assets/Backend/MedicineAdmin';
 import ContactMessage from './assets/Backend/ContactMessage';
+import CareerAdmin from './assets/Backend/CareerAdmin';
 
 function Services() {
     return <h2>Services Page</h2>;
@@ -175,6 +176,7 @@ function App() {
                     <Route path="doctors" element={<Doctors />} />
                     <Route path="doctors/:slug" element={<DoctorsProfile />} />
                     <Route path="career" element={<Career />} />
+                    <Route path="/career/:id" element={<Career />} />
                     <Route path="gallery" element={<Gallery />} />
                 </Route>
 
@@ -253,6 +255,8 @@ function App() {
 
 
                     <Route path="contact-page" element={<AdminGuard perm="contact_page"><ContactMessage /></AdminGuard>} />
+
+                     <Route path="career-page" element={<AdminGuard perm="career"><CareerAdmin /></AdminGuard>} />
 
 
 

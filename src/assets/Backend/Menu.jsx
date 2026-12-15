@@ -97,7 +97,7 @@ const MENU = [
           { to: "/admin/media/gallery", label: "Gallery" },
         ],
       },
-      { to: "/admin/career", perm: "career", label: "Career / Jobs", icon: "briefcase" },
+      { to: "/admin/career-page", perm: "career", label: "Career / Jobs", icon: "briefcase" },
       { to: "/admin/contact-page", perm: "contact_page", label: "Contact Page", icon: "phone" },
     ],
   },
