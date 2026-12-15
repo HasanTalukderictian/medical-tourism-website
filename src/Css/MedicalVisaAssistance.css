@@ -980,3 +980,432 @@
         transition: none;
     }
 }
+
+
+/* =====================================================
+   COUNTRY CLICK + DOCUMENT MODAL
+   MedicalVisaAssistance.css er ekdom NICHE paste koro
+   Rong bodlate shudhu nicher --vm- variable gula bodlao
+   ===================================================== */
+
+.vs-page {
+    --vm-brand: #00924c;
+    --vm-brand-dark: #006b38;
+    --vm-soft: #e8f6ee;
+    --vm-red: #e11d48;
+    --vm-red-soft: #fdecef;
+    --vm-ink: #10291c;
+    --vm-muted: #5d6c64;
+    --vm-line: #e2eae5;
+}
+
+
+/* ---------- Country card (click kora jay) ---------- */
+
+.vs-country--click {
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.vs-country--click:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 34px rgba(16, 41, 28, 0.12);
+    border-color: var(--vm-brand);
+}
+
+.vs-country--click:focus-visible {
+    outline: 3px solid var(--vm-brand);
+    outline-offset: 3px;
+}
+
+.vs-country-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--vm-soft);
+    color: var(--vm-brand-dark);
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.vs-country--click:hover .vs-country-more {
+    background: var(--vm-red);
+    color: #fff;
+}
+
+
+/* ---------- Modal ---------- */
+
+.vs-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(10, 25, 18, 0.55);
+    backdrop-filter: blur(4px);
+    animation: vmFade 0.2s ease;
+}
+
+.vs-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 640px;
+    max-height: calc(100vh - 40px);
+    overflow: hidden;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.25);
+    animation: vmUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.vs-modal-head {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 22px 58px 18px 22px;
+    background: linear-gradient(135deg, var(--vm-brand) 0%, var(--vm-brand-dark) 100%);
+    color: #fff;
+}
+
+
+/* Lal ekta line niche (red combination) */
+
+.vs-modal-head::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--vm-red), #fb7185);
+}
+
+.vs-modal-badge {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--vm-brand-dark);
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.vs-modal-heading {
+    min-width: 0;
+}
+
+.vs-modal-eyebrow {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+
+.vs-modal-heading h3 {
+    margin: 0;
+    color: #fff;
+    font-size: 24px;
+    line-height: 1.2;
+}
+
+.vs-modal-heading p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    opacity: 0.85;
+}
+
+.vs-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.vs-modal-close:hover {
+    background: var(--vm-red);
+    transform: rotate(90deg);
+}
+
+.vs-modal-close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+
+/* Desh bodlanor tab */
+
+.vs-modal-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 14px 22px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--vm-line);
+    scrollbar-width: none;
+}
+
+.vs-modal-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.vs-modal-tab {
+    flex: none;
+    padding: 7px 16px;
+    border: 1px solid var(--vm-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--vm-ink);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.vs-modal-tab:hover {
+    border-color: var(--vm-brand);
+    color: var(--vm-brand-dark);
+}
+
+.vs-modal-tab.is-active {
+    border-color: var(--vm-brand);
+    background: var(--vm-brand);
+    color: #fff;
+}
+
+.vs-modal-tab:focus-visible {
+    outline: 2px solid var(--vm-red);
+    outline-offset: 2px;
+}
+
+
+/* List */
+
+.vs-modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 22px 20px;
+    overscroll-behavior: contain;
+}
+
+.vs-modal-count {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    color: var(--vm-muted);
+    font-size: 13.5px;
+}
+
+.vs-modal-count svg {
+    flex: none;
+    color: var(--vm-brand);
+}
+
+.vs-modal-count strong {
+    color: var(--vm-ink);
+}
+
+.vs-modal-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.vs-modal-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--vm-line);
+    border-left: 3px solid var(--vm-brand);
+    border-radius: 12px;
+    background: #fff;
+    animation: vmItem 0.35s ease both;
+    animation-delay: calc(var(--i, 0) * 0.04s);
+}
+
+.vs-modal-list li.is-optional {
+    border-left-color: var(--vm-red);
+    background: #fffafb;
+}
+
+.vs-modal-no {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--vm-soft);
+    color: var(--vm-brand-dark);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.vs-modal-list li.is-optional .vs-modal-no {
+    background: var(--vm-red-soft);
+    color: var(--vm-red);
+}
+
+.vs-modal-text {
+    padding-top: 2px;
+    color: var(--vm-ink);
+    font-size: 14.5px;
+    line-height: 1.5;
+}
+
+.vs-modal-tag {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--vm-red-soft);
+    color: var(--vm-red);
+    font-size: 11.5px;
+    font-style: normal;
+    font-weight: 700;
+    white-space: nowrap;
+    vertical-align: 1px;
+}
+
+.vs-modal-note {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--vm-soft);
+    color: var(--vm-brand-dark);
+}
+
+.vs-modal-note svg {
+    flex: none;
+    margin-top: 2px;
+}
+
+.vs-modal-note p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.vs-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 22px;
+    border-top: 1px solid var(--vm-line);
+    background: #fafcfb;
+}
+
+
+/* ---------- Animation ---------- */
+
+@keyframes vmFade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes vmUp {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes vmItem {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+
+/* ---------- Mobile: niche theke sheet er moto ---------- */
+
+@media (max-width: 560px) {
+    .vs-modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+    .vs-modal {
+        max-height: 90vh;
+        border-radius: 20px 20px 0 0;
+    }
+    .vs-modal-head {
+        padding: 18px 54px 16px 16px;
+    }
+    .vs-modal-badge {
+        width: 42px;
+        height: 42px;
+        font-size: 19px;
+    }
+    .vs-modal-heading h3 {
+        font-size: 20px;
+    }
+    .vs-modal-tabs,
+    .vs-modal-body {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+    .vs-modal-foot {
+        padding: 12px 16px;
+    }
+    .vs-modal-foot .vs-btn {
+        flex: 1;
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vs-modal-overlay,
+    .vs-modal,
+    .vs-modal-list li {
+        animation: none !important;
+    }
+    .vs-country--click,
+    .vs-modal-close {
+        transition: none !important;
+    }
+}

@@ -41,29 +41,61 @@ const medicalDocs = [
   "Companion's passport and details",
 ];
 
+/* Country card + click korle modal e ei document list
+   opt: true = "If applicable" tag dekhabe (shobar lage na) */
 const countries = [
-  { name: "India", hospitals: "Apollo Hospitals, Fortis Healthcare, Max Healthcare" },
-  { name: "Thailand", hospitals: "Bumrungrad Hospital, Bangkok Hospital" },
-  { name: "Malaysia", hospitals: "Prince Court Medical Centre, Gleneagles Kuala Lumpur" },
-  { name: "China", hospitals: "Beijing United Family Hospital, Shanghai East Hospital" },
-];
-
-const faqs = [
   {
-    q: "How long does a medical visa take?",
-    a: "Processing time depends on the country and the embassy or visa center. We guide you on the expected time and help you apply early so there is no last-minute rush.",
+    name: "India",
+    hospitals: "Apollo Hospitals, Fortis Healthcare, Max Healthcare",
+    docs: [
+      { text: "Medical invitation letter from a hospital in India with a specific appointment date" },
+      { text: "All original medical documents" },
+      { text: "Recent medical reports of the patient" },
+      { text: "Medical case summary", opt: true },
+      { text: "Profession proof of the patient" },
+      { text: "Medical attendant documents", opt: true },
+    ],
   },
   {
-    q: "Can my family member travel with me?",
-    a: "In most cases a companion or attendant can travel with the patient. The rules differ by country, and we will guide you on what is needed for them.",
+    name: "Thailand",
+    hospitals: "Bumrungrad Hospital, Bangkok Hospital",
+    docs: [
+      { text: "Medical appointment letter from a hospital in Thailand", opt: true },
+      { text: "Recent medical case summary issued by the local hospital" },
+      { text: "Recent medical reports of the patient" },
+      { text: "Acceptance for treatment / invitation letter from the receiving hospital in Thailand" },
+      { text: "Hospital letter confirming the patient's medical condition and necessity of treatment in Thailand" },
+      { text: "Accompanying person's name(s) and relationship details", opt: true },
+      { text: "Air ambulance booking confirmation letter", opt: true },
+      { text: "Medical letter and action plan", opt: true },
+    ],
   },
   {
-    q: "Do you guarantee visa approval?",
-    a: "No one can guarantee approval, because the final decision always belongs to the embassy or immigration authority. We help you prepare a complete and correct application to give you the best chance.",
+    name: "Malaysia",
+    hospitals: "Prince Court Medical Centre, Gleneagles Kuala Lumpur",
+    docs: [
+      { text: "Medical appointment letter from a hospital in Malaysia", opt: true },
+      { text: "Recent medical case summary issued by the local hospital" },
+      { text: "Recent medical reports of the patient" },
+      { text: "Acceptance for treatment / invitation letter from the receiving hospital in Malaysia" },
+      { text: "Hospital letter confirming the patient's medical condition and necessity of treatment" },
+      { text: "Accompanying person's name(s) and relationship details", opt: true },
+      { text: "Air ambulance booking confirmation letter", opt: true },
+      { text: "Medical letter and action plan", opt: true },
+    ],
   },
   {
-    q: "What if my visa is rejected?",
-    a: "We review the reason with you and guide you on the next steps, such as correcting the documents or re-applying.",
+    name: "China",
+    hospitals: "Beijing United Family Hospital, Shanghai East Hospital",
+    docs: [
+      { text: "Medical appointment letter from a hospital in China", opt: true },
+      { text: "Recent medical case summary issued by the local hospital" },
+      { text: "Recent medical reports of the patient" },
+      { text: "Acceptance for treatment / invitation letter from the receiving hospital in China" },
+      { text: "Hospital letter confirming the patient's medical condition and necessity of treatment in China" },
+      { text: "Accompanying person's name(s) and relationship details" },
+      { text: "Air ambulance travel details", opt: true },
+    ],
   },
 ];
 
@@ -139,6 +171,19 @@ const Icon = ({ name, size = 26 }) => {
           <path d="M12 11v5M12 8h.01" />
         </svg>
       );
+    case "close":
+      return (
+        <svg {...p}>
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      );
+    case "doc":
+      return (
+        <svg {...p}>
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+          <path d="M14 3v5h5M9 13h6M9 17h4" />
+        </svg>
+      );
     default:
       return (
         <svg {...p}>
@@ -154,12 +199,6 @@ const ArrowIcon = () => (
   </svg>
 );
 
-const ChevronIcon = () => (
-  <svg {...base} width="18" height="18" strokeWidth="2">
-    <path d="M6 9l6 6 6-6" />
-  </svg>
-);
-
 const ImageIcon = () => (
   <svg {...base} width="44" height="44" strokeWidth="1.6">
     <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -169,16 +208,17 @@ const ImageIcon = () => (
 );
 
 /* ------------------- Scroll reveal ------------------- */
-const Reveal = ({ children, className = "", delay = 0 }) => {
+// ...rest: onClick, role, tabIndex er moto baki prop div e chole jay
+const Reveal = ({ children, className = "", delay = 0, ...rest }) => {
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
-    if (!node) return;
+    if (!node) return undefined;
     if (typeof IntersectionObserver === "undefined") {
       setShown(true);
-      return;
+      return undefined;
     }
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -198,6 +238,7 @@ const Reveal = ({ children, className = "", delay = 0 }) => {
       ref={ref}
       className={`vs-reveal ${shown ? "is-shown" : ""} ${className}`}
       style={{ "--d": `${delay}s` }}
+      {...rest}
     >
       {children}
     </div>
@@ -213,9 +254,120 @@ const Pic = ({ src, alt, className = "" }) => {
   );
 };
 
+/* ------------------- Country er document modal ------------------- */
+const CountryModal = ({ index, onChange, onClose }) => {
+  const country = countries[index];
+  const closeBtn = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  // Esc chaple bondho, pichoner page scroll bondho
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") closeRef.current();
+    };
+    document.addEventListener("keydown", onKey);
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    if (closeBtn.current) closeBtn.current.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = old;
+    };
+  }, []);
+
+  const must = country.docs.filter((d) => !d.opt).length;
+
+  return (
+    <div
+      className="vs-modal-overlay"
+      role="presentation"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="vs-modal" role="dialog" aria-modal="true" aria-labelledby="vs-modal-title">
+        <div className="vs-modal-head">
+          <span className="vs-modal-badge">{country.name.charAt(0)}</span>
+          <div className="vs-modal-heading">
+            <span className="vs-modal-eyebrow">Medical Visa Documents</span>
+            <h3 id="vs-modal-title">{country.name}</h3>
+            <p>{country.hospitals}</p>
+          </div>
+          <button ref={closeBtn} type="button" className="vs-modal-close" onClick={onClose} aria-label="Close">
+            <Icon name="close" size={20} />
+          </button>
+        </div>
+
+        {/* Onno desh e jete tab */}
+        <div className="vs-modal-tabs" role="tablist" aria-label="Choose country">
+          {countries.map((c, i) => (
+            <button
+              key={c.name}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              className={`vs-modal-tab ${i === index ? "is-active" : ""}`}
+              onClick={() => onChange(i)}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+
+        <div className="vs-modal-body" key={country.name}>
+          <p className="vs-modal-count">
+            <Icon name="doc" size={16} />
+            <span>
+              <strong>{country.docs.length} documents</strong> · {must} required
+              {country.docs.length > must ? `, ${country.docs.length - must} if applicable` : ""}
+            </span>
+          </p>
+
+          <ol className="vs-modal-list">
+            {country.docs.map((d, i) => (
+              <li key={d.text} className={d.opt ? "is-optional" : ""} style={{ "--i": i }}>
+                <span className="vs-modal-no">{i + 1}</span>
+                <span className="vs-modal-text">
+                  {d.text}
+                  {d.opt && <em className="vs-modal-tag">If applicable</em>}
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          <div className="vs-modal-note">
+            <Icon name="info" size={18} />
+            <p>
+              Your passport, photos and visa form are also needed. Rules can change at any time, so we confirm the
+              exact list for your case before you apply.
+            </p>
+          </div>
+        </div>
+
+        <div className="vs-modal-foot">
+          <button type="button" className="vs-btn vs-btn--ghost" onClick={onClose}>
+            Close
+          </button>
+          <Link to="/contact" className="vs-btn" onClick={onClose}>
+            Get Visa Help <ArrowIcon />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 /* ---------------------------- PAGE ---------------------------- */
 const MedicalVisaAssistance = () => {
-  const [openFaq, setOpenFaq] = useState(0);
+  const [country, setCountry] = useState(null); // null = modal bondho, number = kon desh
+
+  const openOnKey = (e, i) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      setCountry(i);
+    }
+  };
 
   return (
     <main className="vs-page">
@@ -353,15 +505,28 @@ const MedicalVisaAssistance = () => {
           <Reveal className="vs-head">
             <span className="vs-label">Destinations</span>
             <h2 className="vs-title">Countries we support</h2>
-            <p className="vs-sub">Visa help for treatment at our partner hospitals in these countries.</p>
+            <p className="vs-sub">Click a country to see the medical visa documents you need.</p>
           </Reveal>
 
           <div className="vs-countries">
             {countries.map((c, i) => (
-              <Reveal key={c.name} delay={i * 0.1} className="vs-country">
+              <Reveal
+                key={c.name}
+                delay={i * 0.1}
+                className="vs-country vs-country--click"
+                role="button"
+                tabIndex={0}
+                aria-haspopup="dialog"
+                aria-label={`See medical visa documents for ${c.name}`}
+                onClick={() => setCountry(i)}
+                onKeyDown={(e) => openOnKey(e, i)}
+              >
                 <span className="vs-country-badge">{c.name.charAt(0)}</span>
                 <h3>{c.name}</h3>
                 <p>{c.hospitals}</p>
+                <span className="vs-country-more">
+                  <Icon name="doc" size={15} /> {c.docs.length} documents · View list <ArrowIcon />
+                </span>
               </Reveal>
             ))}
           </div>
@@ -376,8 +541,6 @@ const MedicalVisaAssistance = () => {
           </Reveal>
         </div>
       </section>
-
-    
 
       {/* ================= CTA ================= */}
       <section className="vs-cta-wrap">
@@ -398,6 +561,8 @@ const MedicalVisaAssistance = () => {
           </Reveal>
         </div>
       </section>
+
+      {country !== null && <CountryModal index={country} onChange={setCountry} onClose={() => setCountry(null)} />}
     </main>
   );
 };
