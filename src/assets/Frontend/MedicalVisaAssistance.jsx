@@ -1,103 +1,240 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../Css/MedicalVisaAssistance.css";
+import { API_URL } from "../../components/api";
 
 import image from "../Image/Medicalvisa/medicalvisa.jpg";
 
-/* ---------------------------- DATA ---------------------------- */
-// Shob likha SAMPLE. Tomar asol service onujayi edit koro
-const heroPoints = ["Complete document guidance", "Hospital invitation letter support", "Companion visa assistance"];
+/* =====================================================
+   WEBSITE > MEDICAL VISA ASSISTANCE
+   Data ashe: GET {API_URL}/medical-visa  (admin panel > Medical Visa theke bodlano jay)
+   API kaj na korle / load hobar age: nicher DEFAULT lekha dekhay, page kokhono khali hoy na.
+   ===================================================== */
 
-const services = [
-  { icon: "list", title: "Document Checklist", text: "A clear list of every paper you need, so nothing is missed or delayed." },
-  { icon: "mail", title: "Hospital Invitation Letter", text: "We coordinate with the hospital to get your appointment and invitation letter." },
-  { icon: "form", title: "Application Support", text: "Help filling out visa forms correctly and preparing your file." },
-  { icon: "calendar", title: "Visa Appointment", text: "We guide you on booking your visa center or embassy appointment." },
-  { icon: "users", title: "Companion Visa", text: "Support for a family member or attendant to travel with the patient." },
-  { icon: "refresh", title: "Follow-up & Extension", text: "Guidance if you need to extend your stay or return for follow-up care." },
+/* ---------------------------- DEFAULT (API na thakle) ---------------------------- */
+const DEFAULT_SETTINGS = {
+  hero_badge: "Medical Visa Assistance",
+  hero_title: "Your medical visa,",
+  hero_highlight: "made simple",
+  hero_text:
+    "From the document checklist to the hospital invitation letter, we guide you through every step of the medical visa process so you can focus on your health.",
+  float_title: "Guided Step by Step",
+  float_text: "From documents to arrival",
+  hero_image: null, // null = nicher local picture
+  hero_points: ["Complete document guidance", "Hospital invitation letter support", "Companion visa assistance"],
+  services_label: "How We Help",
+  services_title: "Complete support for your visa journey",
+  services_text: "Our team handles the paperwork guidance so you do not have to worry.",
+  steps_label: "Our Process",
+  steps_title: "5 simple steps to your visa",
+  docs_label: "Documents",
+  docs_title: "What you usually need",
+  docs_text: "This is a general guide. We send you the exact list for your destination country.",
+  personal_title: "Personal Documents",
+  medical_title: "Medical Documents",
+  personal_docs: [
+    "Valid passport (6+ months validity)",
+    "Passport-size photographs",
+    "Completed visa application form",
+    "Proof of funds or bank statement",
+    "Travel and accommodation details",
+  ],
+  medical_docs: [
+    "Medical reports and test results",
+    "Doctor's referral or prescription",
+    "Hospital appointment confirmation",
+    "Hospital invitation letter",
+    "Companion's passport and details",
+  ],
+  countries_label: "Destinations",
+  countries_title: "Countries we support",
+  countries_text: "Click a country to see the medical visa documents you need.",
+  note_text:
+    "Visa rules and requirements differ by country and can change at any time. The final decision is always made by the embassy or immigration authority. We guide you to prepare a complete application.",
+  cta_title: "Need help with your medical visa?",
+  cta_text: "Talk to our team today and get a clear checklist for your treatment destination.",
+};
+
+const DEFAULT_SERVICES = [
+  { id: "s1", icon: "list", title: "Document Checklist", text: "A clear list of every paper you need, so nothing is missed or delayed." },
+  { id: "s2", icon: "mail", title: "Hospital Invitation Letter", text: "We coordinate with the hospital to get your appointment and invitation letter." },
+  { id: "s3", icon: "form", title: "Application Support", text: "Help filling out visa forms correctly and preparing your file." },
+  { id: "s4", icon: "calendar", title: "Visa Appointment", text: "We guide you on booking your visa center or embassy appointment." },
+  { id: "s5", icon: "users", title: "Companion Visa", text: "Support for a family member or attendant to travel with the patient." },
+  { id: "s6", icon: "refresh", title: "Follow-up & Extension", text: "Guidance if you need to extend your stay or return for follow-up care." },
 ];
 
-const steps = [
-  { title: "Share Your Case", text: "Tell us your condition and where you plan to get treatment." },
-  { title: "Get Your Checklist", text: "We send the exact documents needed for your destination." },
-  { title: "Hospital Letter", text: "We help arrange your appointment and the hospital invitation letter." },
-  { title: "Apply for Visa", text: "We review your file and guide you through the application." },
-  { title: "Travel with Confidence", text: "Get ready for travel, stay, and your hospital arrival." },
+const DEFAULT_STEPS = [
+  { id: "p1", title: "Share Your Case", text: "Tell us your condition and where you plan to get treatment." },
+  { id: "p2", title: "Get Your Checklist", text: "We send the exact documents needed for your destination." },
+  { id: "p3", title: "Hospital Letter", text: "We help arrange your appointment and the hospital invitation letter." },
+  { id: "p4", title: "Apply for Visa", text: "We review your file and guide you through the application." },
+  { id: "p5", title: "Travel with Confidence", text: "Get ready for travel, stay, and your hospital arrival." },
 ];
 
-const patientDocs = [
-  "Valid passport (6+ months validity)",
-  "Passport-size photographs",
-  "Completed visa application form",
-  "Proof of funds or bank statement",
-  "Travel and accommodation details",
-];
-
-const medicalDocs = [
-  "Medical reports and test results",
-  "Doctor's referral or prescription",
-  "Hospital appointment confirmation",
-  "Hospital invitation letter",
-  "Companion's passport and details",
-];
-
-/* Country card + click korle modal e ei document list
-   opt: true = "If applicable" tag dekhabe (shobar lage na) */
-const countries = [
+/* opt: true = "If applicable" tag dekhabe (shobar lage na) */
+const DEFAULT_COUNTRIES = [
   {
+    id: "c1",
     name: "India",
     hospitals: "Apollo Hospitals, Fortis Healthcare, Max Healthcare",
     docs: [
-      { text: "Medical invitation letter from a hospital in India with a specific appointment date" },
-      { text: "All original medical documents" },
-      { text: "Recent medical reports of the patient" },
+      { text: "Medical invitation letter from a hospital in India with a specific appointment date", opt: false },
+      { text: "All original medical documents", opt: false },
+      { text: "Recent medical reports of the patient", opt: false },
       { text: "Medical case summary", opt: true },
-      { text: "Profession proof of the patient" },
+      { text: "Profession proof of the patient", opt: false },
       { text: "Medical attendant documents", opt: true },
     ],
   },
   {
+    id: "c2",
     name: "Thailand",
     hospitals: "Bumrungrad Hospital, Bangkok Hospital",
     docs: [
       { text: "Medical appointment letter from a hospital in Thailand", opt: true },
-      { text: "Recent medical case summary issued by the local hospital" },
-      { text: "Recent medical reports of the patient" },
-      { text: "Acceptance for treatment / invitation letter from the receiving hospital in Thailand" },
-      { text: "Hospital letter confirming the patient's medical condition and necessity of treatment in Thailand" },
+      { text: "Recent medical case summary issued by the local hospital", opt: false },
+      { text: "Recent medical reports of the patient", opt: false },
+      { text: "Acceptance for treatment / invitation letter from the receiving hospital in Thailand", opt: false },
+      { text: "Hospital letter confirming the patient's medical condition and necessity of treatment in Thailand", opt: false },
       { text: "Accompanying person's name(s) and relationship details", opt: true },
       { text: "Air ambulance booking confirmation letter", opt: true },
       { text: "Medical letter and action plan", opt: true },
     ],
   },
   {
+    id: "c3",
     name: "Malaysia",
     hospitals: "Prince Court Medical Centre, Gleneagles Kuala Lumpur",
     docs: [
       { text: "Medical appointment letter from a hospital in Malaysia", opt: true },
-      { text: "Recent medical case summary issued by the local hospital" },
-      { text: "Recent medical reports of the patient" },
-      { text: "Acceptance for treatment / invitation letter from the receiving hospital in Malaysia" },
-      { text: "Hospital letter confirming the patient's medical condition and necessity of treatment" },
+      { text: "Recent medical case summary issued by the local hospital", opt: false },
+      { text: "Recent medical reports of the patient", opt: false },
+      { text: "Acceptance for treatment / invitation letter from the receiving hospital in Malaysia", opt: false },
+      { text: "Hospital letter confirming the patient's medical condition and necessity of treatment", opt: false },
       { text: "Accompanying person's name(s) and relationship details", opt: true },
       { text: "Air ambulance booking confirmation letter", opt: true },
       { text: "Medical letter and action plan", opt: true },
     ],
   },
   {
+    id: "c4",
     name: "China",
     hospitals: "Beijing United Family Hospital, Shanghai East Hospital",
     docs: [
       { text: "Medical appointment letter from a hospital in China", opt: true },
-      { text: "Recent medical case summary issued by the local hospital" },
-      { text: "Recent medical reports of the patient" },
-      { text: "Acceptance for treatment / invitation letter from the receiving hospital in China" },
-      { text: "Hospital letter confirming the patient's medical condition and necessity of treatment in China" },
-      { text: "Accompanying person's name(s) and relationship details" },
+      { text: "Recent medical case summary issued by the local hospital", opt: false },
+      { text: "Recent medical reports of the patient", opt: false },
+      { text: "Acceptance for treatment / invitation letter from the receiving hospital in China", opt: false },
+      { text: "Hospital letter confirming the patient's medical condition and necessity of treatment in China", opt: false },
+      { text: "Accompanying person's name(s) and relationship details", opt: false },
       { text: "Air ambulance travel details", opt: true },
     ],
   },
 ];
+
+const DEFAULT_DATA = {
+  settings: DEFAULT_SETTINGS,
+  services: DEFAULT_SERVICES,
+  steps: DEFAULT_STEPS,
+  countries: DEFAULT_COUNTRIES,
+};
+
+/* ---------------------------- API ---------------------------- */
+const ICONS = ["list", "mail", "form", "calendar", "users", "refresh", "shield", "doc", "info", "check"];
+
+const str = (v) => (typeof v === "string" ? v.trim() : "");
+const list = (v) => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
+const arr = (v) => (Array.isArray(v) ? v : []);
+
+/* API er settings -> page er lekha. Admin e khali rakha lekha = khali (dekhabe na), hero_title khali hole default */
+const toSettings = (s) => {
+  const src = s && typeof s === "object" ? s : {};
+  const out = { ...DEFAULT_SETTINGS };
+  Object.keys(DEFAULT_SETTINGS).forEach((key) => {
+    if (!(key in src)) return; // API te nai -> default thakuk
+    if (key === "hero_points" || key === "personal_docs" || key === "medical_docs") {
+      out[key] = list(src[key]);
+    } else if (key === "hero_image") {
+      out[key] = str(src[key]) || null;
+    } else {
+      out[key] = str(src[key]);
+    }
+  });
+  if (!out.hero_title) out.hero_title = DEFAULT_SETTINGS.hero_title;
+  return out;
+};
+
+const toData = (d) => {
+  const src = d && typeof d === "object" ? d : {};
+  return {
+    settings: toSettings(src.settings),
+    services: arr(src.services)
+      .map((x, i) => ({
+        id: x && x.id != null ? x.id : `s${i}`,
+        icon: ICONS.indexOf(str(x && x.icon)) >= 0 ? str(x.icon) : "check",
+        title: str(x && x.title),
+        text: str(x && x.text),
+      }))
+      .filter((x) => x.title),
+    steps: arr(src.steps)
+      .map((x, i) => ({ id: x && x.id != null ? x.id : `p${i}`, title: str(x && x.title), text: str(x && x.text) }))
+      .filter((x) => x.title),
+    countries: arr(src.countries)
+      .map((x, i) => ({
+        id: x && x.id != null ? x.id : `c${i}`,
+        name: str(x && x.name),
+        hospitals: str(x && x.hospitals),
+        docs: arr(x && x.docs)
+          .map((doc) => ({
+            text: typeof doc === "string" ? str(doc) : str(doc && doc.text),
+            opt: Boolean(doc && typeof doc === "object" && doc.opt),
+          }))
+          .filter((doc) => doc.text),
+      }))
+      .filter((x) => x.name),
+  };
+};
+
+/* Ek bar load hole 60 second memory te rakhi (onno page ghure ashle abar load lage na) */
+const CACHE_MS = 60 * 1000;
+let cache = null; // { at, data }
+
+const loadVisaPage = async () => {
+  if (cache && Date.now() - cache.at < CACHE_MS) return cache.data;
+  const res = await fetch(`${API_URL}/medical-visa`, { headers: { Accept: "application/json" } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  if (!json || !json.data) throw new Error("Bad response");
+  const data = toData(json.data);
+  cache = { at: Date.now(), data };
+  return data;
+};
+
+/* [data, status]  status: "loading" | "ready" | "error"  (error holeo default data dekhay) */
+const useVisaPage = () => {
+  const [state, setState] = useState(() =>
+    cache ? { data: cache.data, status: "ready" } : { data: DEFAULT_DATA, status: "loading" }
+  );
+
+  const load = useCallback(() => {
+    let alive = true;
+    loadVisaPage()
+      .then((data) => {
+        if (alive) setState({ data, status: "ready" });
+      })
+      .catch(() => {
+        if (alive) setState((old) => ({ data: old.data, status: "error" }));
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => load(), [load]);
+
+  return [state.data, state.status];
+};
 
 /* ---------------------------- ICONS ---------------------------- */
 const base = {
@@ -245,17 +382,28 @@ const Reveal = ({ children, className = "", delay = 0, ...rest }) => {
   );
 };
 
-const Pic = ({ src, alt, className = "" }) => {
-  const [failed, setFailed] = useState(!src);
+/* Admin er picture load na hole local picture, oita o na hole icon */
+const Pic = ({ src, fallback, alt, className = "" }) => {
+  const [current, setCurrent] = useState(src || fallback || "");
+
+  useEffect(() => {
+    setCurrent(src || fallback || "");
+  }, [src, fallback]);
+
+  const onError = () => {
+    if (fallback && current !== fallback) setCurrent(fallback);
+    else setCurrent("");
+  };
+
   return (
-    <div className={`vs-pic ${failed ? "vs-pic--empty" : ""} ${className}`}>
-      {failed ? <ImageIcon /> : <img src={src} alt={alt} onError={() => setFailed(true)} />}
+    <div className={`vs-pic ${current ? "" : "vs-pic--empty"} ${className}`}>
+      {current ? <img src={current} alt={alt} onError={onError} /> : <ImageIcon />}
     </div>
   );
 };
 
 /* ------------------- Country er document modal ------------------- */
-const CountryModal = ({ index, onChange, onClose }) => {
+const CountryModal = ({ countries, index, onChange, onClose }) => {
   const country = countries[index];
   const closeBtn = useRef(null);
   const closeRef = useRef(onClose);
@@ -276,6 +424,8 @@ const CountryModal = ({ index, onChange, onClose }) => {
     };
   }, []);
 
+  if (!country) return null;
+
   const must = country.docs.filter((d) => !d.opt).length;
 
   return (
@@ -292,7 +442,7 @@ const CountryModal = ({ index, onChange, onClose }) => {
           <div className="vs-modal-heading">
             <span className="vs-modal-eyebrow">Medical Visa Documents</span>
             <h3 id="vs-modal-title">{country.name}</h3>
-            <p>{country.hospitals}</p>
+            {country.hospitals && <p>{country.hospitals}</p>}
           </div>
           <button ref={closeBtn} type="button" className="vs-modal-close" onClick={onClose} aria-label="Close">
             <Icon name="close" size={20} />
@@ -300,41 +450,55 @@ const CountryModal = ({ index, onChange, onClose }) => {
         </div>
 
         {/* Onno desh e jete tab */}
-        <div className="vs-modal-tabs" role="tablist" aria-label="Choose country">
-          {countries.map((c, i) => (
-            <button
-              key={c.name}
-              type="button"
-              role="tab"
-              aria-selected={i === index}
-              className={`vs-modal-tab ${i === index ? "is-active" : ""}`}
-              onClick={() => onChange(i)}
-            >
-              {c.name}
-            </button>
-          ))}
-        </div>
-
-        <div className="vs-modal-body" key={country.name}>
-          <p className="vs-modal-count">
-            <Icon name="doc" size={16} />
-            <span>
-              <strong>{country.docs.length} documents</strong> · {must} required
-              {country.docs.length > must ? `, ${country.docs.length - must} if applicable` : ""}
-            </span>
-          </p>
-
-          <ol className="vs-modal-list">
-            {country.docs.map((d, i) => (
-              <li key={d.text} className={d.opt ? "is-optional" : ""} style={{ "--i": i }}>
-                <span className="vs-modal-no">{i + 1}</span>
-                <span className="vs-modal-text">
-                  {d.text}
-                  {d.opt && <em className="vs-modal-tag">If applicable</em>}
-                </span>
-              </li>
+        {countries.length > 1 && (
+          <div className="vs-modal-tabs" role="tablist" aria-label="Choose country">
+            {countries.map((c, i) => (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={i === index}
+                className={`vs-modal-tab ${i === index ? "is-active" : ""}`}
+                onClick={() => onChange(i)}
+              >
+                {c.name}
+              </button>
             ))}
-          </ol>
+          </div>
+        )}
+
+        <div className="vs-modal-body" key={country.id}>
+          {country.docs.length > 0 ? (
+            <>
+              <p className="vs-modal-count">
+                <Icon name="doc" size={16} />
+                <span>
+                  <strong>
+                    {country.docs.length} {country.docs.length === 1 ? "document" : "documents"}
+                  </strong>{" "}
+                  · {must} required
+                  {country.docs.length > must ? `, ${country.docs.length - must} if applicable` : ""}
+                </span>
+              </p>
+
+              <ol className="vs-modal-list">
+                {country.docs.map((d, i) => (
+                  <li key={`${i}-${d.text}`} className={d.opt ? "is-optional" : ""} style={{ "--i": i }}>
+                    <span className="vs-modal-no">{i + 1}</span>
+                    <span className="vs-modal-text">
+                      {d.text}
+                      {d.opt && <em className="vs-modal-tag">If applicable</em>}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : (
+            <p className="vs-modal-count">
+              <Icon name="doc" size={16} />
+              <span>Contact us and we will send you the document list for {country.name}.</span>
+            </p>
+          )}
 
           <div className="vs-modal-note">
             <Icon name="info" size={18} />
@@ -358,9 +522,28 @@ const CountryModal = ({ index, onChange, onClose }) => {
   );
 };
 
+/* Section er upore label + heading + choto lekha (khali gula dekhay na) */
+const Head = ({ label, title, text }) => {
+  if (!label && !title && !text) return null;
+  return (
+    <Reveal className="vs-head">
+      {label && <span className="vs-label">{label}</span>}
+      {title && <h2 className="vs-title">{title}</h2>}
+      {text && <p className="vs-sub">{text}</p>}
+    </Reveal>
+  );
+};
+
 /* ---------------------------- PAGE ---------------------------- */
 const MedicalVisaAssistance = () => {
+  const [data] = useVisaPage();
+  const { settings: s, services, steps, countries } = data;
   const [country, setCountry] = useState(null); // null = modal bondho, number = kon desh
+
+  // Data bodlay country kome gele modal bondho
+  useEffect(() => {
+    if (country !== null && country >= countries.length) setCountry(null);
+  }, [countries, country]);
 
   const openOnKey = (e, i) => {
     if (e.key === "Enter" || e.key === " ") {
@@ -368,6 +551,8 @@ const MedicalVisaAssistance = () => {
       setCountry(i);
     }
   };
+
+  const hasDocs = s.personal_docs.length > 0 || s.medical_docs.length > 0;
 
   return (
     <main className="vs-page">
@@ -378,23 +563,38 @@ const MedicalVisaAssistance = () => {
 
         <div className="vs-container vs-hero-grid">
           <div className="vs-hero-text">
-            <span className="vs-badge vs-in" style={{ "--d": "0s" }}>Medical Visa Assistance</span>
+            {s.hero_badge && (
+              <span className="vs-badge vs-in" style={{ "--d": "0s" }}>
+                {s.hero_badge}
+              </span>
+            )}
             <h1 className="vs-hero-title vs-in" style={{ "--d": "0.1s" }}>
-              Your medical visa, <em>made simple</em>
+              {s.hero_title}
+              {s.hero_highlight && (
+                <>
+                  {" "}
+                  <em>{s.hero_highlight}</em>
+                </>
+              )}
             </h1>
-            <p className="vs-hero-desc vs-in" style={{ "--d": "0.2s" }}>
-              From the document checklist to the hospital invitation letter, we guide you through every step of
-              the medical visa process so you can focus on your health.
-            </p>
+            {s.hero_text && (
+              <p className="vs-hero-desc vs-in" style={{ "--d": "0.2s" }}>
+                {s.hero_text}
+              </p>
+            )}
 
-            <ul className="vs-points vs-in" style={{ "--d": "0.3s" }}>
-              {heroPoints.map((p) => (
-                <li key={p}>
-                  <span className="vs-tick"><Icon name="check" size={13} /></span>
-                  {p}
-                </li>
-              ))}
-            </ul>
+            {s.hero_points.length > 0 && (
+              <ul className="vs-points vs-in" style={{ "--d": "0.3s" }}>
+                {s.hero_points.map((p, i) => (
+                  <li key={`${i}-${p}`}>
+                    <span className="vs-tick">
+                      <Icon name="check" size={13} />
+                    </span>
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            )}
 
             <div className="vs-hero-actions vs-in" style={{ "--d": "0.4s" }}>
               <Link to="/contact" className="vs-btn">
@@ -407,148 +607,163 @@ const MedicalVisaAssistance = () => {
           </div>
 
           <div className="vs-hero-media vs-in" style={{ "--d": "0.25s" }}>
-            <Pic src={image} alt="Medical visa assistance" className="vs-hero-pic" />
-            <div className="vs-float">
-              <span className="vs-float-icon"><Icon name="shield" size={22} /></span>
-              <div>
-                <strong>Guided Step by Step</strong>
-                <small>From documents to arrival</small>
+            <Pic src={s.hero_image} fallback={image} alt="Medical visa assistance" className="vs-hero-pic" />
+            {(s.float_title || s.float_text) && (
+              <div className="vs-float">
+                <span className="vs-float-icon">
+                  <Icon name="shield" size={22} />
+                </span>
+                <div>
+                  {s.float_title && <strong>{s.float_title}</strong>}
+                  {s.float_text && <small>{s.float_text}</small>}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* ================= SERVICES ================= */}
-      <section className="vs-section">
-        <div className="vs-container">
-          <Reveal className="vs-head">
-            <span className="vs-label">How We Help</span>
-            <h2 className="vs-title">Complete support for your visa journey</h2>
-            <p className="vs-sub">Our team handles the paperwork guidance so you do not have to worry.</p>
-          </Reveal>
+      {services.length > 0 && (
+        <section className="vs-section">
+          <div className="vs-container">
+            <Head label={s.services_label} title={s.services_title} text={s.services_text} />
 
-          <div className="vs-services">
-            {services.map((s, i) => (
-              <Reveal key={s.title} delay={(i % 3) * 0.1} className="vs-service">
-                <span className="vs-service-icon"><Icon name={s.icon} /></span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </Reveal>
-            ))}
+            <div className="vs-services">
+              {services.map((x, i) => (
+                <Reveal key={x.id} delay={(i % 3) * 0.1} className="vs-service">
+                  <span className="vs-service-icon">
+                    <Icon name={x.icon} />
+                  </span>
+                  <h3>{x.title}</h3>
+                  {x.text && <p>{x.text}</p>}
+                </Reveal>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ================= PROCESS ================= */}
-      <section className="vs-section vs-section--soft">
-        <div className="vs-container">
-          <Reveal className="vs-head">
-            <span className="vs-label">Our Process</span>
-            <h2 className="vs-title">5 simple steps to your visa</h2>
-          </Reveal>
+      {steps.length > 0 && (
+        <section className="vs-section vs-section--soft">
+          <div className="vs-container">
+            <Head label={s.steps_label} title={s.steps_title} />
 
-          <ol className="vs-steps">
-            {steps.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.1} className="vs-step">
-                <span className="vs-step-no">{i + 1}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
+            <ol className="vs-steps">
+              {steps.map((x, i) => (
+                <Reveal key={x.id} delay={i * 0.1} className="vs-step">
+                  <span className="vs-step-no">{i + 1}</span>
+                  <h3>{x.title}</h3>
+                  {x.text && <p>{x.text}</p>}
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
 
       {/* ================= DOCUMENTS ================= */}
-      <section className="vs-section">
-        <div className="vs-container">
-          <Reveal className="vs-head">
-            <span className="vs-label">Documents</span>
-            <h2 className="vs-title">What you usually need</h2>
-            <p className="vs-sub">
-              This is a general guide. We send you the exact list for your destination country.
-            </p>
-          </Reveal>
+      {hasDocs && (
+        <section className="vs-section">
+          <div className="vs-container">
+            <Head label={s.docs_label} title={s.docs_title} text={s.docs_text} />
 
-          <div className="vs-docs">
-            <Reveal className="vs-doc-card">
-              <h3>Personal Documents</h3>
-              <ul>
-                {patientDocs.map((d) => (
-                  <li key={d}>
-                    <span className="vs-tick"><Icon name="check" size={13} /></span>
-                    {d}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
+            <div className="vs-docs">
+              {s.personal_docs.length > 0 && (
+                <Reveal className="vs-doc-card">
+                  {s.personal_title && <h3>{s.personal_title}</h3>}
+                  <ul>
+                    {s.personal_docs.map((d, i) => (
+                      <li key={`${i}-${d}`}>
+                        <span className="vs-tick">
+                          <Icon name="check" size={13} />
+                        </span>
+                        {d}
+                      </li>
+                    ))}
+                  </ul>
+                </Reveal>
+              )}
 
-            <Reveal delay={0.1} className="vs-doc-card vs-doc-card--accent">
-              <h3>Medical Documents</h3>
-              <ul>
-                {medicalDocs.map((d) => (
-                  <li key={d}>
-                    <span className="vs-tick"><Icon name="check" size={13} /></span>
-                    {d}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
+              {s.medical_docs.length > 0 && (
+                <Reveal delay={0.1} className="vs-doc-card vs-doc-card--accent">
+                  {s.medical_title && <h3>{s.medical_title}</h3>}
+                  <ul>
+                    {s.medical_docs.map((d, i) => (
+                      <li key={`${i}-${d}`}>
+                        <span className="vs-tick">
+                          <Icon name="check" size={13} />
+                        </span>
+                        {d}
+                      </li>
+                    ))}
+                  </ul>
+                </Reveal>
+              )}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ================= COUNTRIES ================= */}
-      <section className="vs-section vs-section--soft">
-        <div className="vs-container">
-          <Reveal className="vs-head">
-            <span className="vs-label">Destinations</span>
-            <h2 className="vs-title">Countries we support</h2>
-            <p className="vs-sub">Click a country to see the medical visa documents you need.</p>
-          </Reveal>
+      {(countries.length > 0 || s.note_text) && (
+        <section className="vs-section vs-section--soft">
+          <div className="vs-container">
+            {countries.length > 0 && (
+              <>
+                <Head label={s.countries_label} title={s.countries_title} text={s.countries_text} />
 
-          <div className="vs-countries">
-            {countries.map((c, i) => (
-              <Reveal
-                key={c.name}
-                delay={i * 0.1}
-                className="vs-country vs-country--click"
-                role="button"
-                tabIndex={0}
-                aria-haspopup="dialog"
-                aria-label={`See medical visa documents for ${c.name}`}
-                onClick={() => setCountry(i)}
-                onKeyDown={(e) => openOnKey(e, i)}
-              >
-                <span className="vs-country-badge">{c.name.charAt(0)}</span>
-                <h3>{c.name}</h3>
-                <p>{c.hospitals}</p>
-                <span className="vs-country-more">
-                  <Icon name="doc" size={15} /> {c.docs.length} documents · View list <ArrowIcon />
+                <div className="vs-countries">
+                  {countries.map((c, i) => (
+                    <Reveal
+                      key={c.id}
+                      delay={(i % 4) * 0.1}
+                      className="vs-country vs-country--click"
+                      role="button"
+                      tabIndex={0}
+                      aria-haspopup="dialog"
+                      aria-label={`See medical visa documents for ${c.name}`}
+                      onClick={() => setCountry(i)}
+                      onKeyDown={(e) => openOnKey(e, i)}
+                    >
+                      <span className="vs-country-badge">{c.name.charAt(0)}</span>
+                      <h3>{c.name}</h3>
+                      {c.hospitals && <p>{c.hospitals}</p>}
+                      <span className="vs-country-more">
+                        <Icon name="doc" size={15} />{" "}
+                        {c.docs.length > 0
+                          ? `${c.docs.length} ${c.docs.length === 1 ? "document" : "documents"} · View list`
+                          : "View details"}{" "}
+                        <ArrowIcon />
+                      </span>
+                    </Reveal>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {s.note_text && (
+              <Reveal className="vs-note">
+                <span className="vs-note-icon">
+                  <Icon name="info" size={22} />
                 </span>
+                <p>
+                  <strong>Please note:</strong> {s.note_text}
+                </p>
               </Reveal>
-            ))}
+            )}
           </div>
-
-          <Reveal className="vs-note">
-            <span className="vs-note-icon"><Icon name="info" size={22} /></span>
-            <p>
-              <strong>Please note:</strong> Visa rules and requirements differ by country and can change at any
-              time. The final decision is always made by the embassy or immigration authority. We guide you to
-              prepare a complete application.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ================= CTA ================= */}
       <section className="vs-cta-wrap">
         <div className="vs-container">
           <Reveal className="vs-cta">
             <div>
-              <h2>Need help with your medical visa?</h2>
-              <p>Talk to our team today and get a clear checklist for your treatment destination.</p>
+              {s.cta_title && <h2>{s.cta_title}</h2>}
+              {s.cta_text && <p>{s.cta_text}</p>}
             </div>
             <div className="vs-cta-actions">
               <Link to="/contact" className="vs-btn vs-btn--white">
@@ -562,7 +777,14 @@ const MedicalVisaAssistance = () => {
         </div>
       </section>
 
-      {country !== null && <CountryModal index={country} onChange={setCountry} onClose={() => setCountry(null)} />}
+      {country !== null && countries[country] && (
+        <CountryModal
+          countries={countries}
+          index={country}
+          onChange={setCountry}
+          onClose={() => setCountry(null)}
+        />
+      )}
     </main>
   );
 };

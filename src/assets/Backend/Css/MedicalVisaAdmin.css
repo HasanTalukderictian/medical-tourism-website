@@ -1,0 +1,455 @@
+/* =====================================================
+   ADMIN > MEDICAL VISA ("mva-")
+   Rakhbe: src/assets/Backend/Css/MedicalVisaAdmin.css
+   BannerAdmin, OfferAdmin, AboutAdmin, ConsultationAdmin.css er pore load hoy
+   ===================================================== */
+
+
+/* ---------- Demo mode er holud box ---------- */
+
+.mva-demo {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border: 1px solid #f5d38a;
+    border-radius: 14px;
+    background: #fff8e6;
+    color: #8a5a00;
+}
+
+.mva-demo svg {
+    flex: none;
+    margin-top: 2px;
+}
+
+.mva-demo strong {
+    display: block;
+    margin-bottom: 2px;
+    color: #6b4500;
+    font-size: 14px;
+}
+
+.mva-demo span {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* ---------- Upore choto hishab + View page ---------- */
+
+.mva-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.mva-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mva-stats span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border: 1px solid var(--bna-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--bna-heading);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.mva-stats svg {
+    color: var(--bna-green);
+}
+
+.mva-top a.bna-btn {
+    text-decoration: none;
+}
+
+
+/* ---------- List er line ---------- */
+
+.mva-row {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.mva-badge,
+.mva-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.mva-badge {
+    background: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.mva-row-text {
+    min-width: 0;
+}
+
+.mva-row-text strong {
+    display: block;
+    color: var(--bna-heading);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.mva-row-text small {
+    display: block;
+    margin-top: 2px;
+    color: var(--bna-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.mva-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.mva-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.mva-pill--red {
+    background: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+
+/* ---------- Icon bachai (service card) ---------- */
+
+.mva-icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mva .mva-icon-pick {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 1px solid var(--bna-border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--bna-muted);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.mva .mva-icon-pick:hover {
+    border-color: var(--bna-green);
+    color: var(--bna-green-dark);
+}
+
+.mva .mva-icon-pick.is-active {
+    border-color: var(--bna-green);
+    background: var(--bna-green);
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(0, 146, 76, 0.14);
+}
+
+
+/* ---------- Document list editor ---------- */
+
+.mva-docs {
+    display: grid;
+    gap: 10px;
+}
+
+.mva-doc-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mva-doc {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--bna-border);
+    border-left: 3px solid var(--bna-green);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.mva-doc.is-optional {
+    border-left-color: var(--bna-red);
+    background: #fffafb;
+}
+
+.mva-doc-no {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mva-doc.is-optional .mva-doc-no {
+    background: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.mva .mva-doc-input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--bna-heading);
+    font: inherit;
+    font-size: 14px;
+}
+
+.mva .mva-doc-input:hover {
+    border-color: var(--bna-border);
+}
+
+.mva .mva-doc-input:focus {
+    outline: none;
+    border-color: var(--bna-green);
+    background: #fff;
+}
+
+.mva-doc .bna-tools {
+    flex: none;
+}
+
+
+/* "If applicable" tik */
+
+.mva-opt {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--mca-gray-soft, #f1f5f9);
+    color: var(--bna-muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+}
+
+.mva-opt input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--bna-red);
+    cursor: pointer;
+}
+
+.mva-opt:has(input:checked) {
+    background: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.mva-doc-add {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border: 1px dashed var(--bna-border);
+    border-radius: 12px;
+    background: #fbfcfb;
+}
+
+.mva .mva-doc-add input:not([type="checkbox"]) {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--bna-border);
+    border-radius: 10px;
+    background: #fff;
+    font: inherit;
+    font-size: 14px;
+}
+
+.mva .mva-doc-add input:not([type="checkbox"]):focus {
+    outline: none;
+    border-color: var(--bna-green);
+    box-shadow: 0 0 0 4px rgba(0, 146, 76, 0.12);
+}
+
+.mva-doc-add .bna-btn {
+    flex: none;
+}
+
+.mva-docs>.bna-count {
+    justify-self: end;
+}
+
+
+/* ---------- Hero picture ---------- */
+
+.mva-image {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.mva-image-box {
+    flex: none;
+    width: 180px;
+    height: 180px;
+    overflow: hidden;
+    border: 1px solid var(--bna-border);
+    border-radius: 14px;
+    background: #f6f8f7;
+}
+
+.mva-image-box img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mva-image-box.is-empty {
+    display: grid;
+    place-items: center;
+    border-style: dashed;
+}
+
+.mva-image-box.is-empty span {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    color: var(--bna-muted);
+    font-size: 12.5px;
+    text-align: center;
+}
+
+.mva-image-actions {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+}
+
+.mva-image-actions label.bna-btn {
+    cursor: pointer;
+}
+
+.mva .mva-remove:hover:not(:disabled) {
+    border-color: var(--bna-red);
+    color: var(--bna-red-dark);
+}
+
+.mva-new {
+    color: var(--bna-red-dark);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+
+/* Lomba chip: ek line e ekta */
+
+.mva-lines .bna-chips {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.mva-lines .bna-chip {
+    justify-content: space-between;
+    border-radius: 10px;
+    line-height: 1.45;
+}
+
+.mva-lines .bna-chip svg:first-child {
+    flex: none;
+}
+
+.mva-lines .bna-chip button {
+    flex: none;
+    margin-left: auto;
+}
+
+.mva-lines .bna-chips .bna-count {
+    align-self: flex-end;
+}
+
+.mva-two {
+    align-items: start;
+}
+
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 640px) {
+    .mva-doc {
+        flex-wrap: wrap;
+    }
+    .mva .mva-doc-input {
+        flex: 1 1 calc(100% - 40px);
+    }
+    .mva-doc .mva-opt {
+        margin-left: 34px;
+    }
+    .mva-doc .bna-tools {
+        margin-left: auto;
+    }
+    .mva-doc-add {
+        flex-wrap: wrap;
+    }
+    .mva .mva-doc-add input:not([type="checkbox"]) {
+        flex: 1 1 100%;
+    }
+    .mva-doc-add .bna-btn {
+        margin-left: auto;
+    }
+    .mva-image-box {
+        width: 140px;
+        height: 140px;
+    }
+}

@@ -69,7 +69,7 @@ import PatientSupportAdmin from './assets/Backend/PatientSupport';
 import PickDropAdmin from './assets/Backend/PickDrop';
 import TransportAdmin from './assets/Backend/Transport';
 import LocalGuideAdmin from './assets/Backend/LocalGuide';
-import MedicalVisaAdmin from './assets/Backend/MedicalVisa';
+import MedicalVisaAdmin from './assets/Backend/MedicalVisaAdmin.jsx';
 import AirTicketAdmin from './assets/Backend/AirTicket';
 import HotelAdmin from './assets/Backend/Hotel';
 import InterpreterAdmin from './assets/Backend/InterpreterAdmin';
@@ -91,6 +91,7 @@ import AdminAirAmbulance from './assets/Backend/AdminAirAmbulance';
 import MedicineAdmin from './assets/Backend/MedicineAdmin';
 import ContactMessage from './assets/Backend/ContactMessage';
 import CareerAdmin from './assets/Backend/CareerAdmin';
+
 
 function Services() {
     return <h2>Services Page</h2>;
@@ -151,6 +152,7 @@ function App() {
                     <Route path="services/hotel" element={<Hotel />} />
                     <Route path="services/local-guide" element={<LocalGuide />} />
                     <Route path="services/interpreter" element={<Interpreter />} />
+
 
                     {/* Hospitals */}
                     <Route path="hospitals" element={<Hospital />} />
@@ -256,7 +258,7 @@ function App() {
 
                     <Route path="contact-page" element={<AdminGuard perm="contact_page"><ContactMessage /></AdminGuard>} />
 
-                     <Route path="career-page" element={<AdminGuard perm="career"><CareerAdmin /></AdminGuard>} />
+                    <Route path="career-page" element={<AdminGuard perm="career"><CareerAdmin /></AdminGuard>} />
 
 
 
