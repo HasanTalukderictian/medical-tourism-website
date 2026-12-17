@@ -1,0 +1,195 @@
+/* =====================================================
+   ADMIN > APPOINTMENTS ("apa-")
+   Rakhbe: src/assets/Backend/Css/Adminappointments.css
+   ContactMessageAdmin.css er "cma-" class er upor choto kichu add
+   ===================================================== */
+
+.apa-title-icon {
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+}
+
+
+/* List er bame tarikh er box */
+
+.apa-date {
+    flex: none;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    width: 48px;
+    height: 52px;
+    border: 1px solid var(--bna-border);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--bna-green-dark);
+    line-height: 1;
+}
+
+.apa-date b {
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.apa-date small {
+    margin-top: 3px;
+    color: var(--bna-muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.cma-row.is-new .apa-date {
+    border-color: var(--bna-red);
+    background: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.apa-doctor {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    color: var(--bna-heading);
+    font-size: 13.5px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.apa-doctor svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--bna-green);
+}
+
+.apa-when {
+    color: var(--bna-heading);
+    font-weight: 600;
+}
+
+
+/* Today / Tomorrow / Date passed */
+
+.apa-tag {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-style: normal;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.apa-tag.is-today {
+    background: var(--bna-red);
+    color: #fff;
+}
+
+.apa-tag.is-soon {
+    background: #fff7e6;
+    color: #92580a;
+}
+
+.apa-tag.is-past {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+
+/* Status er color (contact er bahire je status) */
+
+.apa-row--confirmed,
+.apa-row--scheduled,
+.apa-row--completed,
+.apa-row--done {
+    border-left-color: var(--bna-green);
+}
+
+.apa-row--cancelled,
+.apa-row--canceled,
+.apa-row--rejected,
+.apa-row--no_show {
+    opacity: 0.75;
+}
+
+.apa .apa-status--pending,
+.apa .apa-status--contacted {
+    border-color: #f5c46b;
+    background-color: #fff7e6;
+    color: #92580a;
+}
+
+.apa .apa-status--confirmed,
+.apa .apa-status--scheduled {
+    border-color: #9cc3fb;
+    background-color: #eef5ff;
+    color: #1d4ed8;
+}
+
+.apa .apa-status--completed,
+.apa .apa-status--done {
+    border-color: var(--bna-green);
+    background-color: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+}
+
+.apa .apa-status--cancelled,
+.apa .apa-status--canceled,
+.apa .apa-status--rejected,
+.apa .apa-status--no_show {
+    background-color: #f1f5f9;
+    color: #64748b;
+}
+
+
+/* Modal: appointment er din */
+
+.apa-when-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--bna-green);
+    border-radius: 14px;
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+}
+
+.apa-when-box>div {
+    flex: 1;
+    display: grid;
+    gap: 2px;
+}
+
+.apa-when-box span {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.apa-when-box strong {
+    color: var(--bna-heading);
+    font-size: 17px;
+}
+
+.apa-more {
+    border: 1px dashed var(--bna-border);
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+
+.apa-more summary {
+    color: var(--bna-green-dark);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.apa-more[open] summary {
+    margin-bottom: 10px;
+}
+
+@media (max-width: 760px) {
+    .apa-date {
+        display: none;
+    }
+}

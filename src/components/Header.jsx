@@ -44,7 +44,7 @@ const nonMedicalServices = [
   },
   { to: "/services/medical-visa-assistance", label: "Medical Visa", icon: "doc" },
   { to: "/services/air-ticket", label: "Air Ticket", icon: "plane" },
-  { to: "/services/hotel", label: "Hotel", icon: "bed" },
+  // { to: "/services/hotel", label: "Hotel", icon: "bed" },
 ];
 
 const hospitals = {
@@ -64,7 +64,7 @@ const packages = [
 
 const more = [
   { to: "/about", label: "About Us", icon: "info" },
-  { to: "/doctors", label: "Doctors", icon: "stetho" },
+  // { to: "/doctors", label: "Doctors", icon: "stetho" },
   { to: "/team", label: "Our Team", icon: "users" },
   // { to: "/partners", label: "Partners", icon: "handshake" },
   { to: "/blog", label: "Blog", icon: "doc" },

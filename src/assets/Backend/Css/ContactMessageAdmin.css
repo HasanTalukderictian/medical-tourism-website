@@ -1,0 +1,650 @@
+/* =====================================================
+   ADMIN > CONTACT MESSAGES ("cma-")
+   Rakhbe: src/assets/Backend/Css/ContactMessageAdmin.css
+   BannerAdmin.css ar OfferAdmin.css er pore load hoy (--bna-* color oikhane)
+   ===================================================== */
+
+.cma-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+
+/* ---------- Upor ---------- */
+
+.cma-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.cma-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cma-title-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.cma-title h2 {
+    margin: 0;
+    color: var(--bna-heading);
+    font-size: 22px;
+}
+
+.cma-title p {
+    margin: 2px 0 0;
+    color: var(--bna-muted);
+    font-size: 13.5px;
+}
+
+.cma-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.cma-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 1px solid var(--bna-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--bna-heading);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.cma-stat svg {
+    color: var(--bna-green);
+}
+
+.cma-stat.is-red {
+    border-color: var(--bna-red);
+    background: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.cma-stat.is-red svg {
+    color: var(--bna-red);
+}
+
+
+/* ---------- Tab + search ---------- */
+
+.cma-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.cma-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.cma .cma-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border: 1px solid var(--bna-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--bna-text, #4b5563);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.cma .cma-tab b {
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: var(--bna-heading);
+    font-size: 11.5px;
+    text-align: center;
+}
+
+.cma .cma-tab:hover {
+    border-color: var(--bna-green);
+    color: var(--bna-green-dark);
+}
+
+.cma .cma-tab.is-active {
+    border-color: var(--bna-green);
+    background: var(--bna-green);
+    color: #fff;
+}
+
+.cma .cma-tab.is-active b {
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff;
+}
+
+
+/* Notun message er tab lal */
+
+.cma .cma-tab.is-first b {
+    background: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.cma .cma-tab.is-first.is-active {
+    border-color: var(--bna-red);
+    background: var(--bna-red);
+}
+
+.cma .cma-tab.is-first.is-active b {
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff;
+}
+
+.cma-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 300px;
+    min-width: 210px;
+}
+
+.cma-search>svg {
+    position: absolute;
+    left: 12px;
+    color: var(--bna-muted);
+    pointer-events: none;
+}
+
+.cma .cma-search input {
+    width: 100%;
+    height: 40px;
+    padding: 0 34px 0 36px;
+    border: 1px solid var(--bna-border);
+    border-radius: 999px;
+    background: #fff;
+    font: inherit;
+    font-size: 13.5px;
+}
+
+.cma .cma-search input:focus {
+    outline: none;
+    border-color: var(--bna-green);
+    box-shadow: 0 0 0 4px rgba(0, 146, 76, 0.12);
+}
+
+.cma .cma-search button {
+    position: absolute;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: var(--bna-muted);
+    cursor: pointer;
+}
+
+
+/* ---------- List ---------- */
+
+.cma-list {
+    display: grid;
+    gap: 10px;
+    transition: opacity 0.2s ease;
+}
+
+.cma-list.is-loading {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.cma-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--bna-border);
+    border-left: 4px solid #cbd5e1;
+    border-radius: 14px;
+    background: #fff;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.cma-row:hover {
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+}
+
+.cma-row.is-new {
+    border-left-color: var(--bna-red);
+    background: #fffafa;
+}
+
+.cma-row--replied,
+.cma-row--resolved,
+.cma-row--contacted {
+    border-left-color: var(--bna-green);
+}
+
+.cma-row--closed,
+.cma-row--spam {
+    opacity: 0.75;
+}
+
+.cma .cma-row-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.cma-avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.cma-row.is-new .cma-avatar {
+    background: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.cma-row-text {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    flex: 1;
+}
+
+.cma-row-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.cma-row-head strong {
+    color: var(--bna-heading);
+    font-size: 15px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cma-row.is-new .cma-row-head strong {
+    font-weight: 800;
+}
+
+.cma-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--bna-red);
+}
+
+.cma-row-head small {
+    margin-left: auto;
+    flex: none;
+    color: var(--bna-muted);
+    font-size: 12px;
+}
+
+.cma-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    color: var(--bna-muted);
+    font-size: 12.5px;
+}
+
+.cma-row-meta>span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.cma-pill {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark) !important;
+    font-weight: 600;
+}
+
+.cma-row-msg {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    color: var(--bna-text, #4b5563);
+    font-size: 13.5px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.cma-row-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 5px 9px;
+    border-radius: 9px;
+    background: #fff8e6;
+    color: #7a5200;
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+}
+
+.cma-row-note svg {
+    flex: none;
+    margin-top: 1px;
+}
+
+.cma-row-tools {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+/* ---------- Status dropdown ---------- */
+
+.cma .cma-status {
+    height: 36px;
+    padding: 0 30px 0 12px;
+    border: 1px solid var(--bna-border);
+    border-radius: 999px;
+    background-color: #fff;
+    color: var(--bna-heading);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cma .cma-status:focus {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(0, 146, 76, 0.12);
+}
+
+.cma .cma-status--new {
+    border-color: var(--bna-red);
+    background-color: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.cma .cma-status--read,
+.cma .cma-status--seen,
+.cma .cma-status--in_progress {
+    border-color: #9cc3fb;
+    background-color: #eef5ff;
+    color: #1d4ed8;
+}
+
+.cma .cma-status--replied,
+.cma .cma-status--contacted,
+.cma .cma-status--resolved {
+    border-color: var(--bna-green);
+    background-color: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+}
+
+.cma .cma-status--closed,
+.cma .cma-status--spam {
+    background-color: #f1f5f9;
+    color: #64748b;
+}
+
+
+/* ---------- Khali + pager ---------- */
+
+.cma-empty {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 36px 16px;
+    border: 1px dashed var(--bna-border);
+    border-radius: 14px;
+    color: var(--bna-muted);
+    text-align: center;
+}
+
+.cma-empty svg {
+    color: var(--bna-green);
+}
+
+.cma-empty strong {
+    color: var(--bna-heading);
+    font-size: 15px;
+}
+
+.cma-empty small {
+    font-size: 13px;
+}
+
+.cma-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    color: var(--bna-muted);
+    font-size: 13px;
+}
+
+
+/* =====================================================
+   MESSAGE MODAL
+   ===================================================== */
+
+.cma-view {
+    display: grid;
+    gap: 16px;
+}
+
+.cma-view-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.cma-view-top>div {
+    display: grid;
+    gap: 3px;
+}
+
+.cma-view-top small {
+    color: var(--bna-muted);
+    font-size: 12.5px;
+}
+
+.cma-ref {
+    width: fit-content;
+    padding: 3px 10px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: var(--bna-heading);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.cma-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+}
+
+.cma-info>div {
+    padding: 10px 12px;
+    border: 1px solid var(--bna-border);
+    border-radius: 12px;
+    background: #fafbfa;
+}
+
+.cma-info dt {
+    color: var(--bna-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.cma-info dd {
+    margin: 3px 0 0;
+    color: var(--bna-heading);
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.cma-info a {
+    color: var(--bna-green-dark);
+    text-decoration: none;
+}
+
+.cma-info a:hover {
+    text-decoration: underline;
+}
+
+.cma-message {
+    padding: 14px 16px;
+    border-left: 4px solid var(--bna-green);
+    border-radius: 12px;
+    background: var(--bna-green-soft);
+}
+
+.cma-message span {
+    color: var(--bna-green-dark);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.cma-message p {
+    margin: 6px 0 0;
+    color: var(--bna-heading);
+    font-size: 14.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.cma-reply {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cma-reply a.bna-btn {
+    text-decoration: none;
+}
+
+.cma .cma-btn-wa,
+.cma-modal .cma-btn-wa {
+    background: #25d366;
+    border-color: #25d366;
+}
+
+.cma-modal .cma-btn-wa:hover {
+    background: #1ebe5a;
+    border-color: #1ebe5a;
+}
+
+.cma-note {
+    padding-top: 14px;
+    border-top: 1px dashed var(--bna-border);
+}
+
+.cma-modal .cma-delete:hover:not(:disabled) {
+    border-color: var(--bna-red);
+    color: var(--bna-red-dark);
+}
+
+.cma-modal .bna-modal-foot {
+    justify-content: space-between;
+}
+
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 760px) {
+    .cma-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .cma-row-tools {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 10px;
+        border-top: 1px dashed var(--bna-border);
+    }
+    .cma-search {
+        flex: 1 1 100%;
+    }
+    .cma-info {
+        grid-template-columns: 1fr;
+    }
+    .cma-pager {
+        justify-content: center;
+    }
+    .cma-pager>span {
+        order: -1;
+        width: 100%;
+        text-align: center;
+    }
+}
