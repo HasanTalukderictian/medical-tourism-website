@@ -70,7 +70,7 @@ import PickDropAdmin from './assets/Backend/PickDrop';
 import TransportAdmin from './assets/Backend/Transport';
 import LocalGuideAdmin from './assets/Backend/LocalGuide';
 import MedicalVisaAdmin from './assets/Backend/MedicalVisaAdmin.jsx';
-import AirTicketAdmin from './assets/Backend/AirTicket';
+import AirTicketAdmin from './assets/Backend/AirTicketAdmin.jsx';
 import HotelAdmin from './assets/Backend/Hotel';
 import InterpreterAdmin from './assets/Backend/InterpreterAdmin';
 import HospitalsAdmin from './assets/Backend/Hospitals';

@@ -1,0 +1,691 @@
+/* =====================================================
+   ADMIN > AIR TICKET ("ata-")
+   Rakhbe: src/assets/Backend/Css/AirTicketAdmin.css
+   BannerAdmin, OfferAdmin, AboutAdmin, ConsultationAdmin.css er pore load hoy
+   ===================================================== */
+
+.ata-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+
+/* ---------- Upore choto hishab + View page ---------- */
+
+.ata-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.ata-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ata-stats span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border: 1px solid var(--bna-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--bna-heading);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ata-stats svg {
+    color: var(--bna-green);
+}
+
+.ata-stats span.is-red {
+    border-color: var(--bna-red);
+    background: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.ata-stats span.is-red svg {
+    color: var(--bna-red);
+}
+
+.ata-top a.bna-btn {
+    text-decoration: none;
+}
+
+
+/* ---------- Pill ---------- */
+
+.ata-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ata-pill--red {
+    background: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+
+/* =====================================================
+   FLIGHT REQUEST
+   ===================================================== */
+
+.ata-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.ata-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ata .ata-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border: 1px solid var(--bna-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--bna-text, #4b5563);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.ata .ata-tab b {
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: var(--bna-heading);
+    font-size: 11.5px;
+    text-align: center;
+}
+
+.ata .ata-tab:hover {
+    border-color: var(--bna-green);
+    color: var(--bna-green-dark);
+}
+
+.ata .ata-tab.is-active {
+    border-color: var(--bna-green);
+    background: var(--bna-green);
+    color: #fff;
+}
+
+.ata .ata-tab.is-active b {
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff;
+}
+
+
+/* "New" tab lal, jate notun request chokhe pore */
+
+.ata .ata-tab--new b {
+    background: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.ata .ata-tab--new.is-active {
+    border-color: var(--bna-red);
+    background: var(--bna-red);
+}
+
+.ata-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 280px;
+    min-width: 200px;
+}
+
+.ata-search>svg {
+    position: absolute;
+    left: 12px;
+    color: var(--bna-muted);
+    pointer-events: none;
+}
+
+.ata .ata-search input {
+    width: 100%;
+    height: 40px;
+    padding: 0 34px 0 36px;
+    border: 1px solid var(--bna-border);
+    border-radius: 999px;
+    background: #fff;
+    font: inherit;
+    font-size: 13.5px;
+}
+
+.ata .ata-search input:focus {
+    outline: none;
+    border-color: var(--bna-green);
+    box-shadow: 0 0 0 4px rgba(0, 146, 76, 0.12);
+}
+
+.ata .ata-search button {
+    position: absolute;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: var(--bna-muted);
+    cursor: pointer;
+}
+
+.ata-req-list {
+    display: grid;
+    gap: 10px;
+    transition: opacity 0.2s ease;
+}
+
+.ata-req-list.is-loading {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.ata-req {
+    display: grid;
+    grid-template-columns: minmax(160px, 0.9fr) minmax(0, 2fr) auto;
+    align-items: start;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--bna-border);
+    border-left: 4px solid var(--bna-green);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.ata-req--new {
+    border-left-color: var(--bna-red);
+    background: #fffafa;
+}
+
+.ata-req--contacted {
+    border-left-color: #f59e0b;
+}
+
+.ata-req--quoted {
+    border-left-color: #3b82f6;
+}
+
+.ata-req--booked {
+    border-left-color: var(--bna-green);
+}
+
+.ata-req--cancelled {
+    border-left-color: #94a3b8;
+    opacity: 0.75;
+}
+
+.ata-req-who {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.ata-req-who strong {
+    color: var(--bna-heading);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.ata .ata-req-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    color: var(--bna-green-dark);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ata .ata-req-phone:hover {
+    text-decoration: underline;
+}
+
+.ata-req-who small {
+    color: var(--bna-muted);
+    font-size: 12px;
+}
+
+.ata-req-trip {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.ata-req-route {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--bna-heading);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.ata-req-route>svg {
+    color: var(--bna-red);
+}
+
+.ata-req-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    color: var(--bna-muted);
+    font-size: 13px;
+}
+
+.ata-req-meta>span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ata-req-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 2px 0 0;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: #fff8e6;
+    color: #7a5200;
+    font-size: 12.5px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.ata-req-note svg {
+    flex: none;
+    margin-top: 1px;
+}
+
+.ata-req-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+/* Status dropdown: status onujayi color */
+
+.ata .ata-status {
+    height: 36px;
+    padding: 0 30px 0 12px;
+    border: 1px solid var(--bna-border);
+    border-radius: 999px;
+    background-color: #fff;
+    color: var(--bna-heading);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ata .ata-status:focus {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(0, 146, 76, 0.12);
+}
+
+.ata .ata-status--new {
+    border-color: var(--bna-red);
+    background-color: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.ata .ata-status--contacted {
+    border-color: #f5c46b;
+    background-color: #fff7e6;
+    color: #92580a;
+}
+
+.ata .ata-status--quoted {
+    border-color: #9cc3fb;
+    background-color: #eef5ff;
+    color: #1d4ed8;
+}
+
+.ata .ata-status--booked {
+    border-color: var(--bna-green);
+    background-color: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+}
+
+.ata .ata-status--cancelled {
+    background-color: #f1f5f9;
+    color: #64748b;
+}
+
+.ata-empty {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 34px 16px;
+    border: 1px dashed var(--bna-border);
+    border-radius: 14px;
+    color: var(--bna-muted);
+    text-align: center;
+}
+
+.ata-empty svg {
+    color: var(--bna-green);
+}
+
+.ata-empty strong {
+    color: var(--bna-heading);
+    font-size: 15px;
+}
+
+.ata-empty small {
+    font-size: 13px;
+}
+
+.ata-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    color: var(--bna-muted);
+    font-size: 13px;
+}
+
+
+/* =====================================================
+   LIST ER LINE (route / step)
+   ===================================================== */
+
+.ata-row {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.ata-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+}
+
+.ata-icon--red {
+    background: var(--bna-red-soft);
+    color: var(--bna-red-dark);
+}
+
+.ata-row-text {
+    min-width: 0;
+}
+
+.ata-row-text strong {
+    display: block;
+    color: var(--bna-heading);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.ata-row-text small {
+    display: block;
+    margin-top: 2px;
+    color: var(--bna-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.ata-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+
+/* =====================================================
+   FORM ER CITY (desh + city chip)
+   ===================================================== */
+
+.ata-groups {
+    display: grid;
+    gap: 10px;
+}
+
+.ata-group {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--bna-border);
+    border-left: 3px solid var(--bna-green);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.ata-group.has-error {
+    border-color: var(--bna-red);
+    border-left-color: var(--bna-red);
+    background: #fffafa;
+}
+
+.ata-group-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ata-group-no {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--bna-green-soft);
+    color: var(--bna-green-dark);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ata .ata-group-country {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--bna-border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--bna-heading);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ata .ata-group-country:focus {
+    outline: none;
+    border-color: var(--bna-green);
+    box-shadow: 0 0 0 4px rgba(0, 146, 76, 0.12);
+}
+
+.ata-group .bna-tools {
+    flex: none;
+}
+
+.ata-group-error {
+    color: var(--bna-red-dark);
+    font-size: 12.5px;
+    font-style: normal;
+    font-weight: 600;
+}
+
+.ata .ata-group-add {
+    justify-self: start;
+}
+
+
+/* Lomba chip: ek line e ekta (tick point) */
+
+.ata-lines .bna-chips {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.ata-lines .bna-chip {
+    justify-content: space-between;
+    border-radius: 10px;
+    line-height: 1.45;
+}
+
+.ata-lines .bna-chip button {
+    flex: none;
+    margin-left: auto;
+}
+
+.ata-lines .bna-chips .bna-count {
+    align-self: flex-end;
+}
+
+
+/* ---------- Hero picture ---------- */
+
+.ata-image {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.ata-image-box {
+    flex: none;
+    width: 180px;
+    height: 180px;
+    overflow: hidden;
+    border: 1px solid var(--bna-border);
+    border-radius: 14px;
+    background: #f6f8f7;
+}
+
+.ata-image-box img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ata-image-box.is-empty {
+    display: grid;
+    place-items: center;
+    border-style: dashed;
+}
+
+.ata-image-box.is-empty span {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    color: var(--bna-muted);
+    font-size: 12.5px;
+    text-align: center;
+}
+
+.ata-image-actions {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+}
+
+.ata-image-actions label.bna-btn {
+    cursor: pointer;
+}
+
+.ata .ata-remove:hover:not(:disabled) {
+    border-color: var(--bna-red);
+    color: var(--bna-red-dark);
+}
+
+.ata-new {
+    color: var(--bna-red-dark);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+
+/* ---------- Tablet / Mobile ---------- */
+
+@media (max-width: 900px) {
+    .ata-req {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .ata-req-who {
+        grid-template-columns: 1fr auto;
+        align-items: center;
+    }
+    .ata-req-who strong {
+        grid-column: 1 / -1;
+    }
+    .ata-req-tools {
+        justify-content: space-between;
+        padding-top: 10px;
+        border-top: 1px dashed var(--bna-border);
+    }
+}
+
+@media (max-width: 640px) {
+    .ata-search {
+        flex: 1 1 100%;
+    }
+    .ata-pager {
+        justify-content: center;
+    }
+    .ata-pager>span {
+        order: -1;
+        width: 100%;
+        text-align: center;
+    }
+    .ata-image-box {
+        width: 140px;
+        height: 140px;
+    }
+}

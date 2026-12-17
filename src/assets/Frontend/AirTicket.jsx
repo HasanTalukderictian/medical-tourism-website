@@ -1,67 +1,185 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../Css/AirTicket.css";
+import { API_URL } from "../../components/api";
 
 import airticket from "../Image/Medicalvisa/airticket.jpg";
 
-/* ---------------------------- DATA ---------------------------- */
-// Shob likha SAMPLE. Tomar asol service onujayi edit koro
-const heroPoints = ["Best available fare options", "Support for patients & companions", "Wheelchair & special assistance"];
+/* =====================================================
+   DEFAULT DATA
+   API na thakle / load hote deri hole ei likha dekhabe.
+   Admin panel theke save korle API er likha dekhabe.
+   ===================================================== */
+const DEFAULT_SETTINGS = {
+  hero_badge: "Air Ticket",
+  hero_title: "Travel for treatment,",
+  hero_highlight: "stress-free",
+  hero_text:
+    "We book comfortable and suitable flights for patients and their companions, with support for special assistance, so you can focus on your health.",
+  float_title: "Fly with Support",
+  float_text: "Assistance at every step",
+  form_title: "Request your flight",
+  routes_label: "Popular Routes",
+  routes_title: "Flights to our partner hospital cities",
+  routes_text: "Tap a destination to start your request. We will send you the best options.",
+  steps_label: "How It Works",
+  steps_title: "Book your flight in 4 steps",
+  cta_title: "Ready to plan your journey?",
+  cta_text: "Tell us where and when you want to travel, and we will take care of the rest.",
+  hero_points: ["Best available fare options", "Support for patients & companions", "Wheelchair & special assistance"],
+  /* From / To dropdown er city list, desh onujayi group kora */
+  city_groups: [
+    { country: "India", cities: ["Delhi", "Mumbai", "Chennai", "Kolkata"] },
+    { country: "Thailand", cities: ["Bangkok"] },
+    { country: "Malaysia", cities: ["Kuala Lumpur"] },
+    { country: "Singapore", cities: ["Singapore"] },
+    { country: "China", cities: ["Beijing", "Shanghai"] },
+  ],
+  default_from: "Dhaka",
+  max_travelers: 6,
+  hero_image: null,
+};
 
-const offers = [
-  { icon: "tag", title: "Best Fare Options", text: "We compare airlines and routes to find a suitable fare for your travel dates and budget." },
-  { icon: "refresh", title: "Flexible Planning", text: "Treatment dates can change. We guide you on flexible and changeable ticket options." },
-  { icon: "wheelchair", title: "Special Assistance", text: "Wheelchair, early boarding, and other assistance arranged with the airline when needed." },
-  { icon: "users", title: "Companion & Family", text: "Book tickets for the patient and attendants together, seated close to each other." },
-  { icon: "car", title: "Airport Pick-up & Drop", text: "Pair your ticket with airport transfer so your arrival is smooth and stress-free." },
-  { icon: "support", title: "Dedicated Support", text: "One team to help with changes, delays, and any questions before and during travel." },
+const DEFAULT_ROUTES = [
+  { id: "d1", city: "Delhi", country: "India" },
+  { id: "d2", city: "Chennai", country: "India" },
+  { id: "d3", city: "Kolkata", country: "India" },
+  { id: "d4", city: "Bangkok", country: "Thailand" },
+  { id: "d5", city: "Kuala Lumpur", country: "Malaysia" },
+  { id: "d6", city: "Beijing", country: "China" },
 ];
 
-const routes = [
-  { to: "Delhi", country: "India" },
-  { to: "Chennai", country: "India" },
-  { to: "Kolkata", country: "India" },
-  { to: "Bangkok", country: "Thailand" },
-  { to: "Kuala Lumpur", country: "Malaysia" },
-  { to: "Beijing", country: "China" },
+const DEFAULT_STEPS = [
+  { id: "s1", title: "Send Your Request", text: "Share your route, dates, and number of travelers." },
+  { id: "s2", title: "Receive Options", text: "We send suitable flight options and clear pricing." },
+  { id: "s3", title: "Confirm & Pay", text: "Choose your flight and complete the payment." },
+  { id: "s4", title: "Get Your Ticket", text: "Receive your e-ticket and travel guidance." },
 ];
 
-const steps = [
-  { title: "Send Your Request", text: "Share your route, dates, and number of travelers." },
-  { title: "Receive Options", text: "We send suitable flight options and clear pricing." },
-  { title: "Confirm & Pay", text: "Choose your flight and complete the payment." },
-  { title: "Get Your Ticket", text: "Receive your e-ticket and travel guidance." },
+const TEXT_KEYS = [
+  "hero_badge",
+  "hero_title",
+  "hero_highlight",
+  "hero_text",
+  "float_title",
+  "float_text",
+  "form_title",
+  "routes_label",
+  "routes_title",
+  "routes_text",
+  "steps_label",
+  "steps_title",
+  "cta_title",
+  "cta_text",
 ];
 
-const faqs = [
-  {
-    q: "Can I change my ticket if my treatment date changes?",
-    a: "It depends on the airline and the fare type. We guide you towards flexible fare options when your dates may change, and we help you with the change process.",
-  },
-  {
-    q: "Can you arrange a wheelchair or special assistance?",
-    a: "Yes. Please tell us your needs when you request a ticket, and we will arrange assistance with the airline. For patients who cannot travel on a normal flight, we also offer an air ambulance service.",
-  },
-  {
-    q: "Can my family member travel with me?",
-    a: "Yes. You can book tickets for the patient and companions together, so you can travel and sit together.",
-  },
-  {
-    q: "How soon will I get flight options?",
-    a: "Our team responds as soon as possible after your request. For urgent travel, please contact us directly so we can prioritize.",
-  },
-];
+/* =====================================================
+   API theke asha data thik kore neya
+   ===================================================== */
+const str = (v) => (typeof v === "string" ? v.trim() : "");
 
-/* From / To dropdown er city list, desh onujayi group kora.
-   Notun city lagle shudhu ekhane add koro. */
-const cityGroups = [
-  { country: "Bangladesh", cities: ["Dhaka", "Chattogram", "Sylhet"] },
-  { country: "India", cities: ["Delhi", "Mumbai", "Chennai", "Kolkata"] },
-  { country: "Thailand", cities: ["Bangkok"] },
-  { country: "Malaysia", cities: ["Kuala Lumpur"] },
-  { country: "Singapore", cities: ["Singapore"] },
-  { country: "China", cities: ["Beijing", "Shanghai"] },
-];
+const strList = (v) => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
+
+const groupList = (v) => {
+  if (!Array.isArray(v)) return [];
+  return v
+    .map((g) => ({
+      country: str(g && g.country),
+      cities: strList(g && g.cities),
+    }))
+    .filter((g) => g.country && g.cities.length);
+};
+
+const toSettings = (raw) => {
+  const s = raw && typeof raw === "object" ? raw : {};
+  const out = { ...DEFAULT_SETTINGS };
+
+  /* Text: API te key thakle (khali holeo) shetai, na thakle default */
+  TEXT_KEYS.forEach((k) => {
+    if (typeof s[k] === "string") out[k] = s[k].trim();
+  });
+
+  if (Array.isArray(s.hero_points)) out.hero_points = strList(s.hero_points);
+
+  const groups = groupList(s.city_groups);
+  if (groups.length) out.city_groups = groups;
+
+  const n = parseInt(s.max_travelers, 10);
+  if (n >= 1 && n <= 20) out.max_travelers = n;
+
+  out.hero_image = str(s.hero_image) || null;
+
+  const cities = allCities(out.city_groups);
+  const from = str(s.default_from);
+  if (from && cities.indexOf(from) !== -1) out.default_from = from;
+  else if (s.default_from === null || s.default_from === "") out.default_from = "";
+  else if (cities.indexOf(out.default_from) === -1) out.default_from = "";
+
+  return out;
+};
+
+const toRoutes = (v) => {
+  if (!Array.isArray(v)) return DEFAULT_ROUTES;
+  return v
+    .map((r, i) => ({ id: (r && r.id) || `r${i}`, city: str(r && r.city), country: str(r && r.country) }))
+    .filter((r) => r.city);
+};
+
+const toSteps = (v) => {
+  if (!Array.isArray(v)) return DEFAULT_STEPS;
+  return v
+    .map((s, i) => ({ id: (s && s.id) || `s${i}`, title: str(s && s.title), text: str(s && s.text) }))
+    .filter((s) => s.title);
+};
+
+function allCities(groups) {
+  const out = [];
+  groups.forEach((g) => g.cities.forEach((c) => out.push(c)));
+  return out;
+}
+
+/* =====================================================
+   DATA HOOK — 60 second cache, onno page theke ghure ashle
+   abar load hobe na
+   ===================================================== */
+const CACHE_MS = 60 * 1000;
+let pageCache = null; // { at, data }
+
+const fallbackData = () => ({ settings: DEFAULT_SETTINGS, routes: DEFAULT_ROUTES, steps: DEFAULT_STEPS });
+
+const useAirTicketPage = () => {
+  const fresh = pageCache && Date.now() - pageCache.at < CACHE_MS;
+  const [data, setData] = useState(pageCache ? pageCache.data : fallbackData());
+  const [loading, setLoading] = useState(!fresh);
+
+  useEffect(() => {
+    if (fresh) return undefined;
+    const ctrl = new AbortController();
+
+    fetch(`${API_URL}/air-ticket`, { headers: { Accept: "application/json" }, signal: ctrl.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((json) => {
+        const d = (json && json.data) || {};
+        const next = { settings: toSettings(d.settings), routes: toRoutes(d.routes), steps: toSteps(d.steps) };
+        pageCache = { at: Date.now(), data: next };
+        setData(next);
+      })
+      .catch((e) => {
+        if (e.name !== "AbortError") console.warn("Air Ticket page: using default content.", e.message);
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setLoading(false);
+      });
+
+    return () => ctrl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return { ...data, loading };
+};
 
 /* ---------------------------- ICONS ---------------------------- */
 const base = {
@@ -77,60 +195,18 @@ const base = {
 const Icon = ({ name, size = 26 }) => {
   const p = { ...base, width: size, height: size };
   switch (name) {
-    case "tag":
-      return (
-        <svg {...p}>
-          <path d="M3 12V4h8l10 10-8 8L3 12z" />
-          <circle cx="8" cy="8" r="1.4" fill="currentColor" />
-        </svg>
-      );
-    case "refresh":
-      return (
-        <svg {...p}>
-          <path d="M20 12a8 8 0 1 1-2.4-5.7" />
-          <path d="M20 4v5h-5" />
-        </svg>
-      );
-    case "wheelchair":
-      return (
-        <svg {...p}>
-          <circle cx="10" cy="4.5" r="1.8" />
-          <path d="M10 8v6h5l3 5M10 11h5" />
-          <path d="M7 12.5A5 5 0 1 0 14 19" />
-        </svg>
-      );
-    case "users":
-      return (
-        <svg {...p}>
-          <circle cx="9" cy="8" r="3.2" />
-          <path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5" />
-          <circle cx="17" cy="9" r="2.4" />
-          <path d="M16.5 14.2c2.4.2 4 1.7 4.5 4.3" />
-        </svg>
-      );
-    case "car":
-      return (
-        <svg {...p}>
-          <path d="M5 16V11l2-5h10l2 5v5" />
-          <path d="M3 16h18v3H3zM7 11h10" />
-          <circle cx="7.5" cy="16" r="0.6" fill="currentColor" />
-          <circle cx="16.5" cy="16" r="0.6" fill="currentColor" />
-        </svg>
-      );
-    case "support":
-      return (
-        <svg {...p}>
-          <path d="M4 13v-1a8 8 0 0 1 16 0v1" />
-          <rect x="3" y="13" width="4" height="6" rx="1.5" />
-          <rect x="17" y="13" width="4" height="6" rx="1.5" />
-          <path d="M19 19c0 1.5-2 2-5 2" />
-        </svg>
-      );
     case "plane":
       return (
         <svg {...p}>
           <path d="M21 4L3 11l7 2.5L12.5 21 21 4z" />
           <path d="M10 13.5L21 4" />
+        </svg>
+      );
+    case "alert":
+      return (
+        <svg {...p}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7.5v5.5M12 16.5h.01" />
         </svg>
       );
     default:
@@ -145,12 +221,6 @@ const Icon = ({ name, size = 26 }) => {
 const ArrowIcon = () => (
   <svg {...base} width="14" height="14" strokeWidth="2">
     <path d="M7 17L17 7M9 7h8v8" />
-  </svg>
-);
-
-const ChevronIcon = () => (
-  <svg {...base} width="18" height="18" strokeWidth="2">
-    <path d="M6 9l6 6 6-6" />
   </svg>
 );
 
@@ -175,10 +245,10 @@ const Reveal = ({ children, className = "", delay = 0 }) => {
 
   useEffect(() => {
     const node = ref.current;
-    if (!node) return;
+    if (!node) return undefined;
     if (typeof IntersectionObserver === "undefined") {
       setShown(true);
-      return;
+      return undefined;
     }
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -200,22 +270,30 @@ const Reveal = ({ children, className = "", delay = 0 }) => {
   );
 };
 
-const Pic = ({ src, alt, className = "" }) => {
-  const [failed, setFailed] = useState(!src);
+/* Admin er picture age, na thakle / load na hole site er nijer picture */
+const Pic = ({ src, fallback, alt, className = "" }) => {
+  const list = [src, fallback].filter(Boolean);
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    setIndex(0);
+  }, [src]);
+
+  const current = list[index];
   return (
-    <div className={`at-pic ${failed ? "at-pic--empty" : ""} ${className}`}>
-      {failed ? <ImageIcon /> : <img src={src} alt={alt} onError={() => setFailed(true)} />}
+    <div className={`at-pic ${current ? "" : "at-pic--empty"} ${className}`}>
+      {current ? <img src={current} alt={alt} onError={() => setIndex((i) => i + 1)} /> : <ImageIcon />}
     </div>
   );
 };
 
 /* City dropdown (desh onujayi group). `other` = onno field er city, oita disable thakbe */
-const CitySelect = ({ id, name, value, other, placeholder, onChange }) => (
+const CitySelect = ({ id, name, value, other, groups, placeholder, onChange }) => (
   <select id={id} name={name} value={value} onChange={onChange}>
     <option value="" disabled>
       {placeholder}
     </option>
-    {cityGroups.map((g) => (
+    {groups.map((g) => (
       <optgroup key={g.country} label={g.country}>
         {g.cities.map((c) => (
           <option key={c} value={c} disabled={c === other}>
@@ -227,10 +305,10 @@ const CitySelect = ({ id, name, value, other, placeholder, onChange }) => (
   </select>
 );
 
-/* ---------------------------- PAGE ---------------------------- */
-const initial = {
+/* ---------------------------- FORM HELPERS ---------------------------- */
+const makeInitial = (from) => ({
   trip: "round",
-  from: "Dhaka",
+  from: from || "",
   to: "",
   depart: "",
   ret: "",
@@ -238,25 +316,75 @@ const initial = {
   assist: false,
   name: "",
   phone: "",
-};
+});
 
 const todayStr = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
+/* Server er field name -> form er field name */
+const SERVER_FIELDS = {
+  trip: "trip",
+  from_city: "from",
+  to_city: "to",
+  depart_date: "depart",
+  return_date: "ret",
+  travelers: "travelers",
+  assist: "assist",
+  name: "name",
+  phone: "phone",
+};
+
+const serverErrors = (errs) => {
+  const out = {};
+  if (!errs || typeof errs !== "object") return out;
+  Object.keys(errs).forEach((key) => {
+    const field = SERVER_FIELDS[key];
+    const msg = Array.isArray(errs[key]) ? errs[key][0] : errs[key];
+    if (field && msg && !out[field]) out[field] = String(msg);
+  });
+  return out;
+};
+
+/* ---------------------------- PAGE ---------------------------- */
 const AirTicket = () => {
-  const [form, setForm] = useState(initial);
+  const { settings, routes, steps } = useAirTicketPage();
+  const groups = settings.city_groups;
+  const cities = allCities(groups);
+  const defaultFrom = settings.default_from;
+  const maxTravelers = settings.max_travelers;
+
+  const [form, setForm] = useState(() => makeInitial(defaultFrom));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | sending | success
-  const [openFaq, setOpenFaq] = useState(0);
+  const [formError, setFormError] = useState("");
+  const [sent, setSent] = useState(null); // success message er jonno
+  const [trap, setTrap] = useState(""); // bot dhorar lukano field
   const formRef = useRef(null);
+  const touched = useRef(false);
 
   const today = todayStr();
 
+  /* API load hole: user kichu na chhuye thakle "From" e admin er default city boshabe.
+     Ar list e nai emon city / beshi traveler thakle thik kore dibe. */
+  useEffect(() => {
+    setForm((f) => {
+      const next = { ...f };
+      if (!touched.current) next.from = defaultFrom;
+      if (next.from && cities.indexOf(next.from) === -1) next.from = defaultFrom;
+      if (next.to && cities.indexOf(next.to) === -1) next.to = "";
+      if (parseInt(next.travelers, 10) > maxTravelers) next.travelers = String(maxTravelers);
+      return next;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defaultFrom, maxTravelers, cities.join("|")]);
+
   const set = (name, value) => {
+    touched.current = true;
     setForm((f) => ({ ...f, [name]: value }));
     if (errors[name]) setErrors((er) => ({ ...er, [name]: "" }));
+    if (formError) setFormError("");
   };
 
   const handleInput = (e) => {
@@ -265,15 +393,28 @@ const AirTicket = () => {
   };
 
   const swap = () => {
+    touched.current = true;
     setForm((f) => ({ ...f, from: f.to, to: f.from }));
     setErrors((er) => ({ ...er, from: "", to: "" }));
   };
 
+  const scrollToForm = () => {
+    if (formRef.current) formRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
   // Route card e click korle "To" boshe jabe ar form e niye jabe
   const pickRoute = (city) => {
-    setForm((f) => ({ ...f, to: city, from: f.from === city ? "Dhaka" : f.from }));
-    setErrors((er) => ({ ...er, to: "" }));
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (status === "success") reset();
+    if (cities.indexOf(city) !== -1) {
+      touched.current = true;
+      setForm((f) => {
+        let from = f.from;
+        if (from === city) from = defaultFrom !== city ? defaultFrom : "";
+        return { ...f, to: city, from };
+      });
+      setErrors((er) => ({ ...er, to: "", from: "" }));
+    }
+    scrollToForm();
   };
 
   const validate = () => {
@@ -282,6 +423,7 @@ const AirTicket = () => {
     if (!form.to) er.to = "Select destination";
     if (form.from && form.from === form.to) er.to = "Destination must be different";
     if (!form.depart) er.depart = "Pick a date";
+    else if (form.depart < today) er.depart = "Pick today or a later date";
     if (form.trip === "round") {
       if (!form.ret) er.ret = "Pick a date";
       else if (form.depart && form.ret < form.depart) er.ret = "Must be after departure";
@@ -293,24 +435,76 @@ const AirTicket = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (status === "sending") return;
+
     const er = validate();
     setErrors(er);
+    setFormError("");
     if (Object.keys(er).length) return;
 
+    const fd = new FormData();
+    fd.append("trip", form.trip);
+    fd.append("from_city", form.from);
+    fd.append("to_city", form.to);
+    fd.append("depart_date", form.depart);
+    if (form.trip === "round") fd.append("return_date", form.ret);
+    fd.append("travelers", form.travelers);
+    fd.append("assist", form.assist ? "1" : "0");
+    fd.append("name", form.name.trim());
+    fd.append("phone", form.phone.trim());
+    fd.append("at_trap", trap);
+
     setStatus("sending");
-    /* EKHANE tomar backend / API call boshao. Ekhon shudhu demo. Jemon:
-       await fetch("/api/air-ticket", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(form) }); */
-    await new Promise((r) => setTimeout(r, 1000));
-    setStatus("success");
+    try {
+      const res = await fetch(`${API_URL}/air-ticket/requests`, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: fd,
+      });
+      let json = null;
+      try {
+        json = await res.json();
+      } catch (parseErr) {
+        json = null;
+      }
+
+      if (res.ok) {
+        setSent({ name: form.name.trim(), from: form.from, to: form.to });
+        setStatus("success");
+        return;
+      }
+
+      setStatus("idle");
+      if (res.status === 422) {
+        const fieldErrs = serverErrors(json && json.errors);
+        setErrors(fieldErrs);
+        if (!Object.keys(fieldErrs).length) setFormError((json && json.message) || "Please check the form and try again.");
+      } else if (res.status === 429) {
+        setFormError("Too many requests. Please wait a minute and try again.");
+      } else {
+        setFormError("Sorry, we could not send your request right now. Please try again or contact us directly.");
+      }
+    } catch (netErr) {
+      setStatus("idle");
+      setFormError("No connection. Please check your internet and try again.");
+    }
   };
 
   const reset = () => {
-    setForm(initial);
+    touched.current = false;
+    setForm(makeInitial(defaultFrom));
     setErrors({});
+    setFormError("");
+    setSent(null);
     setStatus("idle");
   };
 
   const err = (name) => errors[name] && <span className="at-error">{errors[name]}</span>;
+
+  const travelerOptions = [];
+  for (let n = 1; n <= maxTravelers; n += 1) travelerOptions.push(n);
+
+  const routeFrom = defaultFrom || "Fly";
 
   return (
     <main className="at-page">
@@ -321,34 +515,58 @@ const AirTicket = () => {
 
         <div className="at-container at-hero-grid">
           <div className="at-hero-text">
-            <span className="at-badge at-in" style={{ "--d": "0s" }}>Air Ticket</span>
+            {settings.hero_badge && (
+              <span className="at-badge at-in" style={{ "--d": "0s" }}>
+                {settings.hero_badge}
+              </span>
+            )}
             <h1 className="at-hero-title at-in" style={{ "--d": "0.1s" }}>
-              Travel for treatment, <em>stress-free</em>
+              {settings.hero_title}
+              {settings.hero_highlight && (
+                <>
+                  {" "}
+                  <em>{settings.hero_highlight}</em>
+                </>
+              )}
             </h1>
-            <p className="at-hero-desc at-in" style={{ "--d": "0.2s" }}>
-              We book comfortable and suitable flights for patients and their companions, with support for
-              special assistance, so you can focus on your health.
-            </p>
+            {settings.hero_text && (
+              <p className="at-hero-desc at-in" style={{ "--d": "0.2s" }}>
+                {settings.hero_text}
+              </p>
+            )}
 
-            <ul className="at-points at-in" style={{ "--d": "0.3s" }}>
-              {heroPoints.map((p) => (
-                <li key={p}>
-                  <span className="at-tick"><Icon name="check" size={13} /></span>
-                  {p}
-                </li>
-              ))}
-            </ul>
+            {settings.hero_points.length > 0 && (
+              <ul className="at-points at-in" style={{ "--d": "0.3s" }}>
+                {settings.hero_points.map((p) => (
+                  <li key={p}>
+                    <span className="at-tick">
+                      <Icon name="check" size={13} />
+                    </span>
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="at-hero-media at-in" style={{ "--d": "0.25s" }}>
-            <Pic src={airticket} alt="Air ticket booking for medical travel" className="at-hero-pic" />
-            <div className="at-float">
-              <span className="at-float-icon"><Icon name="plane" size={22} /></span>
-              <div>
-                <strong>Fly with Support</strong>
-                <small>Assistance at every step</small>
+            <Pic
+              src={settings.hero_image}
+              fallback={airticket}
+              alt="Air ticket booking for medical travel"
+              className="at-hero-pic"
+            />
+            {(settings.float_title || settings.float_text) && (
+              <div className="at-float">
+                <span className="at-float-icon">
+                  <Icon name="plane" size={22} />
+                </span>
+                <div>
+                  {settings.float_title && <strong>{settings.float_title}</strong>}
+                  {settings.float_text && <small>{settings.float_text}</small>}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
@@ -357,22 +575,29 @@ const AirTicket = () => {
       <section className="at-search-wrap">
         <div className="at-container">
           <div className="at-search at-in" style={{ "--d": "0.4s" }} ref={formRef}>
-            {status === "success" ? (
+            {status === "success" && sent ? (
               <div className="at-success" role="status">
-                <span className="at-success-icon"><Icon name="check" size={30} /></span>
+                <span className="at-success-icon">
+                  <Icon name="check" size={30} />
+                </span>
                 <div>
                   <h2>Request received!</h2>
                   <p>
-                    Thank you, {form.name.split(" ")[0] || "dear traveler"}. We will send you flight options for{" "}
-                    <strong>{form.from} to {form.to}</strong> very soon.
+                    Thank you, {sent.name.split(" ")[0] || "dear traveler"}. We will send you flight options for{" "}
+                    <strong>
+                      {sent.from} to {sent.to}
+                    </strong>{" "}
+                    very soon.
                   </p>
                 </div>
-                <button type="button" className="at-btn" onClick={reset}>New request</button>
+                <button type="button" className="at-btn" onClick={reset}>
+                  New request
+                </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate>
                 <div className="at-search-top">
-                  <h2>Request your flight</h2>
+                  <h2>{settings.form_title || DEFAULT_SETTINGS.form_title}</h2>
                   <div className="at-trip" role="radiogroup" aria-label="Trip type">
                     {[
                       ["round", "Round trip"],
@@ -392,11 +617,27 @@ const AirTicket = () => {
                   </div>
                 </div>
 
+                {formError && (
+                  <div className="at-form-error" role="alert">
+                    <Icon name="alert" size={18} />
+                    <span>{formError}</span>
+                  </div>
+                )}
+
+             
                 {/* Row 1: route + dates + travelers */}
                 <div className={`at-grid at-grid--route ${form.trip === "oneway" ? "is-oneway" : ""}`}>
                   <div className={`at-field ${errors.from ? "has-error" : ""}`}>
                     <label htmlFor="at-from">From</label>
-                    <CitySelect id="at-from" name="from" value={form.from} other={form.to} placeholder="Departure city" onChange={handleInput} />
+                    <CitySelect
+                      id="at-from"
+                      name="from"
+                      value={form.from}
+                      other={form.to}
+                      groups={groups}
+                      placeholder="Departure city"
+                      onChange={handleInput}
+                    />
                     {err("from")}
                   </div>
 
@@ -406,7 +647,15 @@ const AirTicket = () => {
 
                   <div className={`at-field ${errors.to ? "has-error" : ""}`}>
                     <label htmlFor="at-to">To</label>
-                    <CitySelect id="at-to" name="to" value={form.to} other={form.from} placeholder="Select destination" onChange={handleInput} />
+                    <CitySelect
+                      id="at-to"
+                      name="to"
+                      value={form.to}
+                      other={form.from}
+                      groups={groups}
+                      placeholder="Select destination"
+                      onChange={handleInput}
+                    />
                     {err("to")}
                   </div>
 
@@ -419,18 +668,28 @@ const AirTicket = () => {
                   {form.trip === "round" && (
                     <div className={`at-field ${errors.ret ? "has-error" : ""}`}>
                       <label htmlFor="at-ret">Return</label>
-                      <input id="at-ret" name="ret" type="date" min={form.depart || today} value={form.ret} onChange={handleInput} />
+                      <input
+                        id="at-ret"
+                        name="ret"
+                        type="date"
+                        min={form.depart || today}
+                        value={form.ret}
+                        onChange={handleInput}
+                      />
                       {err("ret")}
                     </div>
                   )}
 
-                  <div className="at-field">
+                  <div className={`at-field ${errors.travelers ? "has-error" : ""}`}>
                     <label htmlFor="at-travelers">Travelers</label>
                     <select id="at-travelers" name="travelers" value={form.travelers} onChange={handleInput}>
-                      {[1, 2, 3, 4, 5, 6].map((n) => (
-                        <option key={n} value={n}>{n} {n === 1 ? "person" : "people"}</option>
+                      {travelerOptions.map((n) => (
+                        <option key={n} value={n}>
+                          {n} {n === 1 ? "person" : "people"}
+                        </option>
                       ))}
                     </select>
+                    {err("travelers")}
                   </div>
                 </div>
 
@@ -438,19 +697,39 @@ const AirTicket = () => {
                 <div className="at-grid at-grid--contact">
                   <div className={`at-field ${errors.name ? "has-error" : ""}`}>
                     <label htmlFor="at-name">Your Name</label>
-                    <input id="at-name" name="name" type="text" placeholder="Full name" value={form.name} onChange={handleInput} />
+                    <input
+                      id="at-name"
+                      name="name"
+                      type="text"
+                      placeholder="Full name"
+                      maxLength={80}
+                      autoComplete="name"
+                      value={form.name}
+                      onChange={handleInput}
+                    />
                     {err("name")}
                   </div>
 
                   <div className={`at-field ${errors.phone ? "has-error" : ""}`}>
                     <label htmlFor="at-phone">Phone</label>
-                    <input id="at-phone" name="phone" type="tel" placeholder="+880 1XXX-XXXXXX" value={form.phone} onChange={handleInput} />
+                    <input
+                      id="at-phone"
+                      name="phone"
+                      type="tel"
+                      placeholder="+880 1XXX-XXXXXX"
+                      maxLength={30}
+                      autoComplete="tel"
+                      value={form.phone}
+                      onChange={handleInput}
+                    />
                     {err("phone")}
                   </div>
 
                   <label className="at-check">
                     <input type="checkbox" name="assist" checked={form.assist} onChange={handleInput} />
-                    <span className="at-check-box"><Icon name="check" size={12} /></span>
+                    <span className="at-check-box">
+                      <Icon name="check" size={12} />
+                    </span>
                     Need wheelchair / special assistance
                   </label>
 
@@ -472,63 +751,72 @@ const AirTicket = () => {
         </div>
       </section>
 
-     
       {/* ================= POPULAR ROUTES ================= */}
-      <section className="at-section at-section--soft">
-        <div className="at-container">
-          <Reveal className="at-head">
-            <span className="at-label">Popular Routes</span>
-            <h2 className="at-title">Flights to our partner hospital cities</h2>
-            <p className="at-sub">Tap a destination to start your request. We will send you the best options.</p>
-          </Reveal>
-
-          <div className="at-routes">
-            {routes.map((r, i) => (
-              <Reveal key={r.to} delay={(i % 3) * 0.08} className="at-route-wrap">
-                <button type="button" className="at-route" onClick={() => pickRoute(r.to)}>
-                  <span className="at-route-icon"><Icon name="plane" size={22} /></span>
-                  <span className="at-route-text">
-                    <small>Dhaka to</small>
-                    <strong>{r.to}</strong>
-                    <em>{r.country}</em>
-                  </span>
-                  <span className="at-route-go"><ArrowIcon /></span>
-                </button>
+      {routes.length > 0 && (
+        <section className="at-section at-section--soft">
+          <div className="at-container">
+            {(settings.routes_label || settings.routes_title || settings.routes_text) && (
+              <Reveal className="at-head">
+                {settings.routes_label && <span className="at-label">{settings.routes_label}</span>}
+                {settings.routes_title && <h2 className="at-title">{settings.routes_title}</h2>}
+                {settings.routes_text && <p className="at-sub">{settings.routes_text}</p>}
               </Reveal>
-            ))}
+            )}
+
+            <div className="at-routes">
+              {routes.map((r, i) => (
+                <Reveal key={r.id} delay={(i % 3) * 0.08} className="at-route-wrap">
+                  <button type="button" className="at-route" onClick={() => pickRoute(r.city)}>
+                    <span className="at-route-icon">
+                      <Icon name="plane" size={22} />
+                    </span>
+                    <span className="at-route-text">
+                      <small>{routeFrom} to</small>
+                      <strong>{r.city}</strong>
+                      {r.country && <em>{r.country}</em>}
+                    </span>
+                    <span className="at-route-go">
+                      <ArrowIcon />
+                    </span>
+                  </button>
+                </Reveal>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ================= PROCESS ================= */}
-      <section className="at-section">
-        <div className="at-container">
-          <Reveal className="at-head">
-            <span className="at-label">How It Works</span>
-            <h2 className="at-title">Book your flight in 4 steps</h2>
-          </Reveal>
-
-          <ol className="at-steps">
-            {steps.map((s, i) => (
-              <Reveal key={s.title} delay={i * 0.1} className="at-step">
-                <span className="at-step-no">{i + 1}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
+      {steps.length > 0 && (
+        <section className="at-section">
+          <div className="at-container">
+            {(settings.steps_label || settings.steps_title) && (
+              <Reveal className="at-head">
+                {settings.steps_label && <span className="at-label">{settings.steps_label}</span>}
+                {settings.steps_title && <h2 className="at-title">{settings.steps_title}</h2>}
               </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
+            )}
 
-      
-    
+            <ol className="at-steps">
+              {steps.map((s, i) => (
+                <Reveal key={s.id} delay={i * 0.1} className="at-step">
+                  <span className="at-step-no">{i + 1}</span>
+                  <h3>{s.title}</h3>
+                  {s.text && <p>{s.text}</p>}
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
       {/* ================= CTA ================= */}
       <section className="at-cta-wrap">
         <div className="at-container">
           <Reveal className="at-cta">
             <div>
-              <h2>Ready to plan your journey?</h2>
-              <p>Tell us where and when you want to travel, and we will take care of the rest.</p>
+              {settings.cta_title && <h2>{settings.cta_title}</h2>}
+              {settings.cta_text && <p>{settings.cta_text}</p>}
             </div>
             <div className="at-cta-actions">
               <Link to="/contact" className="at-btn at-btn--white">
