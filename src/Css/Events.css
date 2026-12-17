@@ -1540,3 +1540,63 @@
         animation: none;
     }
 }
+
+
+/* =====================================================
+   Events.css er ekdom NICHE ei code ta paste koro
+   (API theke load howar shomoy er dhushor card)
+   ===================================================== */
+
+.ev-skel {
+    pointer-events: none;
+}
+
+.ev-skel-img {
+    aspect-ratio: 16 / 10;
+    background: #eef1f0;
+}
+
+.ev-skel-body {
+    display: grid;
+    gap: 10px;
+    padding: 18px;
+}
+
+.ev-skel-body span {
+    display: block;
+    height: 12px;
+    border-radius: 999px;
+    background: #eef1f0;
+}
+
+.ev-skel-body span:first-child {
+    width: 70%;
+    height: 16px;
+}
+
+.ev-skel-body span:last-child {
+    width: 45%;
+}
+
+.ev-skel-img,
+.ev-skel-body span {
+    background: linear-gradient(90deg, #eef1f0 25%, #f7f9f8 50%, #eef1f0 75%);
+    background-size: 200% 100%;
+    animation: ev-skel 1.2s ease-in-out infinite;
+}
+
+@keyframes ev-skel {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ev-skel-img,
+    .ev-skel-body span {
+        animation: none;
+    }
+}

@@ -67,7 +67,7 @@ const more = [
   // { to: "/doctors", label: "Doctors", icon: "stetho" },
   { to: "/team", label: "Our Team", icon: "users" },
   // { to: "/partners", label: "Partners", icon: "handshake" },
-  { to: "/blog", label: "Blog", icon: "doc" },
+  // { to: "/blog", label: "Blog", icon: "doc" },
   { to: "/events", label: "Events", icon: "calendar" },
   // Header choto rakhte Gallery ar Sister Concern ekhane (More er bhitore)
   { to: "/gallery", label: "Gallery", icon: "image" },

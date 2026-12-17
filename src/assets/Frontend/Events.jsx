@@ -1,177 +1,44 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../Css/Events.css";
+import { API_URL } from "../../components/api";
 
-/* ---------------------------- IMAGES ----------------------------
-   Ekhon DEMO image (Unsplash online link) use kora hocche.
-   Nijer image dite chaile import kore IMG er link er jaygay boshao. Jemon:
-   import campImg from "../Image/events/camp.jpg";   ->   camp: campImg,
-   Image load na hole sundor placeholder dekhabe.
-------------------------------------------------------------------- */
-const u = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1000&q=80`;
+/* =====================================================
+   EVENTS PAGE (website)
+   Event gula ashe Laravel API theke:  GET /api/events
+   Admin panel > Media > Events theke add / edit / hide kora jay.
 
-const IMG = {
-  camp: u("photo-1576091160399-112ba8d25d1d"),
-  webinar: u("photo-1588196749597-9ff075ee6b5b"),
-  hospital: u("photo-1519494026892-80bbd2d6fd0d"),
-  workshop: u("photo-1552664730-d307ca884978"),
-  seminar: u("photo-1540575467063-178a50c2df87"),
-  doctor: u("photo-1579684385127-1ef15d508118"),
-  community: u("photo-1584515933487-779824d29309"),
-  expo: u("photo-1505373877841-8d25f7d46678"),
-};
-
-/* ---------------------------- DATA ----------------------------
-   Ei event gulo SAMPLE. Tomar asol event diye replace koro.
-
-   start / end : "YYYY-MM-DDTHH:mm:ss"  (shuru ar shesh er date + time)
+   start / end : "YYYY-MM-DDTHH:mm:ss"
    -> Date dekhe NIJEI thik kore:
-      shuru hoy nai        = Upcoming
+      shuru hoy nai                = Upcoming
       shuru hoyeche, shesh hoy nai = Live Now (Running)
-      shesh hoye geche     = Past
-   Kayek din er event hole end e shesh diner date dao.
+      shesh hoye geche             = Past
+   Picture na thakle sundor placeholder dekhay.
+   ===================================================== */
 
-   city     : "Cities covered" card er jonno (Online event e lagbe na)
-   mode     : "In-person" ba "Online"
-   fee      : "Free" ba "BDT 500" (ja likhbe tai dekhabe)
-   seats    : mot seat (na dile seat er info dekhabe na)
-   booked   : koyta seat booked
-   attended : koyjon eshechilo (Past event e dekhay)
-   link     : Online event er Zoom/Meet link (na dile "/contact")
-   agenda   : Details popup e dekhabe (na dile lukano)
-------------------------------------------------------------------- */
-const TYPES = ["Health Camp", "Seminar", "Webinar", "Hospital Visit", "Expo"];
+/* API "types" na pathale ei order */
+const DEFAULT_TYPES = ["Health Camp", "Seminar", "Webinar", "Hospital Visit", "Workshop", "Expo"];
 
-const EVENTS = [
-  {
-    id: 1,
-    title: "Medical Tourism Expo 2026",
-    type: "Expo",
-    start: "2026-12-11T10:00:00",
-    end: "2026-12-14T18:00:00",
-    location: "Bashundhara Convention Center, Dhaka",
-    city: "Dhaka",
-    mode: "In-person",
-    desc: "Meet partner hospitals from India, Thailand and Malaysia in one place. Get cost estimates and free consultations.",
-    image: IMG.expo,
-    host: "AKBH Medical Team",
-    fee: "Free",
-    seats: 500,
-    booked: 386,
-    agenda: ["Hospital stalls open all day", "Free doctor consultation (11 AM - 4 PM)", "Visa and travel help desk"],
-  },
-  {
-    id: 2,
-    title: "Free Health Screening Camp",
-    type: "Health Camp",
-    start: "2026-12-20T10:00:00",
-    end: "2026-12-20T16:00:00",
-    location: "Mirpur, Dhaka",
-    city: "Dhaka",
-    mode: "In-person",
-    desc: "Meet our team, get a basic health check, and learn how to plan treatment at partner hospitals.",
-    image: IMG.camp,
-    host: "AKBH Medical Team",
-    fee: "Free",
-    seats: 150,
-    booked: 142,
-    agenda: ["Blood pressure and sugar check", "BMI and eye check", "One-to-one treatment guidance"],
-  },
-  {
-    id: 3,
-    title: "Medical Tourism Info Session",
-    type: "Webinar",
-    start: "2026-12-27T17:00:00",
-    end: "2026-12-27T18:30:00",
-    location: "Live on Zoom",
-    mode: "Online",
-    desc: "Learn how treatment abroad works: hospitals, visa, cost estimates, and what support you get.",
-    image: IMG.webinar,
-    host: "Patient Support Desk",
-    fee: "Free",
-    seats: 300,
-    booked: 120,
-    link: "",
-    agenda: ["How to choose a hospital", "Visa and documents", "Live Q&A"],
-  },
-  {
-    id: 4,
-    title: "Partner Hospital Visit Program",
-    type: "Hospital Visit",
-    start: "2027-01-18T09:00:00",
-    end: "2027-01-20T17:00:00",
-    location: "Chennai, India",
-    city: "Chennai",
-    mode: "In-person",
-    desc: "A guided visit to our partner hospitals to see the facilities and meet the specialists.",
-    image: IMG.hospital,
-    host: "AKBH Travel Team",
-    fee: "BDT 15,000",
-    seats: 20,
-    booked: 20,
-    agenda: ["Day 1: Hospital tour", "Day 2: Meet the specialists", "Day 3: City and hotel visit"],
-  },
-  {
-    id: 5,
-    title: "Patient & Family Support Workshop",
-    type: "Seminar",
-    start: "2027-01-25T15:00:00",
-    end: "2027-01-25T17:00:00",
-    location: "Dhanmondi, Dhaka",
-    city: "Dhaka",
-    mode: "In-person",
-    desc: "Practical guidance for patients and families on preparing documents, travel, and recovery.",
-    image: IMG.workshop,
-    host: "Patient Support Desk",
-    fee: "Free",
-    seats: 80,
-    booked: 31,
-  },
-  {
-    id: 6,
-    title: "Cancer Awareness Seminar",
-    type: "Seminar",
-    start: "2026-10-20T14:00:00",
-    end: "2026-10-20T17:00:00",
-    location: "Dhaka, Bangladesh",
-    city: "Dhaka",
-    mode: "In-person",
-    desc: "Specialists shared early signs, screening, and treatment options in an open Q&A session.",
-    image: IMG.seminar,
-    host: "Partner Oncology Team",
-    fee: "Free",
-    attended: 220,
-  },
-  {
-    id: 7,
-    title: "Meet the Specialist Webinar",
-    type: "Webinar",
-    start: "2026-09-30T18:00:00",
-    end: "2026-09-30T19:00:00",
-    location: "Live on Zoom",
-    mode: "Online",
-    desc: "An online session where patients asked questions directly to partner hospital doctors.",
-    image: IMG.doctor,
-    host: "Partner Hospital Doctors",
-    fee: "Free",
-    attended: 540,
-  },
-  {
-    id: 8,
-    title: "Community Health Camp",
-    type: "Health Camp",
-    start: "2026-08-15T10:00:00",
-    end: "2026-08-15T15:00:00",
-    location: "Chattogram, Bangladesh",
-    city: "Chattogram",
-    mode: "In-person",
-    desc: "Free check-ups and guidance for families, together with local doctors and volunteers.",
-    image: IMG.community,
-    host: "AKBH Medical Team",
-    fee: "Free",
-    attended: 410,
-  },
-];
+/* API er event -> page er shape */
+const toEvent = (x) => ({
+  id: x.id,
+  title: x.title || "",
+  type: x.type || "Event",
+  start: x.start || x.start_at,
+  end: x.end || x.end_at || x.start || x.start_at,
+  location: x.location || "",
+  city: x.city || "",
+  mode: x.mode === "Online" ? "Online" : "In-person",
+  desc: x.description || x.desc || "",
+  image: x.image || "",
+  host: x.host || "",
+  fee: x.fee || "",
+  seats: typeof x.seats === "number" ? x.seats : undefined,
+  booked: typeof x.booked === "number" ? x.booked : 0,
+  attended: typeof x.attended === "number" ? x.attended : undefined,
+  link: x.link || "",
+  agenda: Array.isArray(x.agenda) ? x.agenda.filter(Boolean) : [],
+});
 
 /* ---------------------------- HELPERS ---------------------------- */
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -182,7 +49,13 @@ const TABS = [
   { key: "past", label: "Past Events" },
 ];
 
-const ms = (iso) => new Date(iso).getTime();
+/* "2026-12-20T10:00:00" -> local shomoy (shob browser e ek-i) */
+const ms = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(iso || ""));
+  if (!m) return new Date(iso).getTime();
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] || 0)).getTime();
+};
+const toDate = (iso) => new Date(ms(iso));
 
 /* Upcoming / running / past - "ekhon" er sathe milie */
 const statusOf = (e, now) => {
@@ -192,24 +65,24 @@ const statusOf = (e, now) => {
 };
 
 const sameDay = (a, b) => {
-  const x = new Date(a);
-  const y = new Date(b);
+  const x = toDate(a);
+  const y = toDate(b);
   return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate();
 };
 
-const fmtTime = (iso) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const fmtTime = (iso) => toDate(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
 const fmtShort = (iso) => {
-  const d = new Date(iso);
+  const d = toDate(iso);
   return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 };
 
 /* "Sat, 20 December 2026" ba "11 Dec - 14 Dec 2026" */
 const dateText = (e) => {
   if (sameDay(e.start, e.end)) {
-    return new Date(e.start).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+    return toDate(e.start).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
   }
-  return `${fmtShort(e.start)} - ${fmtShort(e.end)} ${new Date(e.end).getFullYear()}`;
+  return `${fmtShort(e.start)} - ${fmtShort(e.end)} ${toDate(e.end).getFullYear()}`;
 };
 
 const timeText = (e) => {
@@ -218,8 +91,8 @@ const timeText = (e) => {
 };
 
 const dayCount = (e) => {
-  const a = new Date(e.start);
-  const b = new Date(e.end);
+  const a = toDate(e.start);
+  const b = toDate(e.end);
   const d1 = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
   const d2 = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
   return Math.round((d2 - d1) / 86400000) + 1;
@@ -245,10 +118,7 @@ const mapLink = (place) => `https://www.google.com/maps/search/?api=1&query=${en
 
 /* Calendar (.ics) file - Google/Outlook/Phone calendar e add kora jay */
 const pad = (n) => String(n).padStart(2, "0");
-const icsDate = (iso) => {
-  const d = new Date(iso);
-  return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
-};
+const icsDate = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
 const icsText = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n");
 
 const downloadIcs = (e) => {
@@ -258,9 +128,9 @@ const downloadIcs = (e) => {
     "PRODID:-//AKBH Medical//Events//EN",
     "BEGIN:VEVENT",
     `UID:akbh-event-${e.id}@akbh`,
-    `DTSTAMP:${icsDate(new Date().toISOString())}`,
-    `DTSTART:${icsDate(e.start)}`,
-    `DTEND:${icsDate(e.end)}`,
+    `DTSTAMP:${icsDate(new Date())}`,
+    `DTSTART:${icsDate(toDate(e.start))}`,
+    `DTEND:${icsDate(toDate(e.end))}`,
     `SUMMARY:${icsText(e.title)}`,
     `DESCRIPTION:${icsText(e.desc)}`,
     `LOCATION:${icsText(e.location)}`,
@@ -287,6 +157,37 @@ const useNow = (every) => {
   }, [every]);
   const refresh = useCallback(() => setNow(Date.now()), []);
   return [now, refresh];
+};
+
+/* API theke event ana */
+const useEvents = () => {
+  const [state, setState] = useState({ items: [], types: DEFAULT_TYPES, loading: true, error: "" });
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setState((s) => ({ ...s, loading: true, error: "" }));
+    fetch(`${API_URL}/events`, { headers: { Accept: "application/json" }, signal: ctrl.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((res) => {
+        const d = res && res.data ? res.data : {};
+        const list = Array.isArray(d) ? d : Array.isArray(d.items) ? d.items : [];
+        const items = list.map(toEvent).filter((e) => e.start && !Number.isNaN(ms(e.start)));
+        const types = Array.isArray(d.types) && d.types.length ? d.types : DEFAULT_TYPES;
+        setState({ items, types, loading: false, error: "" });
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setState((s) => ({ ...s, loading: false, error: "We could not load the events. Please check your connection and try again." }));
+      });
+    return () => ctrl.abort();
+  }, [tick]);
+
+  const retry = useCallback(() => setTick((t) => t + 1), []);
+  return [state, retry];
 };
 
 /* ---------------------------- ICONS ---------------------------- */
@@ -480,7 +381,7 @@ const Cover = ({ src, alt, className = "" }) => {
 };
 
 const DateBadge = ({ iso, past }) => {
-  const d = new Date(iso);
+  const d = toDate(iso);
   return (
     <div className={`ev-date ${past ? "is-past" : ""}`} aria-hidden="true">
       <strong>{d.getDate()}</strong>
@@ -503,7 +404,7 @@ const ProgressBar = ({ e, now }) => {
   const total = ms(e.end) - ms(e.start);
   const pct = total > 0 ? Math.min(100, Math.max(0, ((now - ms(e.start)) / total) * 100)) : 100;
   const days = dayCount(e);
-  const today = Math.min(days, Math.max(1, Math.floor((now - new Date(e.start).setHours(0, 0, 0, 0)) / 86400000) + 1));
+  const today = Math.min(days, Math.max(1, Math.floor((now - toDate(e.start).setHours(0, 0, 0, 0)) / 86400000) + 1));
   return (
     <div className="ev-progress">
       <div className="ev-progress-top">
@@ -691,9 +592,26 @@ const EventModal = ({ e, status, now, onClose, onTimeUp }) => {
   );
 };
 
+/* Load howar shomoy dhushor card */
+const SkeletonGrid = () => (
+  <div className="ev-grid" aria-hidden="true">
+    {[0, 1, 2].map((i) => (
+      <div key={i} className="ev-card ev-skel">
+        <div className="ev-skel-img" />
+        <div className="ev-skel-body">
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
 /* ---------------------------- PAGE ---------------------------- */
 const Events = () => {
   const [now, refresh] = useNow(30000);
+  const [{ items: EVENTS, types: TYPES, loading, error }, retry] = useEvents();
   const [tab, setTab] = useState(null); // null = nijei bachai (Live thakle Live, na hole Upcoming)
   const [type, setType] = useState("All");
   const [openId, setOpenId] = useState(null);
@@ -706,7 +624,7 @@ const Events = () => {
     out.upcoming.sort((a, b) => ms(a.start) - ms(b.start));
     out.past.sort((a, b) => ms(b.start) - ms(a.start));
     return out;
-  }, [now]);
+  }, [EVENTS, now]);
 
   const autoTab = groups.running.length ? "running" : groups.upcoming.length ? "upcoming" : "past";
   const activeTab = tab || autoTab;
@@ -726,9 +644,9 @@ const Events = () => {
       { key: "cities", icon: <CityIcon size={22} />, value: number(Object.keys(cities).length), label: "Cities covered", note: "In Bangladesh and abroad" },
       { key: "free", icon: <GiftIcon size={22} />, value: number(freeOpen), label: "Free to join", note: "Live and upcoming events" },
     ];
-  }, [groups]);
+  }, [EVENTS, groups]);
 
-  /* Ei tab e je type gula ache shudhu shegula chip e */
+  /* Ei tab e je type gula ache shudhu shegula chip e (list e na thaka notun type o ashe) */
   const typeCounts = useMemo(() => {
     const c = {};
     source.forEach((e) => {
@@ -736,7 +654,8 @@ const Events = () => {
     });
     return c;
   }, [source]);
-  const chips = ["All"].concat(TYPES.filter((t) => typeCounts[t]));
+  const extraTypes = Object.keys(typeCounts).filter((t) => TYPES.indexOf(t) === -1);
+  const chips = ["All"].concat(TYPES.filter((t) => typeCounts[t]), extraTypes);
 
   useEffect(() => {
     if (type !== "All" && !typeCounts[type]) setType("All");
@@ -790,7 +709,7 @@ const Events = () => {
                 onClick={() => changeTab(t.key)}
               >
                 {t.key === "running" && groups.running.length > 0 && <i className="ev-live-dot" aria-hidden="true" />}
-                {t.label} <em>{groups[t.key].length}</em>
+                {t.label} <em>{loading ? "–" : groups[t.key].length}</em>
               </button>
             ))}
           </div>
@@ -798,169 +717,187 @@ const Events = () => {
       </section>
 
       {/* ================= INFO CARDS ================= */}
-      <section className="ev-stats-wrap" aria-label="Event highlights">
-        <div className="ev-container">
-          <div className="ev-stats">
-            {stats.map((s, i) => (
-              <Reveal key={s.key} delay={i * 0.08} className="ev-stat-wrap">
-                <div className={`ev-stat ev-stat--${s.key}`}>
-                  <span className="ev-stat-icon">{s.icon}</span>
-                  <div>
-                    <strong>{s.value}</strong>
-                    <span>{s.label}</span>
-                    <small>{s.note}</small>
+      {!loading && !error && EVENTS.length > 0 && (
+        <section className="ev-stats-wrap" aria-label="Event highlights">
+          <div className="ev-container">
+            <div className="ev-stats">
+              {stats.map((s, i) => (
+                <Reveal key={s.key} delay={i * 0.08} className="ev-stat-wrap">
+                  <div className={`ev-stat ev-stat--${s.key}`}>
+                    <span className="ev-stat-icon">{s.icon}</span>
+                    <div>
+                      <strong>{s.value}</strong>
+                      <span>{s.label}</span>
+                      <small>{s.note}</small>
+                    </div>
                   </div>
-                </div>
-              </Reveal>
-            ))}
+                </Reveal>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ================= CONTENT ================= */}
       <section className="ev-section">
         <div className="ev-container">
-          {/* Type chips */}
-          {chips.length > 2 && (
-            <div className="ev-chips" role="group" aria-label="Event type">
-              {chips.map((t) => (
-                <button key={t} type="button" aria-pressed={type === t} className={`ev-chip ${type === t ? "is-active" : ""}`} onClick={() => setType(t)}>
-                  {t} <em>{t === "All" ? source.length : typeCounts[t]}</em>
-                </button>
-              ))}
+          {loading && <SkeletonGrid />}
+
+          {!loading && error && (
+            <div className="ev-empty" role="alert">
+              <h3>Events could not load</h3>
+              <p>{error}</p>
+              <button type="button" className="ev-btn" onClick={retry}>
+                Try again
+              </button>
             </div>
           )}
 
-          {/* Featured (Live ba sobcheye kacher Upcoming) */}
-          {featured && (
-            <Reveal className="ev-featured-wrap" key={`f-${activeTab}-${featured.id}`}>
-              <article className={`ev-featured ${activeTab === "running" ? "is-live" : ""}`}>
-                <div className="ev-featured-media">
-                  <Cover src={featured.image} alt={featured.title} className="ev-featured-cover" />
-                  <span className="ev-type ev-type--featured">{featured.type}</span>
-                </div>
-                <div className="ev-featured-body">
-                  {activeTab === "running" ? (
-                    <span className="ev-flag ev-flag--live">
-                      <i className="ev-live-dot" aria-hidden="true" /> Happening Now
-                    </span>
-                  ) : (
-                    <span className="ev-flag">Next Event</span>
-                  )}
-                  <h2>{featured.title}</h2>
-                  <p>{featured.desc}</p>
-
-                  <ul className="ev-meta">
-                    <li>
-                      <CalendarIcon /> {dateText(featured)}
-                    </li>
-                    <li>
-                      <ClockIcon /> {timeText(featured)}
-                    </li>
-                    <li>
-                      {featured.mode === "Online" ? <VideoIcon /> : <PinIcon />} {featured.location}
-                    </li>
-                    {featured.fee && (
-                      <li>
-                        <TicketIcon /> {featured.fee}
-                      </li>
-                    )}
-                  </ul>
-
-                  {activeTab === "running" ? <ProgressBar e={featured} now={now} /> : <Seats e={featured} />}
-
-                  <Countdown
-                    target={activeTab === "running" ? featured.end : featured.start}
-                    label={activeTab === "running" ? "Ends in" : "Starts in"}
-                    onEnd={refresh}
-                  />
-
-                  <div className="ev-featured-actions">
-                    <ActionLink to={mainAction(featured, activeTab).to} className="ev-btn">
-                      {mainAction(featured, activeTab).label} <ArrowIcon />
-                    </ActionLink>
-                    <button type="button" className="ev-btn ev-btn--ghost" onClick={() => setOpenId(featured.id)}>
-                      Details
+          {!loading && !error && (
+            <>
+              {/* Type chips */}
+              {chips.length > 2 && (
+                <div className="ev-chips" role="group" aria-label="Event type">
+                  {chips.map((t) => (
+                    <button key={t} type="button" aria-pressed={type === t} className={`ev-chip ${type === t ? "is-active" : ""}`} onClick={() => setType(t)}>
+                      {t} <em>{t === "All" ? source.length : typeCounts[t]}</em>
                     </button>
-                  </div>
+                  ))}
                 </div>
-              </article>
-            </Reveal>
-          )}
+              )}
 
-          {/* Grid. key => tab/filter bodlale animation abar chole */}
-          {list.length > 0 ? (
-            <div className="ev-grid" key={`${activeTab}-${type}`}>
-              {list.map((e, i) => {
-                const action = mainAction(e, activeTab);
-                const isPast = activeTab === "past";
-                return (
-                  <Reveal key={e.id} delay={Math.min(i, 5) * 0.08} className="ev-card-wrap">
-                    <article className={`ev-card ${isPast ? "is-past" : ""} ${activeTab === "running" ? "is-live" : ""}`}>
-                      <div className="ev-card-top">
-                        <Cover src={e.image} alt={e.title} className="ev-card-cover" />
-                        <DateBadge iso={e.start} past={isPast} />
-                        <span className="ev-type">{e.type}</span>
-                        <StatusBadge status={activeTab} />
+              {/* Featured (Live ba sobcheye kacher Upcoming) */}
+              {featured && (
+                <Reveal className="ev-featured-wrap" key={`f-${activeTab}-${featured.id}`}>
+                  <article className={`ev-featured ${activeTab === "running" ? "is-live" : ""}`}>
+                    <div className="ev-featured-media">
+                      <Cover src={featured.image} alt={featured.title} className="ev-featured-cover" />
+                      <span className="ev-type ev-type--featured">{featured.type}</span>
+                    </div>
+                    <div className="ev-featured-body">
+                      {activeTab === "running" ? (
+                        <span className="ev-flag ev-flag--live">
+                          <i className="ev-live-dot" aria-hidden="true" /> Happening Now
+                        </span>
+                      ) : (
+                        <span className="ev-flag">Next Event</span>
+                      )}
+                      <h2>{featured.title}</h2>
+                      <p>{featured.desc}</p>
+
+                      <ul className="ev-meta">
+                        <li>
+                          <CalendarIcon /> {dateText(featured)}
+                        </li>
+                        <li>
+                          <ClockIcon /> {timeText(featured)}
+                        </li>
+                        <li>
+                          {featured.mode === "Online" ? <VideoIcon /> : <PinIcon />} {featured.location}
+                        </li>
+                        {featured.fee && (
+                          <li>
+                            <TicketIcon /> {featured.fee}
+                          </li>
+                        )}
+                      </ul>
+
+                      {activeTab === "running" ? <ProgressBar e={featured} now={now} /> : <Seats e={featured} />}
+
+                      <Countdown
+                        target={activeTab === "running" ? featured.end : featured.start}
+                        label={activeTab === "running" ? "Ends in" : "Starts in"}
+                        onEnd={refresh}
+                      />
+
+                      <div className="ev-featured-actions">
+                        <ActionLink to={mainAction(featured, activeTab).to} className="ev-btn">
+                          {mainAction(featured, activeTab).label} <ArrowIcon />
+                        </ActionLink>
+                        <button type="button" className="ev-btn ev-btn--ghost" onClick={() => setOpenId(featured.id)}>
+                          Details
+                        </button>
                       </div>
+                    </div>
+                  </article>
+                </Reveal>
+              )}
 
-                      <div className="ev-card-body">
-                        <h3>{e.title}</h3>
-                        <p>{e.desc}</p>
+              {/* Grid. key => tab/filter bodlale animation abar chole */}
+              {list.length > 0 ? (
+                <div className="ev-grid" key={`${activeTab}-${type}`}>
+                  {list.map((e, i) => {
+                    const action = mainAction(e, activeTab);
+                    const isPast = activeTab === "past";
+                    return (
+                      <Reveal key={e.id} delay={Math.min(i, 5) * 0.08} className="ev-card-wrap">
+                        <article className={`ev-card ${isPast ? "is-past" : ""} ${activeTab === "running" ? "is-live" : ""}`}>
+                          <div className="ev-card-top">
+                            <Cover src={e.image} alt={e.title} className="ev-card-cover" />
+                            <DateBadge iso={e.start} past={isPast} />
+                            <span className="ev-type">{e.type}</span>
+                            <StatusBadge status={activeTab} />
+                          </div>
 
-                        <ul className="ev-meta ev-meta--sm">
-                          <li>
-                            <CalendarIcon /> {dateText(e)}
-                          </li>
-                          <li>
-                            <ClockIcon /> {timeText(e)}
-                          </li>
-                          <li>
-                            {e.mode === "Online" ? <VideoIcon /> : <PinIcon />} {e.location}
-                          </li>
-                        </ul>
+                          <div className="ev-card-body">
+                            <h3>{e.title}</h3>
+                            <p>{e.desc}</p>
 
-                        <div className="ev-tags">
-                          {e.fee && <span className={`ev-tag ${isFree(e) ? "ev-tag--free" : ""}`}>{e.fee}</span>}
-                          <span className="ev-tag">{e.mode}</span>
-                          {dayCount(e) > 1 && <span className="ev-tag">{dayCount(e)} days</span>}
-                          {isPast && typeof e.attended === "number" && <span className="ev-tag ev-tag--muted">{number(e.attended)}+ joined</span>}
-                        </div>
+                            <ul className="ev-meta ev-meta--sm">
+                              <li>
+                                <CalendarIcon /> {dateText(e)}
+                              </li>
+                              <li>
+                                <ClockIcon /> {timeText(e)}
+                              </li>
+                              <li>
+                                {e.mode === "Online" ? <VideoIcon /> : <PinIcon />} {e.location}
+                              </li>
+                            </ul>
 
-                        {activeTab === "upcoming" && <Seats e={e} />}
-                        {activeTab === "running" && <ProgressBar e={e} now={now} />}
+                            <div className="ev-tags">
+                              {e.fee && <span className={`ev-tag ${isFree(e) ? "ev-tag--free" : ""}`}>{e.fee}</span>}
+                              <span className="ev-tag">{e.mode}</span>
+                              {dayCount(e) > 1 && <span className="ev-tag">{dayCount(e)} days</span>}
+                              {isPast && typeof e.attended === "number" && <span className="ev-tag ev-tag--muted">{number(e.attended)}+ joined</span>}
+                            </div>
 
-                        <div className="ev-card-actions">
-                          <ActionLink to={action.to} className={`ev-more ${isPast ? "ev-more--muted" : ""}`}>
-                            {action.label} <ArrowIcon />
-                          </ActionLink>
-                          <button type="button" className="ev-details" onClick={() => setOpenId(e.id)}>
-                            Details
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  </Reveal>
-                );
-              })}
-            </div>
-          ) : (
-            !featured && (
-              <div className="ev-empty">
-                <h3>{EMPTY[activeTab].title}</h3>
-                <p>{EMPTY[activeTab].text}</p>
-                {type !== "All" && (
-                  <button type="button" className="ev-btn ev-btn--ghost" onClick={() => setType("All")}>
-                    Show all types
-                  </button>
-                )}
-                {type === "All" && activeTab === "running" && groups.upcoming.length > 0 && (
-                  <button type="button" className="ev-btn" onClick={() => changeTab("upcoming")}>
-                    See upcoming events <ArrowIcon />
-                  </button>
-                )}
-              </div>
-            )
+                            {activeTab === "upcoming" && <Seats e={e} />}
+                            {activeTab === "running" && <ProgressBar e={e} now={now} />}
+
+                            <div className="ev-card-actions">
+                              <ActionLink to={action.to} className={`ev-more ${isPast ? "ev-more--muted" : ""}`}>
+                                {action.label} <ArrowIcon />
+                              </ActionLink>
+                              <button type="button" className="ev-details" onClick={() => setOpenId(e.id)}>
+                                Details
+                              </button>
+                            </div>
+                          </div>
+                        </article>
+                      </Reveal>
+                    );
+                  })}
+                </div>
+              ) : (
+                !featured && (
+                  <div className="ev-empty">
+                    <h3>{EMPTY[activeTab].title}</h3>
+                    <p>{EMPTY[activeTab].text}</p>
+                    {type !== "All" && (
+                      <button type="button" className="ev-btn ev-btn--ghost" onClick={() => setType("All")}>
+                        Show all types
+                      </button>
+                    )}
+                    {type === "All" && activeTab === "running" && groups.upcoming.length > 0 && (
+                      <button type="button" className="ev-btn" onClick={() => changeTab("upcoming")}>
+                        See upcoming events <ArrowIcon />
+                      </button>
+                    )}
+                  </div>
+                )
+              )}
+            </>
           )}
         </div>
       </section>
