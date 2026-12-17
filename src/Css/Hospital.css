@@ -1246,3 +1246,67 @@
         animation: none;
     }
 }
+
+
+/* ===== API loading + chobi chara card ===== */
+
+
+/* Admin e chobi na dile */
+
+.hp-card-nopic {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 190px;
+    color: #c9d3dc;
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+}
+
+
+/* Loading skeleton */
+
+.hp-skel {
+    pointer-events: none;
+}
+
+.hp-skel-media {
+    height: 200px;
+    background: #e9eef3;
+}
+
+.hp-skel-line {
+    display: block;
+    height: 12px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    background: #e9eef3;
+}
+
+.hp-skel-line--lg {
+    height: 18px;
+}
+
+.hp-skel-media,
+.hp-skel-line {
+    background-image: linear-gradient(90deg, #e9eef3 0%, #f6f8fa 50%, #e9eef3 100%);
+    background-size: 200% 100%;
+    animation: hp-shimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes hp-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hp-skel-media,
+    .hp-skel-line {
+        animation: none;
+    }
+}

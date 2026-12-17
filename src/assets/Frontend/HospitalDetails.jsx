@@ -2,19 +2,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import "../../Css/HospitalDetails.css";
 
-import {
-  hospitals,
-  countries,
-  getHospital,
-  hospitalLink,
-  ourSupport,
-  HOTLINE,
-  HOTLINE_LINK,
-  WHATSAPP_LINK,
-} from "./hospitalData";
+import { ourSupport, HOTLINE, HOTLINE_LINK, WHATSAPP_LINK } from "./hospitalData";
 import { Icon, Star, Pic, Reveal, specialtyIcon } from "./HospitalUi";
+import { API_URL } from "../../components/api";
 
-const tabs = [
+/* =====================================================
+   WEBSITE > HOSPITAL DETAILS
+   Hospital er SHOB tottho ashe API theke: GET /api/hospitals/{slug}  (admin > Hospitals)
+   - hospitalData.js theke kono hospital data ney na (shudhu support link + hotline).
+   - Admin e je ongsho khali (treatments, gallery...), website e sheta lukano.
+   - API kaj na korle "Try again" dekhay.
+   ===================================================== */
+
+const allTabs = [
   { id: "overview", label: "Overview" },
   { id: "specialties", label: "Specialties" },
   { id: "treatments", label: "Treatments" },
@@ -24,6 +24,56 @@ const tabs = [
 ];
 
 const initial = { name: "", phone: "", email: "", specialty: "", message: "" };
+
+/* ---------------------------- DATA HELPERS ---------------------------- */
+const strings = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim()) : []);
+const num = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+const paragraphs = (v) => {
+  if (Array.isArray(v)) return strings(v);
+  if (typeof v === "string" && v.trim()) return v.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return [];
+};
+const treatmentsOf = (v) =>
+  (Array.isArray(v) ? v : [])
+    .filter((t) => t && t.name)
+    .map((t) => ({ name: String(t.name), stay: String(t.stay || "") }));
+const FLAGS = { india: "🇮🇳", thailand: "🇹🇭", malaysia: "🇲🇾", singapore: "🇸🇬", china: "🇨🇳" };
+const linkOf = (h) => `/hospitals/${h.countrySlug}/${h.slug}`;
+const galleryOf = (v) =>
+  (Array.isArray(v) ? v : [])
+    .map((g) => (typeof g === "string" ? g : g && (g.url || g.src)))
+    .filter(Boolean);
+
+/* API -> page er shape (shudhu API er data) */
+const toFull = (raw) => {
+  const countrySlug = String(raw.countrySlug || "");
+  const about = paragraphs(raw.about);
+  const desc = String(raw.description || raw.short || "").trim();
+
+  return {
+    slug: String(raw.slug || ""),
+    name: String(raw.name || ""),
+    country: String(raw.country || ""),
+    countrySlug,
+    flag: FLAGS[countrySlug] || "",
+    city: String(raw.city || ""),
+    beds: num(raw.beds),
+    rating: num(raw.rating),
+    reviews: num(raw.reviews),
+    founded: num(raw.founded),
+    cover: raw.cover || "",
+    about: about.length ? about : desc ? [desc] : [],
+    highlights: strings(raw.highlights),
+    specialties: strings(raw.specialties),
+    accreditations: strings(raw.accreditations),
+    treatments: treatmentsOf(raw.treatments),
+    facilities: strings(raw.facilities),
+    gallery: galleryOf(raw.gallery),
+  };
+};
 
 /* ---------------------------- QUOTE FORM ---------------------------- */
 const QuoteForm = ({ hospital }) => {
@@ -54,9 +104,7 @@ const QuoteForm = ({ hospital }) => {
     if (Object.keys(er).length) return;
 
     setStatus("sending");
-    /* EKHANE tomar backend / API call boshao. Jemon:
-       await fetch("/api/hospital-quote", { method: "POST", headers: {"Content-Type":"application/json"},
-         body: JSON.stringify({ ...form, hospital: hospital.name }) }); */
+    /* EKHONO kothao save hoy na. Quote request er API banale ekhane boshabo. */
     await new Promise((r) => setTimeout(r, 1000));
     setStatus("success");
   };
@@ -130,7 +178,7 @@ const Lightbox = ({ images, index, onClose, onMove, title }) => {
   const closeRef = useRef(null);
 
   useEffect(() => {
-    closeRef.current?.focus();
+    if (closeRef.current) closeRef.current.focus();
     const onKey = (e) => {
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowRight") onMove(1);
@@ -152,12 +200,16 @@ const Lightbox = ({ images, index, onClose, onMove, title }) => {
         <button ref={closeRef} type="button" className="hd-lb-btn hd-lb-close" aria-label="Close" onClick={onClose}>
           <Icon name="close" size={20} />
         </button>
-        <button type="button" className="hd-lb-btn hd-lb-prev" aria-label="Previous photo" onClick={() => onMove(-1)}>
-          <Icon name="left" size={22} />
-        </button>
-        <button type="button" className="hd-lb-btn hd-lb-next" aria-label="Next photo" onClick={() => onMove(1)}>
-          <Icon name="right" size={22} />
-        </button>
+        {images.length > 1 && (
+          <>
+            <button type="button" className="hd-lb-btn hd-lb-prev" aria-label="Previous photo" onClick={() => onMove(-1)}>
+              <Icon name="left" size={22} />
+            </button>
+            <button type="button" className="hd-lb-btn hd-lb-next" aria-label="Next photo" onClick={() => onMove(1)}>
+              <Icon name="right" size={22} />
+            </button>
+          </>
+        )}
         <span className="hd-lb-count">
           {index + 1} / {images.length}
         </span>
@@ -166,31 +218,108 @@ const Lightbox = ({ images, index, onClose, onMove, title }) => {
   );
 };
 
+/* ---------------------------- LOADING ---------------------------- */
+const DetailsSkeleton = () => (
+  <main className="hd-page" aria-busy="true">
+    <section className="hd-hero hd-hero--plain hd-skel-hero">
+      <div className="hd-container hd-hero-inner">
+        <div className="hd-hero-main">
+          <div className="hd-hero-text">
+            <span className="hd-skel-line" style={{ width: 160 }} />
+            <span className="hd-skel-line hd-skel-line--xl" style={{ width: "70%" }} />
+            <span className="hd-skel-line" style={{ width: 220 }} />
+          </div>
+        </div>
+      </div>
+    </section>
+    <div className="hd-container">
+      <div className="hd-skel-block">
+        <span className="hd-skel-line hd-skel-dark" style={{ width: "35%" }} />
+        <span className="hd-skel-line hd-skel-dark" style={{ width: "95%" }} />
+        <span className="hd-skel-line hd-skel-dark" style={{ width: "88%" }} />
+        <span className="hd-skel-line hd-skel-dark" style={{ width: "60%" }} />
+      </div>
+    </div>
+    <span className="hd-sr">Loading hospital...</span>
+  </main>
+);
+
 /* ---------------------------- PAGE ---------------------------- */
 const HospitalDetails = () => {
-  const { country: countrySlug, hospital: hospitalSlug } = useParams();
+  const { hospital: hospitalSlug } = useParams();
   const { hash } = useLocation();
-  const h = getHospital(countrySlug, hospitalSlug);
 
+  const [state, setState] = useState({ status: "loading", h: null, others: [], sameCountry: false });
   const [activeTab, setActiveTab] = useState("overview");
   const [photo, setPhoto] = useState(null);
+  const [reload, setReload] = useState(0);
+  const h = state.h;
 
-  // Notun hospital khulle upore scroll, "#quote" thakle form e
+  // API theke hospital
   useEffect(() => {
+    const ctrl = new AbortController();
+    setState({ status: "loading", h: null, others: [], sameCountry: false });
+    setPhoto(null);
+
+    fetch(`${API_URL}/hospitals/${encodeURIComponent(hospitalSlug || "")}`, {
+      headers: { Accept: "application/json" },
+      signal: ctrl.signal,
+    })
+      .then((r) => {
+        if (r.status === 404) return null;
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((json) => {
+        if (!json || !json.data) {
+          setState({ status: "notfound", h: null, others: [], sameCountry: false });
+          return;
+        }
+        setState({
+          status: "ready",
+          h: toFull(json.data),
+          others: (Array.isArray(json.others) ? json.others : []).map(toFull),
+          sameCountry: Boolean(json.same_country),
+        });
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        console.warn("Hospital API failed.", err);
+        setState({ status: "error", h: null, others: [], sameCountry: false });
+      });
+
+    return () => ctrl.abort();
+  }, [hospitalSlug, reload]);
+
+  // Je ongsho e data ache shudhu shei tab
+  const tabs = h
+    ? allTabs.filter((t) => {
+        if (t.id === "overview") return h.about.length > 0 || h.highlights.length > 0;
+        if (t.id === "specialties") return h.specialties.length > 0;
+        if (t.id === "treatments") return h.treatments.length > 0;
+        if (t.id === "facilities") return h.facilities.length > 0;
+        if (t.id === "gallery") return h.gallery.length > 0;
+        return true;
+      })
+    : [];
+  const tabKey = tabs.map((t) => t.id).join(",");
+
+  // Notun hospital khulle upore scroll, "#quote" thakle load er por form e
+  useEffect(() => {
+    if (state.status === "loading") {
+      window.scrollTo(0, 0);
+      setActiveTab("overview");
+      return;
+    }
     if (hash) {
       const el = document.getElementById(hash.slice(1));
-      if (el) {
-        setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
-        return;
-      }
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
     }
-    window.scrollTo(0, 0);
-    setActiveTab("overview");
-  }, [countrySlug, hospitalSlug, hash]);
+  }, [state.status, hash]);
 
   // Scroll korle kon section e achi, sheta tab e highlight
   useEffect(() => {
-    if (!h || typeof IntersectionObserver === "undefined") return;
+    if (!h || typeof IntersectionObserver === "undefined") return undefined;
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
@@ -199,18 +328,38 @@ const HospitalDetails = () => {
       },
       { rootMargin: "-45% 0px -50% 0px" }
     );
-    tabs.forEach((t) => {
-      const el = document.getElementById(t.id);
+    tabKey.split(",").forEach((id) => {
+      const el = id && document.getElementById(id);
       if (el) io.observe(el);
     });
     return () => io.disconnect();
-  }, [h]);
+  }, [h, tabKey]);
 
+  const galleryLength = h ? h.gallery.length : 0;
   const movePhoto = useCallback(
-    (d) => setPhoto((p) => (p === null || !h ? p : (p + d + h.gallery.length) % h.gallery.length)),
-    [h]
+    (d) => setPhoto((p) => (p === null || !galleryLength ? p : (p + d + galleryLength) % galleryLength)),
+    [galleryLength]
   );
   const closePhoto = useCallback(() => setPhoto(null), []);
+
+  /* -------- Loading -------- */
+  if (state.status === "loading") return <DetailsSkeleton />;
+
+  /* -------- API kaj kore nai -------- */
+  if (state.status === "error") {
+    return (
+      <main className="hd-page">
+        <div className="hd-container hd-notfound" role="alert">
+          <span><Icon name="hospital" size={40} /></span>
+          <h1>Could not load this hospital</h1>
+          <p>Please check your internet connection and try again.</p>
+          <button type="button" className="hd-btn" onClick={() => setReload((n) => n + 1)}>
+            Try again <Icon name="arrow" size={16} />
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   /* -------- Not found -------- */
   if (!h) {
@@ -228,40 +377,35 @@ const HospitalDetails = () => {
     );
   }
 
-  const country = countries.find((c) => c.slug === h.countrySlug);
-  const related = hospitals.filter((x) => x.slug !== h.slug && x.countrySlug === h.countrySlug);
-  const others = (related.length >= 3 ? related : [...related, ...hospitals.filter((x) => x.countrySlug !== h.countrySlug)])
-    .filter((x) => x.slug !== h.slug)
-    .slice(0, 3);
+  const others = state.others.filter((o) => o.slug && o.slug !== h.slug).slice(0, 3);
 
   const goTo = (id) => (e) => {
     e.preventDefault();
     setActiveTab(id);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const facts = [
-    { icon: "calendar", label: "Established", value: h.founded },
-    { icon: "bed", label: "Hospital beds", value: `${h.beds.toLocaleString()}+` },
-    { icon: "stetho", label: "Specialties", value: `${h.specialties.length}+` },
+    { icon: "calendar", label: "Established", value: h.founded ? h.founded : "" },
+    { icon: "bed", label: "Hospital beds", value: h.beds ? `${h.beds.toLocaleString()}+` : "" },
+    { icon: "stetho", label: "Specialties", value: h.specialties.length ? `${h.specialties.length}+` : "" },
     { icon: "award", label: "Accreditation", value: h.accreditations.join(", ") },
-  ];
+  ].filter((f) => f.value);
 
   return (
     <main className="hd-page">
       {/* ================= HERO ================= */}
-      <section className="hd-hero">
-        <Pic src={h.cover} alt="" className="hd-hero-bg" />
+      <section className={`hd-hero ${h.cover ? "" : "hd-hero--plain"}`}>
+        {h.cover && <Pic src={h.cover} alt="" className="hd-hero-bg" />}
         <div className="hd-hero-overlay" aria-hidden="true" />
 
         <div className="hd-container hd-hero-inner">
-         
-
           <div className="hd-hero-main">
             <div className="hd-hero-text">
               <div className="hd-tags hx-in" style={{ "--d": "0.05s" }}>
                 <span className="hd-tag">
-                  <span aria-hidden="true">{country?.flag}</span> {h.country}
+                  <span aria-hidden="true">{h.flag}</span> {h.country}
                 </span>
                 {h.accreditations.map((a) => (
                   <span key={a} className="hd-tag hd-tag--acc">
@@ -274,15 +418,17 @@ const HospitalDetails = () => {
 
               <div className="hd-hero-meta hx-in" style={{ "--d": "0.2s" }}>
                 <span>
-                  <Icon name="pin" size={17} /> {h.city}, {h.country}
+                  <Icon name="pin" size={17} /> {h.city ? `${h.city}, ` : ""}{h.country}
                 </span>
-                <span className="hd-rating" aria-label={`Rated ${h.rating} out of 5`}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <span key={n} className={n <= Math.round(h.rating) ? "on" : ""}><Star size={15} /></span>
-                  ))}
-                  <b>{h.rating}</b>
-                  <small>({h.reviews.toLocaleString()} reviews)</small>
-                </span>
+                {h.rating > 0 && (
+                  <span className="hd-rating" aria-label={`Rated ${h.rating} out of 5`}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <span key={n} className={n <= Math.round(h.rating) ? "on" : ""}><Star size={15} /></span>
+                    ))}
+                    <b>{h.rating.toFixed(1)}</b>
+                    {h.reviews > 0 && <small>({h.reviews.toLocaleString()} reviews)</small>}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -299,19 +445,21 @@ const HospitalDetails = () => {
       </section>
 
       {/* ================= FACTS BAR ================= */}
-      <div className="hd-container">
-        <div className="hd-facts">
-          {facts.map((f) => (
-            <div key={f.label} className="hd-fact">
-              <span className="hd-fact-icon"><Icon name={f.icon} size={22} /></span>
-              <div>
-                <strong>{f.value}</strong>
-                <small>{f.label}</small>
+      {facts.length > 0 && (
+        <div className="hd-container">
+          <div className="hd-facts">
+            {facts.map((f) => (
+              <div key={f.label} className="hd-fact">
+                <span className="hd-fact-icon"><Icon name={f.icon} size={22} /></span>
+                <div>
+                  <strong>{f.value}</strong>
+                  <small>{f.label}</small>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* ================= TABS ================= */}
       <nav className="hd-tabs" aria-label="Page sections">
@@ -332,117 +480,133 @@ const HospitalDetails = () => {
       <div className="hd-container hd-layout">
         <div className="hd-main">
           {/* Overview */}
-          <section id="overview" className="hd-block">
-            <Reveal>
-              <span className="hd-label">Overview</span>
-              <h2 className="hd-title">About {h.name}</h2>
-              {h.about.map((p, i) => (
-                <p key={i} className="hd-para">{p}</p>
-              ))}
-
-              <div className="hd-highlights">
-                {h.highlights.map((x, i) => (
-                  <div key={x} className={`hd-highlight ${i % 2 ? "hd-highlight--alt" : ""}`}>
-                    <span><Icon name="check" size={14} /></span>
-                    {x}
-                  </div>
+          {(h.about.length > 0 || h.highlights.length > 0) && (
+            <section id="overview" className="hd-block">
+              <Reveal>
+                <span className="hd-label">Overview</span>
+                <h2 className="hd-title">About {h.name}</h2>
+                {h.about.map((p, i) => (
+                  <p key={i} className="hd-para">{p}</p>
                 ))}
-              </div>
-            </Reveal>
-          </section>
+
+                {h.highlights.length > 0 && (
+                  <div className="hd-highlights">
+                    {h.highlights.map((x, i) => (
+                      <div key={x} className={`hd-highlight ${i % 2 ? "hd-highlight--alt" : ""}`}>
+                        <span><Icon name="check" size={14} /></span>
+                        {x}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Reveal>
+            </section>
+          )}
 
           {/* Specialties */}
-          <section id="specialties" className="hd-block">
-            <Reveal>
-              <span className="hd-label">Specialties</span>
-              <h2 className="hd-title">Departments &amp; centres of excellence</h2>
-            </Reveal>
-            <div className="hd-specs">
-              {h.specialties.map((s, i) => (
-                <Reveal key={s} delay={i * 0.05} className="hd-spec">
-                  <span className="hd-spec-icon"><Icon name={specialtyIcon(s)} size={26} /></span>
-                  <h3>{s}</h3>
-                  <Link to={`/hospitals?specialty=${encodeURIComponent(s)}`} className="hd-spec-link" aria-label={`Other hospitals for ${s}`}>
-                    <Icon name="arrow" size={15} />
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
-          </section>
+          {h.specialties.length > 0 && (
+            <section id="specialties" className="hd-block">
+              <Reveal>
+                <span className="hd-label">Specialties</span>
+                <h2 className="hd-title">Departments &amp; centres of excellence</h2>
+              </Reveal>
+              <div className="hd-specs">
+                {h.specialties.map((s, i) => (
+                  <Reveal key={s} delay={i * 0.05} className="hd-spec">
+                    <span className="hd-spec-icon"><Icon name={specialtyIcon(s)} size={26} /></span>
+                    <h3>{s}</h3>
+                    <Link to={`/hospitals?specialty=${encodeURIComponent(s)}`} className="hd-spec-link" aria-label={`Other hospitals for ${s}`}>
+                      <Icon name="arrow" size={15} />
+                    </Link>
+                  </Reveal>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Treatments */}
-          <section id="treatments" className="hd-block">
-            <Reveal>
-              <span className="hd-label">Popular Treatments</span>
-              <h2 className="hd-title">Common treatments for international patients</h2>
-              <p className="hd-para">Stay time is a general guide. Your doctor will confirm the plan after reviewing your reports.</p>
+          {h.treatments.length > 0 && (
+            <section id="treatments" className="hd-block">
+              <Reveal>
+                <span className="hd-label">Popular Treatments</span>
+                <h2 className="hd-title">Common treatments for international patients</h2>
+                <p className="hd-para">Stay time is a general guide. Your doctor will confirm the plan after reviewing your reports.</p>
 
-              <div className="hd-table-wrap">
-                <table className="hd-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Treatment</th>
-                      <th scope="col">Approx. hospital stay</th>
-                      <th scope="col"><span className="hd-sr">Action</span></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {h.treatments.map((t) => (
-                      <tr key={t.name}>
-                        <th scope="row">{t.name}</th>
-                        <td>
-                          <span className="hd-stay"><Icon name="clock" size={14} /> {t.stay}</span>
-                        </td>
-                        <td>
-                          <a href="#quote" className="hd-table-btn" onClick={goTo("quote")}>
-                            Get cost
-                          </a>
-                        </td>
+                <div className="hd-table-wrap">
+                  <table className="hd-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Treatment</th>
+                        <th scope="col">Approx. hospital stay</th>
+                        <th scope="col"><span className="hd-sr">Action</span></th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Reveal>
-          </section>
+                    </thead>
+                    <tbody>
+                      {h.treatments.map((t) => (
+                        <tr key={t.name}>
+                          <th scope="row">{t.name}</th>
+                          <td>
+                            {t.stay ? (
+                              <span className="hd-stay"><Icon name="clock" size={14} /> {t.stay}</span>
+                            ) : (
+                              <span className="hd-stay">Ask us</span>
+                            )}
+                          </td>
+                          <td>
+                            <a href="#quote" className="hd-table-btn" onClick={goTo("quote")}>
+                              Get cost
+                            </a>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Reveal>
+            </section>
+          )}
 
           {/* Facilities */}
-          <section id="facilities" className="hd-block">
-            <Reveal>
-              <span className="hd-label">Facilities</span>
-              <h2 className="hd-title">Infrastructure &amp; comfort</h2>
-              <ul className="hd-facilities">
-                {h.facilities.map((f) => (
-                  <li key={f}>
-                    <span><Icon name="check" size={13} /></span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          </section>
+          {h.facilities.length > 0 && (
+            <section id="facilities" className="hd-block">
+              <Reveal>
+                <span className="hd-label">Facilities</span>
+                <h2 className="hd-title">Infrastructure &amp; comfort</h2>
+                <ul className="hd-facilities">
+                  {h.facilities.map((f) => (
+                    <li key={f}>
+                      <span><Icon name="check" size={13} /></span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            </section>
+          )}
 
           {/* Gallery */}
-          <section id="gallery" className="hd-block">
-            <Reveal>
-              <span className="hd-label">Gallery</span>
-              <h2 className="hd-title">Inside the hospital</h2>
-            </Reveal>
-            <div className="hd-gallery">
-              {h.gallery.map((src, i) => (
-                <button key={i} type="button" className={`hd-gal hd-gal--${i}`} aria-label={`Open photo ${i + 1}`} onClick={() => setPhoto(i)}>
-                  <Pic src={src} alt="" className="hd-gal-pic" />
-                  <span className="hd-gal-zoom" aria-hidden="true"><Icon name="zoom" size={22} /></span>
-                </button>
-              ))}
-            </div>
-          </section>
+          {h.gallery.length > 0 && (
+            <section id="gallery" className="hd-block">
+              <Reveal>
+                <span className="hd-label">Gallery</span>
+                <h2 className="hd-title">Inside the hospital</h2>
+              </Reveal>
+              <div className="hd-gallery">
+                {h.gallery.map((src, i) => (
+                  <button key={src + i} type="button" className={`hd-gal hd-gal--${i}`} aria-label={`Open photo ${i + 1}`} onClick={() => setPhoto(i)}>
+                    <Pic src={src} alt="" className="hd-gal-pic" />
+                    <span className="hd-gal-zoom" aria-hidden="true"><Icon name="zoom" size={22} /></span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Our support */}
           <section id="support" className="hd-block">
             <Reveal className="hd-support-box">
               <span className="hd-label hd-label--light">Our Support</span>
-              <h2 className="hd-title hd-title--light">We handle everything for your trip to {h.city}</h2>
+              <h2 className="hd-title hd-title--light">We handle everything for your trip to {h.city || h.country}</h2>
               <div className="hd-support">
                 {ourSupport.map((s) => (
                   <Link key={s.to} to={s.to} className="hd-support-item">
@@ -487,7 +651,7 @@ const HospitalDetails = () => {
             <div className="hd-others-head">
               <div>
                 <span className="hd-label">Compare</span>
-                <h2 className="hd-title">{related.length ? `Other hospitals in ${h.country}` : "Other partner hospitals"}</h2>
+                <h2 className="hd-title">{state.sameCountry ? `Other hospitals in ${h.country}` : "Other partner hospitals"}</h2>
               </div>
               <Link to={`/hospitals/${h.countrySlug}`} className="hd-btn hd-btn--line">
                 View all <Icon name="arrow" size={16} />
@@ -496,12 +660,16 @@ const HospitalDetails = () => {
 
             <div className="hd-others-grid">
               {others.map((o) => (
-                <Link key={o.slug} to={hospitalLink(o)} className="hd-other">
-                  <Pic src={o.cover} alt="" className="hd-other-pic" />
+                <Link key={o.slug} to={linkOf(o)} className="hd-other">
+                  {o.cover ? (
+                    <Pic src={o.cover} alt="" className="hd-other-pic" />
+                  ) : (
+                    <span className="hd-other-pic hd-other-nopic"><Icon name="hospital" size={30} /></span>
+                  )}
                   <div className="hd-other-body">
-                    <span className="hd-other-rate"><Star size={13} /> {o.rating}</span>
+                    {o.rating > 0 && <span className="hd-other-rate"><Star size={13} /> {o.rating.toFixed(1)}</span>}
                     <h3>{o.name}</h3>
-                    <p><Icon name="pin" size={14} /> {o.city}, {o.country}</p>
+                    <p><Icon name="pin" size={14} /> {o.city ? `${o.city}, ` : ""}{o.country}</p>
                   </div>
                   <span className="hd-other-arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
                 </Link>
@@ -521,7 +689,9 @@ const HospitalDetails = () => {
         </a>
       </div>
 
-      {photo !== null && <Lightbox images={h.gallery} index={photo} onClose={closePhoto} onMove={movePhoto} title={h.name} />}
+      {photo !== null && h.gallery.length > 0 && (
+        <Lightbox images={h.gallery} index={photo} onClose={closePhoto} onMove={movePhoto} title={h.name} />
+      )}
     </main>
   );
 };

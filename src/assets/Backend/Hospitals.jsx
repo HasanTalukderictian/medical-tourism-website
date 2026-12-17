@@ -10,9 +10,9 @@ import { apiRequest, listOf } from "../../components/api";
    - Notun hospital / edit (chobi upload shoho), active toggle, delete
    - Backend route na thakle (404) DEMO data dekhay, change save hoy na.
 
-   Laravel e lagbe:
+   Laravel API:
    GET    /api/admin/hospitals
-   POST   /api/admin/hospitals          (form-data, image file shoho)
+   POST   /api/admin/hospitals          (form-data, cover + gallery shoho)
    PUT    /api/admin/hospitals/{id}     (POST + _method=PUT)
    DELETE /api/admin/hospitals/{id}
    ===================================================== */
@@ -48,12 +48,18 @@ const SPECIALTIES = [
 
 const ACCREDITATIONS = ["JCI", "NABH", "MSQH", "ISO 9001"];
 
+const THIS_YEAR = new Date().getFullYear();
+const GALLERY_MAX = 8;
+const HIGHLIGHTS_MAX = 8;
+const FACILITIES_MAX = 20;
+const TREATMENTS_MAX = 15;
+
 /* ---------------------------- DEMO DATA ---------------------------- */
 const DEMO = [
-  { id: 1, name: "Apollo Hospitals", country: "india", city: "Chennai", beds: 1000, rating: 4.7, accreditations: ["JCI", "NABH"], specialties: ["Cardiology", "Oncology", "Transplant"], image: "", active: true, featured: true },
-  { id: 2, name: "Bumrungrad International", country: "thailand", city: "Bangkok", beds: 580, rating: 4.8, accreditations: ["JCI"], specialties: ["Cardiology", "Orthopedics", "Neurology"], image: "", active: true, featured: true },
-  { id: 3, name: "Prince Court Medical Centre", country: "malaysia", city: "Kuala Lumpur", beds: 277, rating: 4.6, accreditations: ["MSQH"], specialties: ["Fertility & IVF", "Oncology"], image: "", active: true, featured: false },
-  { id: 4, name: "Mount Elizabeth Hospital", country: "singapore", city: "Singapore", beds: 345, rating: 4.7, accreditations: ["JCI"], specialties: ["Neurology", "Cardiology"], image: "", active: false, featured: false },
+  { id: 1, name: "Apollo Hospitals", country: "india", city: "Chennai", beds: 1000, rating: 4.7, founded: 1983, accreditations: ["JCI", "NABH"], specialties: ["Cardiology", "Oncology", "Transplant"], image: "", active: true, featured: true },
+  { id: 2, name: "Bumrungrad International", country: "thailand", city: "Bangkok", beds: 580, rating: 4.8, founded: 1980, accreditations: ["JCI"], specialties: ["Cardiology", "Orthopedics", "Neurology"], image: "", active: true, featured: true },
+  { id: 3, name: "Prince Court Medical Centre", country: "malaysia", city: "Kuala Lumpur", beds: 277, rating: 4.6, founded: 2007, accreditations: ["MSQH"], specialties: ["Fertility & IVF", "Oncology"], image: "", active: true, featured: false },
+  { id: 4, name: "Mount Elizabeth Hospital", country: "singapore", city: "Singapore", beds: 345, rating: 4.7, founded: 1979, accreditations: ["JCI"], specialties: ["Neurology", "Cardiology"], image: "", active: false, featured: false },
 ];
 
 /* ---------------------------- ICONS ---------------------------- */
@@ -79,10 +85,12 @@ const paths = {
   bed: <><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" /><circle cx="7" cy="11" r="2" /></>,
   star: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
   award: <><circle cx="12" cy="9" r="6" /><path d="M8.5 14L7 22l5-3 5 3-1.5-8" /></>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v4M16 3v4M3 10h18" /></>,
   image: <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5-9 9" /></>,
   upload: <><path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 20h16" /></>,
   alert: <><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16v.01" /></>,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8v.01" /></>,
+  minus: <path d="M5 12h14" />,
   globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z" /></>,
 };
 
@@ -113,10 +121,41 @@ const toArray = (v) => {
   return [];
 };
 
+/* API: { status, data: [...] } - na hole api.js er listOf */
+const rowsOf = (res) => (res && Array.isArray(res.data) ? res.data : listOf(res));
+
+/* Error message (403 = permission nai) */
+const errorText = (err) => {
+  if (err && err.status === 403) return "You do not have permission for Hospitals.";
+  return (err && err.message) || "Something went wrong.";
+};
+
+/* Textarea (ek line e ekta) -> list */
+const linesOf = (text) => {
+  const out = [];
+  String(text || "")
+    .split("\n")
+    .forEach((l) => {
+      const v = l.trim();
+      if (v && !out.includes(v)) out.push(v);
+    });
+  return out;
+};
+
+/* Gallery: [{path, url}] (purono data te shudhu url string thakte pare) */
+const galleryOf = (v) =>
+  toArray(v)
+    .map((g) => (typeof g === "string" ? { path: g, url: g } : g))
+    .filter((g) => g && (g.url || g.path));
+
 const normalize = (h) => ({
   ...h,
   specialties: toArray(h.specialties),
   accreditations: toArray(h.accreditations),
+  highlights: toArray(h.highlights),
+  facilities: toArray(h.facilities),
+  treatments: toArray(h.treatments).filter((t) => t && t.name),
+  gallery: galleryOf(h.gallery),
   active: isOn(h.active),
   featured: isOn(h.featured),
   image: h.image_url || h.image || "",
@@ -162,14 +201,14 @@ const HospitalsAdmin = () => {
     setLoadError("");
     try {
       const res = await hospitalsApi.list();
-      setList(listOf(res).map(normalize));
+      setList(rowsOf(res).map(normalize));
       setDemo(false);
     } catch (err) {
       if (err.status === 404) {
         setList(DEMO.map(normalize));
         setDemo(true);
       } else {
-        setLoadError(err.message);
+        setLoadError(errorText(err));
       }
     }
     setLoading(false);
@@ -212,7 +251,7 @@ const HospitalsAdmin = () => {
       setList((l) => l.map((x) => (x.id === h.id ? { ...x, active: next } : x)));
       notify(`${h.name} is now ${next ? "visible on the website" : "hidden from the website"}.`);
     } catch (err) {
-      notify(err.message, "error");
+      notify(errorText(err), "error");
     }
     setBusyId(null);
   };
@@ -226,7 +265,7 @@ const HospitalsAdmin = () => {
       notify(`${h.name} was deleted.`);
       setDeleting(null);
     } catch (err) {
-      notify(err.message, "error");
+      notify(errorText(err), "error");
     }
     setBusyId(null);
   };
@@ -331,7 +370,7 @@ const HospitalsAdmin = () => {
         <div className="hsp-empty">
           <Icon name="hospital" size={30} />
           <strong>{list.length ? "No hospital matches your filter" : "No hospitals yet"}</strong>
-          {!list.length && (
+          {!list.length && !loadError && (
             <button type="button" className="hsp-btn" onClick={() => setEditing("new")}>
               <Icon name="plus" size={17} /> Add your first hospital
             </button>
@@ -370,6 +409,11 @@ const HospitalsAdmin = () => {
                   {h.rating ? (
                     <span>
                       <Icon name="star" size={15} /> {Number(h.rating).toFixed(1)}
+                    </span>
+                  ) : null}
+                  {h.founded ? (
+                    <span>
+                      <Icon name="calendar" size={15} /> Since {h.founded}
                     </span>
                   ) : null}
                   {h.accreditations.length ? (
@@ -458,7 +502,13 @@ const HospitalModal = ({ hospital, demo, onClose, onSaved }) => {
     address: hospital ? hospital.address || "" : "",
     beds: hospital && hospital.beds ? String(hospital.beds) : "",
     rating: hospital && hospital.rating ? String(hospital.rating) : "",
+    founded: hospital && hospital.founded ? String(hospital.founded) : "",
     description: hospital ? hospital.description || "" : "",
+    reviews: hospital && hospital.reviews ? String(hospital.reviews) : "",
+    about: hospital ? hospital.about || "" : "",
+    highlights: hospital ? hospital.highlights.join("\n") : "",
+    facilities: hospital ? hospital.facilities.join("\n") : "",
+    treatments: hospital ? hospital.treatments.map((t) => ({ name: t.name || "", stay: t.stay || "" })) : [],
     specialties: hospital ? hospital.specialties : [],
     accreditations: hospital ? hospital.accreditations : [],
     featured: hospital ? hospital.featured : false,
@@ -469,6 +519,52 @@ const HospitalModal = ({ hospital, demo, onClose, onSaved }) => {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [serverError, setServerError] = useState("");
+  const galleryRef = useRef(null);
+  const [keepGallery, setKeepGallery] = useState(hospital ? hospital.gallery : []); // ager chobi
+  const [newGallery, setNewGallery] = useState([]); // [{file, url}]
+
+  // Bondho hole notun gallery preview er memory free
+  const newGalleryRef = useRef(newGallery);
+  newGalleryRef.current = newGallery;
+  useEffect(() => () => newGalleryRef.current.forEach((g) => URL.revokeObjectURL(g.url)), []);
+
+  const galleryCount = keepGallery.length + newGallery.length;
+
+  const pickGallery = (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (!files.length) return;
+    let msg = "";
+    const ok = [];
+    files.forEach((f) => {
+      if (!/^image\/(jpe?g|png|webp)$/.test(f.type)) msg = "Gallery photos must be JPG, PNG or WEBP.";
+      else if (f.size > MAX_IMAGE_MB * 1024 * 1024) msg = `Each gallery photo must be smaller than ${MAX_IMAGE_MB} MB.`;
+      else ok.push(f);
+    });
+    const room = GALLERY_MAX - galleryCount;
+    if (ok.length > room) msg = `The gallery can have up to ${GALLERY_MAX} photos.`;
+    const add = ok.slice(0, Math.max(room, 0)).map((f) => ({ file: f, url: URL.createObjectURL(f) }));
+    setNewGallery((g) => g.concat(add));
+    setErrors((er) => ({ ...er, gallery: msg }));
+  };
+
+  const removeNewGallery = (i) =>
+    setNewGallery((g) => {
+      URL.revokeObjectURL(g[i].url);
+      return g.filter((_, idx) => idx !== i);
+    });
+
+  // Treatment table er row
+  const setTreatment = (i, key) => (e) => {
+    const v = e.target.value;
+    setForm((f) => ({ ...f, treatments: f.treatments.map((t, idx) => (idx === i ? { ...t, [key]: v } : t)) }));
+    setErrors((er) => ({ ...er, treatments: "" }));
+  };
+  const addTreatment = () => setForm((f) => ({ ...f, treatments: f.treatments.concat({ name: "", stay: "" }) }));
+  const removeTreatment = (i) => {
+    setForm((f) => ({ ...f, treatments: f.treatments.filter((_, idx) => idx !== i) }));
+    setErrors((er) => ({ ...er, treatments: "" }));
+  };
 
   // Notun chobi select korle preview, bondho hole memory free
   useEffect(() => {
@@ -507,9 +603,20 @@ const HospitalModal = ({ hospital, demo, onClose, onSaved }) => {
     if (form.name.trim().length < 2) er.name = "Enter the hospital name.";
     if (!form.country) er.country = "Choose a country.";
     if (!form.city.trim()) er.city = "Enter the city.";
-    if (form.beds && (!/^\d+$/.test(form.beds) || Number(form.beds) > 10000)) er.beds = "Enter a whole number.";
+    if (form.beds && (!/^\d+$/.test(form.beds) || Number(form.beds) < 1 || Number(form.beds) > 10000)) er.beds = "Enter a whole number.";
     if (form.rating && !(Number(form.rating) >= 0 && Number(form.rating) <= 5)) er.rating = "Rating is between 0 and 5.";
+    if (form.founded && (!/^\d{4}$/.test(form.founded) || Number(form.founded) < 1800 || Number(form.founded) > THIS_YEAR)) er.founded = "Enter a year, e.g. 1983.";
     if (!form.specialties.length) er.specialties = "Pick at least one specialty.";
+    if (form.reviews && (!/^\d+$/.test(form.reviews) || Number(form.reviews) > 1000000)) er.reviews = "Enter a whole number.";
+    if (form.about.length > 5000) er.about = "About can be up to 5000 characters.";
+    const hl = linesOf(form.highlights);
+    if (hl.length > HIGHLIGHTS_MAX) er.highlights = `You can add up to ${HIGHLIGHTS_MAX} highlights.`;
+    else if (hl.some((x) => x.length > 120)) er.highlights = "Each highlight can be up to 120 characters.";
+    const fc = linesOf(form.facilities);
+    if (fc.length > FACILITIES_MAX) er.facilities = `You can add up to ${FACILITIES_MAX} facilities.`;
+    else if (fc.some((x) => x.length > 100)) er.facilities = "Each facility can be up to 100 characters.";
+    if (form.treatments.some((t) => !t.name.trim() && t.stay.trim())) er.treatments = "Enter the treatment name, or remove the row.";
+    if (galleryCount > GALLERY_MAX) er.gallery = `The gallery can have up to ${GALLERY_MAX} photos.`;
     setErrors(er);
     return Object.keys(er).length === 0;
   };
@@ -527,7 +634,19 @@ const HospitalModal = ({ hospital, demo, onClose, onSaved }) => {
     fd.append("address", form.address.trim());
     fd.append("beds", form.beds);
     fd.append("rating", form.rating);
+    fd.append("founded", form.founded);
     fd.append("description", form.description.trim());
+    fd.append("reviews", form.reviews);
+    fd.append("about", form.about.trim());
+    linesOf(form.highlights).forEach((x) => fd.append("highlights[]", x));
+    linesOf(form.facilities).forEach((x) => fd.append("facilities[]", x));
+    const rows = form.treatments.filter((t) => t.name.trim());
+    rows.forEach((t, i) => {
+      fd.append(`treatments[${i}][name]`, t.name.trim());
+      fd.append(`treatments[${i}][stay]`, t.stay.trim());
+    });
+    keepGallery.forEach((g) => fd.append("gallery_keep[]", g.path));
+    newGallery.forEach((g) => fd.append("gallery[]", g.file));
     form.specialties.forEach((s) => fd.append("specialties[]", s));
     form.accreditations.forEach((a) => fd.append("accreditations[]", a));
     fd.append("featured", form.featured ? "1" : "0");
@@ -543,6 +662,12 @@ const HospitalModal = ({ hospital, demo, onClose, onSaved }) => {
           id: hospital ? hospital.id : Date.now(),
           beds: form.beds ? Number(form.beds) : null,
           rating: form.rating ? Number(form.rating) : null,
+          founded: form.founded ? Number(form.founded) : null,
+          reviews: form.reviews ? Number(form.reviews) : null,
+          highlights: linesOf(form.highlights),
+          facilities: linesOf(form.facilities),
+          treatments: rows.map((t) => ({ name: t.name.trim(), stay: t.stay.trim() })),
+          gallery: keepGallery, // demo te notun (blob) chobi rakhi na
           image: preview && preview.startsWith("blob:") ? "" : preview, // demo te blob URL rakhi na
         };
       } else {
@@ -558,7 +683,7 @@ const HospitalModal = ({ hospital, demo, onClose, onSaved }) => {
         });
         setErrors(er);
       }
-      setServerError(err.message);
+      setServerError(errorText(err));
       setSaving(false);
     }
   };
@@ -616,9 +741,14 @@ const HospitalModal = ({ hospital, demo, onClose, onSaved }) => {
                 <input value={form.city} onChange={set("city")} placeholder="e.g. Chennai" />
               </Field>
             </div>
-            <Field label="Address" optional>
-              <input value={form.address} onChange={set("address")} placeholder="Street, area" />
-            </Field>
+            <div className="hsp-row">
+              <Field label="Address" optional error={errors.address}>
+                <input value={form.address} onChange={set("address")} placeholder="Street, area" />
+              </Field>
+              <Field label="Founded (year)" optional error={errors.founded}>
+                <input inputMode="numeric" maxLength={4} value={form.founded} onChange={set("founded")} placeholder="e.g. 1983" />
+              </Field>
+            </div>
             <div className="hsp-row">
               <Field label="Beds" optional error={errors.beds}>
                 <input inputMode="numeric" value={form.beds} onChange={set("beds")} placeholder="e.g. 500" />
@@ -660,9 +790,94 @@ const HospitalModal = ({ hospital, demo, onClose, onSaved }) => {
           </div>
         </fieldset>
 
-        <Field label="Short description" optional>
-          <textarea rows="3" value={form.description} onChange={set("description")} placeholder="What is this hospital known for?" />
+        <Field label="Short description" optional error={errors.description}>
+          <textarea rows="3" maxLength={1000} value={form.description} onChange={set("description")} placeholder="What is this hospital known for?" />
         </Field>
+
+        {/* ---------- Details page ---------- */}
+        <section className="hsp-details">
+          <div className="hsp-details-head">
+            <h4>Details page</h4>
+            <p>Shown on the hospital's own page. Leave anything empty to hide that part.</p>
+          </div>
+
+          <div className="hsp-row">
+            <Field label="Reviews (count)" optional error={errors.reviews}>
+              <input inputMode="numeric" value={form.reviews} onChange={set("reviews")} placeholder="e.g. 2400" />
+            </Field>
+            <div />
+          </div>
+
+          <Field label="About the hospital" optional error={errors.about}>
+            <textarea rows="5" maxLength={5000} value={form.about} onChange={set("about")} placeholder={"First paragraph...\n\nLeave an empty line to start a new paragraph."} />
+          </Field>
+
+          <div className="hsp-row">
+            <Field label="Highlights (one per line)" optional error={errors.highlights}>
+              <textarea rows="4" value={form.highlights} onChange={set("highlights")} placeholder={"JCI accredited since 2005\nRobotic surgery centre"} />
+            </Field>
+            <Field label="Facilities (one per line)" optional error={errors.facilities}>
+              <textarea rows="4" value={form.facilities} onChange={set("facilities")} placeholder={"International patient lounge\nHalal food"} />
+            </Field>
+          </div>
+
+          <div className={`hsp-treat ${errors.treatments ? "has-error" : ""}`}>
+            <span className="hsp-label">
+              Popular treatments <span className="hsp-optional">(optional)</span>
+            </span>
+            {form.treatments.length > 0 && (
+              <div className="hsp-treat-rows">
+                {form.treatments.map((t, i) => (
+                  <div key={i} className="hsp-treat-row">
+                    <input value={t.name} onChange={setTreatment(i, "name")} placeholder="Treatment, e.g. Bypass surgery" aria-label={`Treatment ${i + 1} name`} maxLength={100} />
+                    <input value={t.stay} onChange={setTreatment(i, "stay")} placeholder="Stay, e.g. 7–10 days" aria-label={`Treatment ${i + 1} hospital stay`} maxLength={40} />
+                    <button type="button" onClick={() => removeTreatment(i)} aria-label={`Remove treatment ${i + 1}`} title="Remove">
+                      <Icon name="minus" size={16} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {form.treatments.length < TREATMENTS_MAX && (
+              <button type="button" className="hsp-link" onClick={addTreatment}>
+                <Icon name="plus" size={15} /> Add treatment
+              </button>
+            )}
+            {errors.treatments && <em>{errors.treatments}</em>}
+          </div>
+
+          <div className={`hsp-gallery ${errors.gallery ? "has-error" : ""}`}>
+            <span className="hsp-label">
+              Gallery <span className="hsp-optional">({galleryCount}/{GALLERY_MAX}, optional)</span>
+            </span>
+            <div className="hsp-gallery-grid">
+              {keepGallery.map((g) => (
+                <div key={g.path} className="hsp-gallery-item">
+                  <img src={g.url} alt="" />
+                  <button type="button" onClick={() => setKeepGallery((l) => l.filter((x) => x.path !== g.path))} aria-label="Remove photo" title="Remove">
+                    <Icon name="close" size={14} />
+                  </button>
+                </div>
+              ))}
+              {newGallery.map((g, i) => (
+                <div key={g.url} className="hsp-gallery-item is-new">
+                  <img src={g.url} alt="" />
+                  <button type="button" onClick={() => removeNewGallery(i)} aria-label="Remove photo" title="Remove">
+                    <Icon name="close" size={14} />
+                  </button>
+                </div>
+              ))}
+              {galleryCount < GALLERY_MAX && (
+                <button type="button" className="hsp-gallery-add" onClick={() => galleryRef.current && galleryRef.current.click()}>
+                  <Icon name="upload" size={22} />
+                  <small>Add photos</small>
+                </button>
+              )}
+            </div>
+            <input ref={galleryRef} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={pickGallery} hidden />
+            {errors.gallery && <em>{errors.gallery}</em>}
+          </div>
+        </section>
 
         <div className="hsp-toggles">
           <label className="hsp-switch">

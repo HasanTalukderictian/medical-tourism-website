@@ -2,10 +2,16 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, NavLink, useParams, useSearchParams } from "react-router-dom";
 import "../../Css/Hospital.css";
 
-import { hospitals, countries, getCountry, hospitalLink, allSpecialties, HOTLINE, HOTLINE_LINK } from "./hospitalData";
+import { hospitals as staticHospitals, countries, getCountry, hospitalLink, allSpecialties as staticSpecialties, HOTLINE, HOTLINE_LINK } from "./hospitalData";
 import { Icon, Star, Pic, Reveal, specialtyIcon } from "./HospitalUi";
+import { API_URL } from "../../components/api";
 
-
+/* =====================================================
+   WEBSITE > HOSPITALS
+   Hospital list ashe API theke: GET /api/hospitals (admin > Hospitals e add kora)
+   API kaj na korle hospitalData.js er purono list dekhay, page khali hoy na.
+   Desh er flag / tagline / "Why choose" point ekhono hospitalData.js theke.
+   ===================================================== */
 
 const steps = [
   { icon: "doc", title: "Send your reports", text: "Share medical reports on WhatsApp or through our form." },
@@ -15,9 +21,39 @@ const steps = [
 ];
 
 const sorts = {
+  featured: { label: "Recommended", fn: (a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.rating - a.rating },
   rating: { label: "Top rated", fn: (a, b) => b.rating - a.rating },
   beds: { label: "Largest", fn: (a, b) => b.beds - a.beds },
   name: { label: "Name A–Z", fn: (a, b) => a.name.localeCompare(b.name) },
+};
+
+const arr = (v) => (Array.isArray(v) ? v.filter(Boolean).map(String) : []);
+const num = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+};
+
+/* API (ba hospitalData) er hospital -> page er ek-i shape */
+const toHospital = (raw) => {
+  const old = staticHospitals.find((s) => s.slug === raw.slug);
+  const c = countries.find((x) => x.slug === raw.countrySlug || x.name === raw.country);
+  return {
+    slug: String(raw.slug || ""),
+    name: String(raw.name || ""),
+    country: c ? c.name : String(raw.country || ""),
+    countrySlug: c ? c.slug : String(raw.countrySlug || ""),
+    flag: c ? c.flag : "",
+    city: String(raw.city || ""),
+    beds: num(raw.beds),
+    rating: num(raw.rating),
+    founded: num(raw.founded),
+    short: String(raw.short || raw.description || ""),
+    // Admin e chobi na dile purono data er chobi (thakle)
+    cover: raw.cover || (old ? old.cover : "") || "",
+    specialties: arr(raw.specialties),
+    accreditations: arr(raw.accreditations),
+    featured: Boolean(raw.featured),
+  };
 };
 
 const Hospital = () => {
@@ -25,17 +61,58 @@ const Hospital = () => {
   const country = countrySlug ? getCountry(countrySlug) : null;
   const badCountry = Boolean(countrySlug && !country);
 
+  const [hospitals, setHospitals] = useState([]);
+  const [apiSpecialties, setApiSpecialties] = useState(null);
+  const [loading, setLoading] = useState(true);
+
   const [query, setQuery] = useState("");
   const [searchParams] = useSearchParams();
   const [specialty, setSpecialty] = useState(searchParams.get("specialty") || "");
+  const [sort, setSort] = useState("featured");
+  const [view, setView] = useState("grid");
+
+  // API theke hospital list
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(`${API_URL}/hospitals`, { headers: { Accept: "application/json" }, signal: ctrl.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((json) => {
+        const data = (json && json.data) || {};
+        const items = Array.isArray(data.items) ? data.items : Array.isArray(data) ? data : [];
+        setHospitals(items.map(toHospital).filter((h) => h.slug && h.name));
+        setApiSpecialties(Array.isArray(data.specialties) ? data.specialties : null);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        console.warn("Hospitals API failed, showing saved list.", err);
+        setHospitals(staticHospitals.map(toHospital));
+        setApiSpecialties(null);
+        setLoading(false);
+      });
+    return () => ctrl.abort();
+  }, []);
+
+  // Specialty chip: hospital gular moddhe ja ache
+  const allSpecialties = useMemo(() => {
+    if (apiSpecialties && apiSpecialties.length) return apiSpecialties;
+    const set = [];
+    hospitals.forEach((h) =>
+      h.specialties.forEach((s) => {
+        if (!set.includes(s)) set.push(s);
+      })
+    );
+    return set.length ? set : staticSpecialties;
+  }, [apiSpecialties, hospitals]);
 
   // URL e ?specialty=Cardiology thakle shei filter on hobe
   useEffect(() => {
     const sp = searchParams.get("specialty");
     if (sp && allSpecialties.includes(sp)) setSpecialty(sp);
-  }, [searchParams]);
-  const [sort, setSort] = useState("rating");
-  const [view, setView] = useState("grid");
+  }, [searchParams, allSpecialties]);
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -49,10 +126,12 @@ const Hospital = () => {
           h.city.toLowerCase().includes(q) ||
           h.specialties.some((s) => s.toLowerCase().includes(q))
       )
+      .slice()
       .sort(sorts[sort].fn);
-  }, [country, specialty, query, sort]);
+  }, [hospitals, country, specialty, query, sort]);
 
   const countOf = (slug) => hospitals.filter((h) => h.countrySlug === slug).length;
+  const liveCountries = countries.filter((c) => countOf(c.slug) > 0).length;
   const clear = () => {
     setQuery("");
     setSpecialty("");
@@ -64,8 +143,6 @@ const Hospital = () => {
       <section className="hp-hero">
         <div className="hp-hero-shape" aria-hidden="true" />
         <div className="hp-container">
-          
-
           <div className="hp-hero-grid">
             <div className="hp-hero-text">
               <span className="hp-eyebrow hx-in" style={{ "--d": "0.05s" }}>
@@ -113,11 +190,11 @@ const Hospital = () => {
 
             <div className="hp-hero-stats hx-in" style={{ "--d": "0.3s" }}>
               <div className="hp-hstat">
-                <strong>{country ? countOf(country.slug) : hospitals.length}+</strong>
+                <strong>{loading ? "…" : `${country ? countOf(country.slug) : hospitals.length}+`}</strong>
                 <span>Partner hospitals</span>
               </div>
               <div className="hp-hstat">
-                <strong>{country ? 1 : countries.length}</strong>
+                <strong>{country ? 1 : liveCountries || countries.length}</strong>
                 <span>{country ? "Country" : "Countries"}</span>
               </div>
               <div className="hp-hstat">
@@ -140,7 +217,7 @@ const Hospital = () => {
             <span className="hp-country-flag" aria-hidden="true"><Icon name="globe" size={22} /></span>
             <span>
               <strong>All Countries</strong>
-              <small>{hospitals.length} hospitals</small>
+              <small>{loading ? "Loading..." : `${hospitals.length} hospitals`}</small>
             </span>
           </NavLink>
           {countries.map((c) => (
@@ -148,7 +225,7 @@ const Hospital = () => {
               <span className="hp-country-flag" aria-hidden="true">{c.flag}</span>
               <span>
                 <strong>{c.name}</strong>
-                <small>{countOf(c.slug)} hospitals</small>
+                <small>{loading ? "Loading..." : `${countOf(c.slug)} hospitals`}</small>
               </span>
             </NavLink>
           ))}
@@ -198,7 +275,13 @@ const Hospital = () => {
 
             <div className="hp-toolbar-row">
               <p className="hp-count" aria-live="polite">
-                <strong>{list.length}</strong> {list.length === 1 ? "hospital" : "hospitals"} found
+                {loading ? (
+                  "Loading hospitals..."
+                ) : (
+                  <>
+                    <strong>{list.length}</strong> {list.length === 1 ? "hospital" : "hospitals"} found
+                  </>
+                )}
               </p>
               <div className="hp-toolbar-right">
                 <label className="hp-sort">
@@ -222,38 +305,63 @@ const Hospital = () => {
           </div>
 
           {/* Cards */}
-          {list.length ? (
+          {loading ? (
+            <div className={`hp-grid hp-grid--${view}`} aria-hidden="true">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="hp-card hp-skel">
+                  <div className="hp-skel-media" />
+                  <div className="hp-card-body">
+                    <span className="hp-skel-line" style={{ width: "40%" }} />
+                    <span className="hp-skel-line hp-skel-line--lg" style={{ width: "75%" }} />
+                    <span className="hp-skel-line" style={{ width: "55%" }} />
+                    <span className="hp-skel-line" style={{ width: "90%" }} />
+                    <span className="hp-skel-line" style={{ width: "65%" }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : list.length ? (
             <div className={`hp-grid hp-grid--${view}`}>
               {list.map((h, i) => (
                 <article key={h.slug} className="hp-card" style={{ "--i": i }}>
                   <Link to={hospitalLink(h)} className="hp-card-media" tabIndex={-1} aria-hidden="true">
-                    <Pic src={h.cover} alt="" className="hp-card-pic" />
+                    {h.cover ? (
+                      <Pic src={h.cover} alt="" className="hp-card-pic" />
+                    ) : (
+                      <span className="hp-card-nopic"><Icon name="hospital" size={44} /></span>
+                    )}
                     <span className="hp-card-country">
-                      {countries.find((c) => c.name === h.country)?.flag} {h.country}
+                      {h.flag} {h.country}
                     </span>
-                    <span className="hp-card-rating">
-                      <Star /> {h.rating}
-                    </span>
+                    {h.rating > 0 && (
+                      <span className="hp-card-rating">
+                        <Star /> {h.rating.toFixed(1)}
+                      </span>
+                    )}
                   </Link>
 
                   <div className="hp-card-body">
-                    <div className="hp-card-acc">
-                      {h.accreditations.map((a) => (
-                        <span key={a}><Icon name="shield" size={13} /> {a}</span>
-                      ))}
-                    </div>
+                    {h.accreditations.length > 0 && (
+                      <div className="hp-card-acc">
+                        {h.accreditations.map((a) => (
+                          <span key={a}><Icon name="shield" size={13} /> {a}</span>
+                        ))}
+                      </div>
+                    )}
                     <h3>
                       <Link to={hospitalLink(h)}>{h.name}</Link>
                     </h3>
                     <p className="hp-card-loc">
-                      <Icon name="pin" size={15} /> {h.city}, {h.country}
+                      <Icon name="pin" size={15} /> {h.city ? `${h.city}, ` : ""}{h.country}
                     </p>
-                    <p className="hp-card-text">{h.short}</p>
+                    {h.short && <p className="hp-card-text">{h.short}</p>}
 
-                    <div className="hp-card-facts">
-                      <span><Icon name="bed" size={16} /> {h.beds.toLocaleString()}+ beds</span>
-                      <span><Icon name="calendar" size={16} /> Since {h.founded}</span>
-                    </div>
+                    {(h.beds > 0 || h.founded > 0) && (
+                      <div className="hp-card-facts">
+                        {h.beds > 0 && <span><Icon name="bed" size={16} /> {h.beds.toLocaleString()}+ beds</span>}
+                        {h.founded > 0 && <span><Icon name="calendar" size={16} /> Since {h.founded}</span>}
+                      </div>
+                    )}
 
                     <ul className="hp-card-spec" aria-label="Main specialties">
                       {h.specialties.slice(0, 3).map((s) => (
@@ -277,9 +385,11 @@ const Hospital = () => {
           ) : (
             <div className="hp-empty" role="status">
               <span><Icon name="search" size={34} /></span>
-              <h3>No hospital matches your search</h3>
+              <h3>{hospitals.length ? "No hospital matches your search" : "Hospitals will be listed here soon"}</h3>
               <p>Try a different name or specialty, or ask our team to suggest one.</p>
-              <button type="button" className="hp-btn" onClick={clear}>Clear filters</button>
+              {hospitals.length > 0 && (
+                <button type="button" className="hp-btn" onClick={clear}>Clear filters</button>
+              )}
             </div>
           )}
         </div>

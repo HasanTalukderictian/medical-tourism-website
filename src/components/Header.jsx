@@ -2,18 +2,16 @@ import { useState, useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import "../Css/Header.css";
 import logo from "../assets/Image/AKBH MEDICAL-01.png";
-
-const slugify = (text) =>
-  text.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+import { API_URL } from "../components/api";
 
 /* ---------------------------- DATA ----------------------------
    Menu, contact info ekhane bodlao
 ---------------------------------------------------------------- */
 const CONTACT = {
-  phone: "+880 1234-567890",
-  phoneLink: "tel:+8801234567890",
-  email: "info@akashbarimedical.com",
-  whatsapp: "https://wa.me/8801234567890",
+  phone: "+880 1XXX-XXXXXX",
+  phoneLink: "tel:+8801XXXXXXXXX",
+  email: "info@example.com",
+  whatsapp: "https://wa.me/8801XXXXXXXXX",
 };
 
 // Mobile drawer kon width e chalu hobe (CSS er @media er sathe mil rakho)
@@ -27,7 +25,7 @@ const medicalServices = [
   { to: "/services/tele-consultation", label: "Tele Consultation", icon: "video" },
   { to: "/services/medical-accommodation", label: "Hospitalizations (IPD)", icon: "home" },
   { to: "/services/air-ambulance-service", label: "Air Ambulance Service", icon: "cross" },
-     { to: "/services/medicine", label: "Overseas Pharmacy Support", icon: "pill" },
+  { to: "/services/medicine", label: "Overseas Pharmacy Support", icon: "pill" },
 ];
 
 const nonMedicalServices = [
@@ -47,13 +45,62 @@ const nonMedicalServices = [
   // { to: "/services/hotel", label: "Hotel", icon: "bed" },
 ];
 
-const hospitals = {
-  India: ["Apollo Hospitals", "Fortis Healthcare", "Max Healthcare"],
-  Thailand: ["Bumrungrad Hospital", "Bangkok Hospital"],
-  Malaysia: ["Prince Court Medical Centre", "Gleneagles Kuala Lumpur"],
-  China: ["Beijing United Family Hospital", "Shanghai East Hospital"],
+/* Hospitals menu: desh + hospital er naam ashe backend theke (GET /api/hospitals).
+   Admin > Hospitals e add / hide korle menu o bodlay. */
+const FLAGS = { india: "🇮🇳", thailand: "🇹🇭", malaysia: "🇲🇾", singapore: "🇸🇬", china: "🇨🇳" };
+
+// API ashar age / API bondho thakle shudhu desh gula dekhay (hospital er list chara)
+const FALLBACK_COUNTRIES = [
+  { slug: "india", name: "India", hospitals: [], count: 0 },
+  { slug: "thailand", name: "Thailand", hospitals: [], count: 0 },
+  { slug: "malaysia", name: "Malaysia", hospitals: [], count: 0 },
+  { slug: "china", name: "China", hospitals: [], count: 0 },
+];
+
+// Ek deshe menu te koyta hospital dekhabe (beshi hole "View all N")
+const MENU_PER_COUNTRY = 6;
+
+/* API data -> [{ slug, name, count, hospitals: [{ slug, name }] }] */
+const groupByCountry = (data) => {
+  const items = data && Array.isArray(data.items) ? data.items : [];
+  const order = data && Array.isArray(data.countries) ? data.countries : [];
+  const map = {};
+  items.forEach((h) => {
+    const slug = h && h.countrySlug;
+    if (!slug || !h.slug || !h.name) return;
+    if (!map[slug]) map[slug] = { slug, name: h.country || slug, hospitals: [], count: 0 };
+    map[slug].hospitals.push({ slug: h.slug, name: h.name });
+    map[slug].count += 1;
+  });
+  // API er countries er order e (na thakle je order e ashlo)
+  const out = [];
+  order.forEach((c) => {
+    if (c && map[c.slug]) {
+      map[c.slug].name = c.name || map[c.slug].name;
+      out.push(map[c.slug]);
+      delete map[c.slug];
+    }
+  });
+  return out.concat(Object.values(map));
 };
-const flags = { India: "🇮🇳", Thailand: "🇹🇭", Malaysia: "🇲🇾", China: "🇨🇳" };
+
+// Ek page load e ekbar-i API call (Header bar bar mount holeo)
+let hospitalMenuRequest = null;
+const loadHospitalMenu = () => {
+  if (!hospitalMenuRequest) {
+    hospitalMenuRequest = fetch(`${API_URL}/hospitals`, { headers: { Accept: "application/json" } })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((json) => groupByCountry(json && json.data))
+      .catch((err) => {
+        hospitalMenuRequest = null; // porer bar abar try korbe
+        throw err;
+      });
+  }
+  return hospitalMenuRequest;
+};
 
 const packages = [
   { to: "/packages", label: "All Packages", icon: "grid" },
@@ -94,7 +141,7 @@ const paths = {
   home: <><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10M10 20v-5h4v5" /></>,
   heart: <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" />,
   cross: <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" />,
-    pill: <><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)" /><path d="M9.5 9.5l5 5" /></>,
+  pill: <><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)" /><path d="M9.5 9.5l5 5" /></>,
   car: <><path d="M5 16V11l2-5h10l2 5v5" /><path d="M3 16h18v3h-3M6 19H3v-3" /><circle cx="7.5" cy="16" r="1.5" /><circle cx="16.5" cy="16" r="1.5" /></>,
   bed: <><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" /><circle cx="7" cy="11" r="2" /></>,
   pin: <><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>,
@@ -214,6 +261,72 @@ const ServiceLinks = ({ items, openSub, setOpenSub }) => (
   </ul>
 );
 
+/* Hospitals dropdown: desh -> hospital (backend theke) */
+const HospitalLinks = ({ countries, openCountry, setOpenCountry }) => (
+  <ul className="nv-list nv-countries">
+    {countries.map((c) => {
+      const open = openCountry === c.slug;
+      const hasList = c.hospitals.length > 0;
+      const flag = FLAGS[c.slug] || "";
+
+      // Hospital er list nai (API ashar age / bondho): shudhu desher link
+      if (!hasList) {
+        return (
+          <li key={c.slug}>
+            <NavLink to={`/hospitals/${c.slug}`} end className="nv-mlink">
+              <span className="nv-flag" aria-hidden="true">{flag}</span>
+              {c.name}
+            </NavLink>
+          </li>
+        );
+      }
+
+      return (
+        <li key={c.slug} className={`nv-has-sub ${open ? "is-open" : ""}`}>
+          <div className="nv-sub-row">
+            <NavLink to={`/hospitals/${c.slug}`} end className="nv-mlink">
+              <span className="nv-flag" aria-hidden="true">{flag}</span>
+              {c.name}
+              <span className="nv-right"><Icon name="right" size={14} /></span>
+            </NavLink>
+            <button
+              type="button"
+              className="nv-sub-toggle"
+              aria-label={`Show ${c.name} hospitals`}
+              aria-expanded={open}
+              onClick={() => setOpenCountry(open ? null : c.slug)}
+            >
+              <Icon name="chevron" size={15} />
+            </button>
+          </div>
+          <ul className="nv-sub">
+            <li className="nv-sub-title">{c.name} hospitals</li>
+            {c.hospitals.slice(0, MENU_PER_COUNTRY).map((h) => (
+              <li key={h.slug}>
+                <NavLink to={`/hospitals/${c.slug}/${h.slug}`} className="nv-slink">
+                  <Icon name="hospital" size={15} /> {h.name}
+                </NavLink>
+              </li>
+            ))}
+            {c.count > MENU_PER_COUNTRY && (
+              <li>
+                <NavLink to={`/hospitals/${c.slug}`} end className="nv-slink">
+                  <Icon name="arrow" size={15} /> View all {c.count} in {c.name}
+                </NavLink>
+              </li>
+            )}
+          </ul>
+        </li>
+      );
+    })}
+    <li className="nv-all">
+      <Link to="/hospitals">
+        View all hospitals <Icon name="arrow" size={14} />
+      </Link>
+    </li>
+  </ul>
+);
+
 /* ---------------------------- HEADER ---------------------------- */
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -221,9 +334,25 @@ function Header() {
   const [openCountry, setOpenCountry] = useState(null);
   const [openSub, setOpenSub] = useState(null);
   const [scrolled, setScrolled] = useState(false);
+  const [hospitalMenu, setHospitalMenu] = useState(FALLBACK_COUNTRIES);
   const location = useLocation();
   const navRef = useRef(null);
   const path = location.pathname;
+
+  // Backend theke desh + hospital er naam
+  useEffect(() => {
+    let alive = true;
+    loadHospitalMenu()
+      .then((list) => {
+        if (alive && list.length) setHospitalMenu(list);
+      })
+      .catch((err) => {
+        console.warn("Hospital menu could not load, showing countries only.", err);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Page bodlale shob bondho
   useEffect(() => {
@@ -333,48 +462,9 @@ function Header() {
                 </div>
               </Dropdown>
 
-              {/* Hospitals: country -> hospitals */}
+              {/* Hospitals: country -> hospitals (backend theke) */}
               <Dropdown id="hospitals" label="Hospitals" active={path.startsWith("/hospitals")} {...ddProps}>
-                <ul className="nv-list nv-countries">
-                  {Object.entries(hospitals).map(([country, list]) => {
-                    const open = openCountry === country;
-                    return (
-                      <li key={country} className={`nv-has-sub ${open ? "is-open" : ""}`}>
-                        <div className="nv-sub-row">
-                          <NavLink to={`/hospitals/${slugify(country)}`} end className="nv-mlink">
-                            <span className="nv-flag" aria-hidden="true">{flags[country]}</span>
-                            {country}
-                            <span className="nv-right"><Icon name="right" size={14} /></span>
-                          </NavLink>
-                          <button
-                            type="button"
-                            className="nv-sub-toggle"
-                            aria-label={`Show ${country} hospitals`}
-                            aria-expanded={open}
-                            onClick={() => setOpenCountry(open ? null : country)}
-                          >
-                            <Icon name="chevron" size={15} />
-                          </button>
-                        </div>
-                        <ul className="nv-sub">
-                          <li className="nv-sub-title">{country} hospitals</li>
-                          {list.map((h) => (
-                            <li key={h}>
-                              <NavLink to={`/hospitals/${slugify(country)}/${slugify(h)}`} className="nv-slink">
-                                <Icon name="hospital" size={15} /> {h}
-                              </NavLink>
-                            </li>
-                          ))}
-                        </ul>
-                      </li>
-                    );
-                  })}
-                  <li className="nv-all">
-                    <Link to="/hospitals">
-                      View all hospitals <Icon name="arrow" size={14} />
-                    </Link>
-                  </li>
-                </ul>
+                <HospitalLinks countries={hospitalMenu} openCountry={openCountry} setOpenCountry={setOpenCountry} />
               </Dropdown>
 
               <Dropdown id="packages" label="Packages" active={path.startsWith("/packages")} {...ddProps}>

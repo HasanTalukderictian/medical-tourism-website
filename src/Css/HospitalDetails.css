@@ -1531,3 +1531,75 @@
         animation: none;
     }
 }
+
+
+/* Cover chobi na thakle hero te gradient */
+
+.hd-hero--plain {
+    background: linear-gradient(135deg, #0b3d2c 0%, #00924c 60%, #2bb673 100%);
+}
+
+.hd-hero--plain .hd-hero-overlay {
+    opacity: 0.35;
+}
+
+
+/* "Compare" card e chobi na thakle */
+
+.hd-other-nopic {
+    display: grid;
+    place-items: center;
+    color: #9fb0bf;
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+}
+
+
+/* Loading skeleton */
+
+.hd-skel-hero {
+    min-height: 300px;
+}
+
+.hd-skel-hero .hd-hero-text {
+    display: grid;
+    gap: 14px;
+}
+
+.hd-skel-line {
+    display: block;
+    height: 14px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.22);
+    animation: hd-pulse 1.3s ease-in-out infinite;
+}
+
+.hd-skel-line--xl {
+    height: 34px;
+    border-radius: 10px;
+}
+
+.hd-skel-block {
+    display: grid;
+    gap: 14px;
+    padding: 40px 0 80px;
+}
+
+.hd-skel-dark {
+    background: #e9eef3;
+}
+
+@keyframes hd-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.55;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hd-skel-line {
+        animation: none;
+    }
+}
