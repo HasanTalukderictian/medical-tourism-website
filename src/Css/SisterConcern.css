@@ -13,6 +13,9 @@
     --sc-muted: #8a93a0;
     --sc-border: #e3e8df;
     --sc-bg-soft: #f6f9f1;
+    /* Akashbari Medical er logo: halka lal (ekhane bodlale shob jaygay bodlabe) */
+    --sc-medical-bg: #ffe2df;
+    --sc-medical-border: #ee3123;
     font-family: "Poppins", sans-serif;
     color: var(--sc-text);
     background: #fff;
@@ -388,7 +391,7 @@
 }
 
 
-/* Middle e Akashbari Medical er logo (sada circle, shobuj border) */
+/* Middle e Group Head er logo (sada circle, shobuj border) */
 
 .sc-orbit-center {
     position: absolute;
@@ -1208,6 +1211,53 @@
 
 
 /* =====================================================
+   Akashbari Medical er logo: halka lal border + background
+   (color bodlate upore .sc-page er --sc-medical-bg / --sc-medical-border bodlao)
+   ===================================================== */
+
+
+/* Logo badge: strip, company section, orbit er bhitore */
+
+.sc-logo.sc-logo--medical {
+    border: 2px solid var(--sc-medical-border);
+    background: var(--sc-medical-bg);
+    color: var(--sc-accent);
+    box-shadow: 0 8px 18px rgba(238, 49, 35, 0.16);
+}
+
+.sc-logo.sc-logo--medical img {
+    background: var(--sc-medical-bg);
+}
+
+
+/* Orbit e ghora sada box ta */
+
+.sc-orbit-node.sc-orbit-node--medical {
+    border: 2px solid var(--sc-medical-border);
+    background: var(--sc-medical-bg);
+    box-shadow: 0 14px 30px rgba(238, 49, 35, 0.16);
+}
+
+.sc-orbit-node.sc-orbit-node--medical .sc-logo.sc-logo--medical {
+    border: 0;
+    box-shadow: none;
+}
+
+
+/* Medical Group Head hole majhkhaner gol */
+
+.sc-orbit-center.sc-orbit-center--medical {
+    border-color: var(--sc-medical-border);
+    background: var(--sc-medical-bg);
+    box-shadow: 0 0 0 8px #fff7f6, 0 24px 50px rgba(238, 49, 35, 0.22);
+}
+
+.sc-orbit-center--medical .sc-orbit-pulse {
+    border-color: var(--sc-medical-border);
+}
+
+
+/* =====================================================
    Responsive
    ===================================================== */
 
@@ -1312,6 +1362,9 @@
         height: 110px;
         border-width: 3px;
         box-shadow: 0 0 0 6px var(--sc-primary-soft), 0 16px 34px rgba(79, 125, 41, 0.3);
+    }
+    .sc-orbit-center.sc-orbit-center--medical {
+        box-shadow: 0 0 0 6px #fff7f6, 0 16px 34px rgba(238, 49, 35, 0.22);
     }
     .sc-orbit-logo {
         width: 70%;
