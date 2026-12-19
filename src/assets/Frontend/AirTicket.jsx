@@ -6,6 +6,13 @@ import { API_URL } from "../../components/api";
 import airticket from "../Image/Medicalvisa/airticket.jpg";
 
 /* =====================================================
+   "From" shob shomoy Dhaka. Visitor bodlate parbe na.
+   Onno city lagle shudhu ei duita line bodlan.
+   ===================================================== */
+const FROM_CITY = "Dhaka";
+const FROM_LABEL = "Dhaka";
+
+/* =====================================================
    DEFAULT DATA
    API na thakle / load hote deri hole ei likha dekhabe.
    Admin panel theke save korle API er likha dekhabe.
@@ -27,7 +34,7 @@ const DEFAULT_SETTINGS = {
   cta_title: "Ready to plan your journey?",
   cta_text: "Tell us where and when you want to travel, and we will take care of the rest.",
   hero_points: ["Best available fare options", "Support for patients & companions", "Wheelchair & special assistance"],
-  /* From / To dropdown er city list, desh onujayi group kora */
+  /* "To" dropdown er city list, desh onujayi group kora */
   city_groups: [
     { country: "India", cities: ["Delhi", "Mumbai", "Chennai", "Kolkata"] },
     { country: "Thailand", cities: ["Bangkok"] },
@@ -35,7 +42,6 @@ const DEFAULT_SETTINGS = {
     { country: "Singapore", cities: ["Singapore"] },
     { country: "China", cities: ["Beijing", "Shanghai"] },
   ],
-  default_from: "Dhaka",
   max_travelers: 6,
   hero_image: null,
 };
@@ -80,12 +86,13 @@ const str = (v) => (typeof v === "string" ? v.trim() : "");
 
 const strList = (v) => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
 
+/* Dhaka "To" list e thakle bad dey (Dhaka theke Dhaka hoy na) */
 const groupList = (v) => {
   if (!Array.isArray(v)) return [];
   return v
     .map((g) => ({
       country: str(g && g.country),
-      cities: strList(g && g.cities),
+      cities: strList(g && g.cities).filter((c) => c !== FROM_CITY),
     }))
     .filter((g) => g.country && g.cities.length);
 };
@@ -109,12 +116,6 @@ const toSettings = (raw) => {
 
   out.hero_image = str(s.hero_image) || null;
 
-  const cities = allCities(out.city_groups);
-  const from = str(s.default_from);
-  if (from && cities.indexOf(from) !== -1) out.default_from = from;
-  else if (s.default_from === null || s.default_from === "") out.default_from = "";
-  else if (cities.indexOf(out.default_from) === -1) out.default_from = "";
-
   return out;
 };
 
@@ -122,7 +123,7 @@ const toRoutes = (v) => {
   if (!Array.isArray(v)) return DEFAULT_ROUTES;
   return v
     .map((r, i) => ({ id: (r && r.id) || `r${i}`, city: str(r && r.city), country: str(r && r.country) }))
-    .filter((r) => r.city);
+    .filter((r) => r.city && r.city !== FROM_CITY);
 };
 
 const toSteps = (v) => {
@@ -224,12 +225,6 @@ const ArrowIcon = () => (
   </svg>
 );
 
-const SwapIcon = () => (
-  <svg {...base} width="18" height="18" strokeWidth="2">
-    <path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
-  </svg>
-);
-
 const ImageIcon = () => (
   <svg {...base} width="44" height="44" strokeWidth="1.6">
     <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -287,8 +282,8 @@ const Pic = ({ src, fallback, alt, className = "" }) => {
   );
 };
 
-/* City dropdown (desh onujayi group). `other` = onno field er city, oita disable thakbe */
-const CitySelect = ({ id, name, value, other, groups, placeholder, onChange }) => (
+/* "To" city dropdown (desh onujayi group) */
+const CitySelect = ({ id, name, value, groups, placeholder, onChange }) => (
   <select id={id} name={name} value={value} onChange={onChange}>
     <option value="" disabled>
       {placeholder}
@@ -296,7 +291,7 @@ const CitySelect = ({ id, name, value, other, groups, placeholder, onChange }) =
     {groups.map((g) => (
       <optgroup key={g.country} label={g.country}>
         {g.cities.map((c) => (
-          <option key={c} value={c} disabled={c === other}>
+          <option key={c} value={c}>
             {c}
           </option>
         ))}
@@ -306,9 +301,8 @@ const CitySelect = ({ id, name, value, other, groups, placeholder, onChange }) =
 );
 
 /* ---------------------------- FORM HELPERS ---------------------------- */
-const makeInitial = (from) => ({
+const makeInitial = () => ({
   trip: "round",
-  from: from || "",
   to: "",
   depart: "",
   ret: "",
@@ -326,7 +320,6 @@ const todayStr = () => {
 /* Server er field name -> form er field name */
 const SERVER_FIELDS = {
   trip: "trip",
-  from_city: "from",
   to_city: "to",
   depart_date: "depart",
   return_date: "ret",
@@ -352,36 +345,30 @@ const AirTicket = () => {
   const { settings, routes, steps } = useAirTicketPage();
   const groups = settings.city_groups;
   const cities = allCities(groups);
-  const defaultFrom = settings.default_from;
   const maxTravelers = settings.max_travelers;
 
-  const [form, setForm] = useState(() => makeInitial(defaultFrom));
+  const [form, setForm] = useState(makeInitial);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | sending | success
   const [formError, setFormError] = useState("");
   const [sent, setSent] = useState(null); // success message er jonno
   const [trap, setTrap] = useState(""); // bot dhorar lukano field
   const formRef = useRef(null);
-  const touched = useRef(false);
 
   const today = todayStr();
 
-  /* API load hole: user kichu na chhuye thakle "From" e admin er default city boshabe.
-     Ar list e nai emon city / beshi traveler thakle thik kore dibe. */
+  /* API load hole: list e nai emon city / beshi traveler thakle thik kore dibe */
   useEffect(() => {
     setForm((f) => {
       const next = { ...f };
-      if (!touched.current) next.from = defaultFrom;
-      if (next.from && cities.indexOf(next.from) === -1) next.from = defaultFrom;
       if (next.to && cities.indexOf(next.to) === -1) next.to = "";
       if (parseInt(next.travelers, 10) > maxTravelers) next.travelers = String(maxTravelers);
       return next;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defaultFrom, maxTravelers, cities.join("|")]);
+  }, [maxTravelers, cities.join("|")]);
 
   const set = (name, value) => {
-    touched.current = true;
     setForm((f) => ({ ...f, [name]: value }));
     if (errors[name]) setErrors((er) => ({ ...er, [name]: "" }));
     if (formError) setFormError("");
@@ -392,12 +379,6 @@ const AirTicket = () => {
     set(name, type === "checkbox" ? checked : value);
   };
 
-  const swap = () => {
-    touched.current = true;
-    setForm((f) => ({ ...f, from: f.to, to: f.from }));
-    setErrors((er) => ({ ...er, from: "", to: "" }));
-  };
-
   const scrollToForm = () => {
     if (formRef.current) formRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
   };
@@ -406,22 +387,15 @@ const AirTicket = () => {
   const pickRoute = (city) => {
     if (status === "success") reset();
     if (cities.indexOf(city) !== -1) {
-      touched.current = true;
-      setForm((f) => {
-        let from = f.from;
-        if (from === city) from = defaultFrom !== city ? defaultFrom : "";
-        return { ...f, to: city, from };
-      });
-      setErrors((er) => ({ ...er, to: "", from: "" }));
+      setForm((f) => ({ ...f, to: city }));
+      setErrors((er) => ({ ...er, to: "" }));
     }
     scrollToForm();
   };
 
   const validate = () => {
     const er = {};
-    if (!form.from) er.from = "Select departure city";
     if (!form.to) er.to = "Select destination";
-    if (form.from && form.from === form.to) er.to = "Destination must be different";
     if (!form.depart) er.depart = "Pick a date";
     else if (form.depart < today) er.depart = "Pick today or a later date";
     if (form.trip === "round") {
@@ -444,7 +418,7 @@ const AirTicket = () => {
 
     const fd = new FormData();
     fd.append("trip", form.trip);
-    fd.append("from_city", form.from);
+    fd.append("from_city", FROM_CITY);
     fd.append("to_city", form.to);
     fd.append("depart_date", form.depart);
     if (form.trip === "round") fd.append("return_date", form.ret);
@@ -469,7 +443,7 @@ const AirTicket = () => {
       }
 
       if (res.ok) {
-        setSent({ name: form.name.trim(), from: form.from, to: form.to });
+        setSent({ name: form.name.trim(), from: FROM_CITY, to: form.to });
         setStatus("success");
         return;
       }
@@ -478,7 +452,14 @@ const AirTicket = () => {
       if (res.status === 422) {
         const fieldErrs = serverErrors(json && json.errors);
         setErrors(fieldErrs);
-        if (!Object.keys(fieldErrs).length) setFormError((json && json.message) || "Please check the form and try again.");
+        if (!Object.keys(fieldErrs).length) {
+          const fromErr = json && json.errors && json.errors.from_city;
+          setFormError(
+            fromErr
+              ? `"${FROM_CITY}" is not accepted as departure city by the server. Please contact us.`
+              : (json && json.message) || "Please check the form and try again."
+          );
+        }
       } else if (res.status === 429) {
         setFormError("Too many requests. Please wait a minute and try again.");
       } else {
@@ -491,8 +472,7 @@ const AirTicket = () => {
   };
 
   const reset = () => {
-    touched.current = false;
-    setForm(makeInitial(defaultFrom));
+    setForm(makeInitial());
     setErrors({});
     setFormError("");
     setSent(null);
@@ -503,8 +483,6 @@ const AirTicket = () => {
 
   const travelerOptions = [];
   for (let n = 1; n <= maxTravelers; n += 1) travelerOptions.push(n);
-
-  const routeFrom = defaultFrom || "Fly";
 
   return (
     <main className="at-page">
@@ -624,26 +602,27 @@ const AirTicket = () => {
                   </div>
                 )}
 
-             
+                {/* Bot dhorar lukano field (manush dekhe na) */}
+                <input
+                  type="text"
+                  name="at_trap"
+                  value={trap}
+                  onChange={(e) => setTrap(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+                />
+
                 {/* Row 1: route + dates + travelers */}
                 <div className={`at-grid at-grid--route ${form.trip === "oneway" ? "is-oneway" : ""}`}>
-                  <div className={`at-field ${errors.from ? "has-error" : ""}`}>
+                  {/* From: shob shomoy Dhaka, bodlano jay na */}
+                  <div className="at-field">
                     <label htmlFor="at-from">From</label>
-                    <CitySelect
-                      id="at-from"
-                      name="from"
-                      value={form.from}
-                      other={form.to}
-                      groups={groups}
-                      placeholder="Departure city"
-                      onChange={handleInput}
-                    />
-                    {err("from")}
+                    <input id="at-from" type="text" value={FROM_LABEL} readOnly tabIndex={-1} aria-readonly="true" />
                   </div>
 
-                  <button type="button" className="at-swap" onClick={swap} aria-label="Swap cities">
-                    <SwapIcon />
-                  </button>
+                 
 
                   <div className={`at-field ${errors.to ? "has-error" : ""}`}>
                     <label htmlFor="at-to">To</label>
@@ -651,7 +630,6 @@ const AirTicket = () => {
                       id="at-to"
                       name="to"
                       value={form.to}
-                      other={form.from}
                       groups={groups}
                       placeholder="Select destination"
                       onChange={handleInput}
@@ -771,7 +749,7 @@ const AirTicket = () => {
                       <Icon name="plane" size={22} />
                     </span>
                     <span className="at-route-text">
-                      <small>{routeFrom} to</small>
+                      <small>{FROM_CITY} to</small>
                       <strong>{r.city}</strong>
                       {r.country && <em>{r.country}</em>}
                     </span>

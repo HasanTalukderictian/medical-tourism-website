@@ -1600,3 +1600,65 @@
         animation: none;
     }
 }
+
+
+/* =====================================================
+   TYPE CHIP FIX (mobile e chip gula screen er bahire kete jachchilo)
+   Events.css er EKDOM SHESH e paste korun
+   ===================================================== */
+
+.ev-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.ev-chip em {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    margin-left: 0;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--ev-primary-soft);
+    color: var(--ev-primary-dark);
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 1;
+}
+
+.ev-chip.is-active em {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+}
+
+
+/* Mobile: scroll er bodole porer line e wrap, kono chip lukay na */
+
+@media (max-width: 600px) {
+    .ev-chips {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        overflow: visible;
+        margin: 0 0 26px;
+        padding: 0;
+    }
+    .ev-chip {
+        flex-shrink: 0;
+        padding: 7px 8px 7px 14px;
+        font-size: 12.5px;
+    }
+    .ev-chip.is-active {
+        box-shadow: 0 4px 12px rgba(104, 159, 56, 0.28);
+    }
+}
+
+@media (max-width: 360px) {
+    .ev-chip {
+        padding: 6px 7px 6px 12px;
+        font-size: 12px;
+    }
+}
