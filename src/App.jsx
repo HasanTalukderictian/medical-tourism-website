@@ -94,6 +94,7 @@ import CareerAdmin from './assets/Backend/CareerAdmin';
 import ContactMessageAdmin from './assets/Backend/ContactMessageAdmin.jsx';
 import Adminappointments from './assets/Backend/Adminappointments.jsx';
 import AdminMedicineQuery from './assets/Backend/AdminMedicineQuery.jsx';
+import AdminPatientQuery from './assets/Backend/AdminPatientQuery.jsx';
 
 
 function Services() {
@@ -267,6 +268,7 @@ function App() {
 
                     <Route path="appointments" element={<AdminGuard perm="appointments"><Adminappointments /></AdminGuard>} />
                     <Route path="medirequests" element={<AdminGuard perm="medicine_requests"><AdminMedicineQuery /></AdminGuard>} />
+                    <Route path="queries" element={<AdminGuard perm="queries"><AdminPatientQuery /></AdminGuard>} />
 
 
 
