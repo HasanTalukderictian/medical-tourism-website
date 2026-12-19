@@ -1,0 +1,141 @@
+/* =====================================================
+   WHATSAPP FLOATING BUTTON ("wa-" class)
+   WhatsAppButton.jsx er pashe rakhun
+   ===================================================== */
+
+.wa-float {
+    --wa-green: #25d366;
+    --wa-green-dark: #1da851;
+    position: fixed;
+    z-index: 900;
+    right: 24px;
+    bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    font-family: "Poppins", sans-serif;
+    opacity: 0;
+    transform: translateY(20px) scale(0.8);
+    pointer-events: none;
+    transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wa-float.is-shown {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+
+.wa-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--wa-green);
+    color: #fff;
+    box-shadow: 0 10px 28px rgba(37, 211, 102, 0.45);
+    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.wa-btn svg {
+    position: relative;
+    z-index: 1;
+}
+
+
+/* Dheu er moto ring, chokh e pore */
+
+.wa-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--wa-green);
+    animation: wa-pulse 2s ease-out infinite;
+}
+
+@keyframes wa-pulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.55;
+    }
+    100% {
+        transform: scale(1.7);
+        opacity: 0;
+    }
+}
+
+.wa-float:hover .wa-btn {
+    transform: scale(1.08);
+    background: var(--wa-green-dark);
+    box-shadow: 0 14px 34px rgba(37, 211, 102, 0.55);
+}
+
+.wa-float:focus-visible {
+    outline: none;
+}
+
+.wa-float:focus-visible .wa-btn {
+    outline: 3px solid #1f2937;
+    outline-offset: 3px;
+}
+
+
+/* "Chat with us" lekha: desktop e hover korle bam theke ashe */
+
+.wa-tip {
+    position: relative;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: #fff;
+    color: #1f2937;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(31, 41, 55, 0.16);
+    opacity: 0;
+    transform: translateX(10px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+}
+
+.wa-float:hover .wa-tip,
+.wa-float:focus-visible .wa-tip {
+    opacity: 1;
+    transform: none;
+}
+
+
+/* Mobile: choto button, lekha lukano (touch e hover nai) */
+
+@media (max-width: 600px) {
+    .wa-float {
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+    .wa-btn {
+        width: 54px;
+        height: 54px;
+    }
+    .wa-btn svg {
+        width: 28px;
+        height: 28px;
+    }
+    .wa-tip {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wa-float,
+    .wa-btn,
+    .wa-tip {
+        transition: none;
+    }
+    .wa-ring {
+        animation: none;
+        display: none;
+    }
+}

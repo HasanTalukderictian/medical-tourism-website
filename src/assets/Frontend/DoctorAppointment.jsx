@@ -476,8 +476,11 @@ const DoctorAppointment = () => {
                 <span className="da-success-icon"><Icon name="check" size={34} /></span>
                 <h2>Appointment request sent!</h2>
                 <p>
-                  Thank you, {sentName.split(" ")[0] || "dear patient"}. Our team will call you soon to confirm
-                  your doctor and time.
+                  Thank you, {sentName.split(" ")[0] || "dear patient"}. Our team will contact you{" "}
+                  <strong>within 24 hours</strong> to confirm your doctor and appointment time.
+                </p>
+                <p className="da-success-note">
+                  Please keep your phone nearby. Save your Reference ID for any follow-up.
                 </p>
                 {refId && (
                   <div className="da-ref">
