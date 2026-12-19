@@ -1,0 +1,321 @@
+/* =====================================================
+   DASHBOARD (live data) - Dashboard.css er upore extra
+   Rakhbe: src/assets/Backend/Css/Dashboard-live.css
+   ===================================================== */
+
+.dsh {
+    --dsh-q: #00924c;
+    /* Patient Queries */
+    --dsh-m: #2f6fdb;
+    /* Medicine Requests */
+    --dsh-tone-new: #2f6fdb;
+    --dsh-tone-progress: #e09a14;
+    --dsh-tone-confirmed: #00924c;
+    --dsh-tone-closed: #a3acb6;
+    --dsh-line: #e5e9ee;
+    --dsh-soft-text: #6b7280;
+}
+
+
+/* ---------- Buttons ---------- */
+
+.dsh-btn {
+    cursor: pointer;
+}
+
+.dsh-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.dsh-btn--ghost {
+    background: #fff !important;
+    color: #17212b !important;
+    border: 1px solid var(--dsh-line) !important;
+}
+
+.dsh-btn--ghost:hover:not(:disabled) {
+    background: #f6f8fa !important;
+}
+
+
+/* ---------- Error ---------- */
+
+.dsh-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #fdecea;
+    color: #a3170d;
+    font-size: 14px;
+}
+
+.dsh-alert span {
+    flex: 1;
+}
+
+.dsh-alert button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+
+/* ---------- Chart: 2 rong ---------- */
+
+.dsh-bar.dsh-bar--queries {
+    fill: var(--dsh-q);
+}
+
+.dsh-bar.dsh-bar--medicine {
+    fill: var(--dsh-m);
+}
+
+.dsh-bar.is-hover {
+    opacity: 0.8;
+}
+
+.dsh-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 13px;
+    color: var(--dsh-soft-text);
+}
+
+.dsh-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dsh-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+.dsh-dot--queries {
+    background: var(--dsh-q);
+}
+
+.dsh-dot--medicine {
+    background: var(--dsh-m);
+}
+
+.dsh-tip-row {
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+
+/* ---------- Work status ---------- */
+
+.dsh-pipes {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.dsh-pipe {
+    display: block;
+    padding: 14px;
+    border: 1px solid var(--dsh-line);
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.dsh-pipe:hover {
+    border-color: #cfd6de;
+    box-shadow: 0 4px 14px rgba(23, 33, 43, 0.06);
+}
+
+.dsh-pipe-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.dsh-pipe-head span {
+    color: var(--dsh-soft-text);
+    font-size: 13px;
+}
+
+.dsh-pipe-bar {
+    display: flex;
+    gap: 2px;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #f1f3f5;
+}
+
+.dsh-seg {
+    display: block;
+    min-width: 4px;
+    height: 100%;
+}
+
+.dsh-seg--new {
+    background: var(--dsh-tone-new);
+}
+
+.dsh-seg--progress {
+    background: var(--dsh-tone-progress);
+}
+
+.dsh-seg--confirmed {
+    background: var(--dsh-tone-confirmed);
+}
+
+.dsh-seg--closed {
+    background: var(--dsh-tone-closed);
+}
+
+.dsh-seg--empty {
+    background: #f1f3f5;
+}
+
+.dsh-pipe-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    color: var(--dsh-soft-text);
+}
+
+.dsh-pipe-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dsh-pipe-list b {
+    color: #17212b;
+    font-variant-numeric: tabular-nums;
+}
+
+.dsh-seg-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+
+/* ---------- Table ---------- */
+
+.dsh-person {
+    color: inherit;
+    text-decoration: none;
+}
+
+.dsh-person:hover strong {
+    text-decoration: underline;
+}
+
+.dsh-td-what {
+    max-width: 240px;
+    overflow-wrap: anywhere;
+}
+
+.dsh-urgent {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #fdecea;
+    color: #d32b1e;
+    font-size: 11.5px;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.dsh-type {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.dsh-type--queries {
+    background: #e6f5ed;
+    color: #00763d;
+}
+
+.dsh-type--medicine {
+    background: #e8f0fc;
+    color: #1f56b8;
+}
+
+
+/* ---------- Loading / empty ---------- */
+
+.dsh-skel {
+    display: block;
+    width: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #f1f3f5 25%, #f8f9fa 50%, #f1f3f5 75%);
+    background-size: 200% 100%;
+    animation: dsh-shine 1.2s ease-in-out infinite;
+}
+
+.dsh-skel--num {
+    display: inline-block;
+    width: 64px;
+    height: 0.9em;
+    vertical-align: middle;
+}
+
+@keyframes dsh-shine {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+.dsh-pad {
+    padding: 0 18px 18px;
+}
+
+.dsh-empty {
+    margin: 0;
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--dsh-soft-text);
+    font-size: 14px;
+}
+
+.dsh-updated {
+    margin: 0;
+    text-align: right;
+    color: var(--dsh-soft-text);
+    font-size: 12.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dsh-skel {
+        animation: none;
+    }
+}
