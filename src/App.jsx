@@ -95,6 +95,8 @@ import ContactMessageAdmin from './assets/Backend/ContactMessageAdmin.jsx';
 import Adminappointments from './assets/Backend/Adminappointments.jsx';
 import AdminMedicineQuery from './assets/Backend/AdminMedicineQuery.jsx';
 import AdminPatientQuery from './assets/Backend/AdminPatientQuery.jsx';
+import AdminProfile from './assets/Backend/AdminProfile.jsx';
+import AdminSettings from './assets/Backend/AdminSettings.jsx';
 
 
 function Services() {
@@ -200,6 +202,10 @@ function App() {
                     <Route path="dashboard" element={<AdminGuard perm="dashboard"><Dashboard /></AdminGuard>} />
                     <Route path="users" element={<AdminGuard perm="users"><UsersRoles /></AdminGuard>} />
                     <Route path="no-access" element={<NoAccess />} />
+
+
+                    <Route path="/admin/profile" element={<AdminProfile />} />
+                    <Route path="/admin/settings" element={<AdminSettings />} />
 
                     {/* Home Page: /admin/home -> /admin/home/banner. Proti section alada page */}
                     <Route path="home" element={<AdminGuard perm="home"><AdminHome /></AdminGuard>}>

@@ -1,0 +1,137 @@
+/* =====================================================
+   ADMIN HEADER - live notification (AdminHeader.css er upore extra)
+   Rakhbe: src/assets/Backend/Css/AdminHeader-live.css
+   ===================================================== */
+
+.adh-notes li {
+    padding: 0 !important;
+}
+
+.adh-note-link {
+    display: flex;
+    gap: 10px;
+    padding: 12px 16px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.adh-note-link:hover {
+    background: #f6f8fa;
+}
+
+.adh-note-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #e6f5ed;
+    color: #00924c;
+}
+
+.adh-note-icon--medicine {
+    background: #e8f0fc;
+    color: #2f6fdb;
+}
+
+.adh-note-icon.is-urgent {
+    background: #fdecea;
+    color: #d32b1e;
+}
+
+.adh-note-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.adh-note-body strong {
+    font-size: 14px;
+}
+
+.adh-note-body p {
+    margin: 2px 0;
+    color: #4b5563;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.adh-note-body small {
+    color: #8a94a0;
+    font-size: 12px;
+}
+
+.adh-notes li.is-unread .adh-note-body strong::after {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: #ee3123;
+    vertical-align: middle;
+}
+
+.adh-notes-summary {
+    margin: 0;
+    padding: 8px 16px;
+    background: #f6f8fa;
+    color: #4b5563;
+    font-size: 12.5px;
+}
+
+.adh-notes-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 24px 16px;
+    color: #6b7280;
+    font-size: 14px;
+    text-align: center;
+}
+
+.adh-notes-state p {
+    margin: 0;
+}
+
+.adh-notes-state button {
+    border: 0;
+    background: none;
+    color: #00924c;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.adh-notes-ok {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #e6f5ed;
+    color: #00924c;
+}
+
+.adh-notes-skel {
+    display: block;
+    width: 100%;
+    height: 44px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #f1f3f5 25%, #f8f9fa 50%, #f1f3f5 75%);
+    background-size: 200% 100%;
+    animation: adh-shine 1.2s ease-in-out infinite;
+}
+
+@keyframes adh-shine {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}

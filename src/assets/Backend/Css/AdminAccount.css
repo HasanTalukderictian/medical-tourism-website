@@ -1,0 +1,835 @@
+/* =====================================================
+   ADMIN > MY PROFILE + SETTINGS ("acc-" class)
+   Rakhbe: src/assets/Backend/Css/AdminAccount.css
+   ===================================================== */
+
+.acc {
+    --acc-green: #00924c;
+    --acc-green-dark: #00763d;
+    --acc-green-soft: #e6f5ed;
+    --acc-red: #d32b1e;
+    --acc-red-soft: #fdecea;
+    --acc-blue: #1f63c6;
+    --acc-blue-soft: #e8f0fc;
+    --acc-ink: #17212b;
+    --acc-muted: #67727e;
+    --acc-border: #e3e8ee;
+    --acc-bg: #f6f8fa;
+    --acc-radius: 16px;
+    color: var(--acc-ink);
+    font-size: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-bottom: 40px;
+}
+
+.acc.has-savebar {
+    padding-bottom: 110px;
+}
+
+.acc *,
+.acc *::before,
+.acc *::after {
+    box-sizing: border-box;
+}
+
+.acc button,
+.acc input,
+.acc textarea {
+    font: inherit;
+    color: inherit;
+}
+
+.acc svg {
+    flex-shrink: 0;
+}
+
+
+/* ---------- Header ---------- */
+
+.acc-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--acc-green);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.acc-head h2 {
+    margin: 4px 0;
+    font-size: 26px;
+    line-height: 1.2;
+}
+
+.acc-head p {
+    margin: 0;
+    color: var(--acc-muted);
+}
+
+
+/* ---------- Banner ---------- */
+
+.acc-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.acc-banner span {
+    flex: 1;
+}
+
+.acc-banner--info {
+    background: var(--acc-blue-soft);
+    color: #174b98;
+}
+
+.acc-banner--error {
+    background: var(--acc-red-soft);
+    color: #a3170d;
+}
+
+.acc-banner button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+
+/* ---------- Layout ---------- */
+
+.acc-grid {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.acc-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+.acc-card {
+    background: #fff;
+    border: 1px solid var(--acc-border);
+    border-radius: var(--acc-radius);
+    padding: 20px;
+    min-width: 0;
+}
+
+.acc-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.acc-card-head h3 {
+    margin: 0 0 2px;
+    font-size: 17px;
+}
+
+.acc-card-head p {
+    margin: 0;
+    color: var(--acc-muted);
+    font-size: 14px;
+}
+
+.acc-card-foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--acc-border);
+}
+
+
+/* ---------- Buttons ---------- */
+
+.acc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 10px;
+    border: 1px solid var(--acc-green);
+    background: var(--acc-green);
+    color: #fff !important;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.acc-btn:hover:not(:disabled) {
+    background: var(--acc-green-dark);
+    border-color: var(--acc-green-dark);
+}
+
+.acc-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.acc-btn--ghost {
+    background: #fff;
+    border-color: var(--acc-border);
+    color: var(--acc-ink) !important;
+}
+
+.acc-btn--ghost:hover:not(:disabled) {
+    background: var(--acc-bg);
+    border-color: #cfd6de;
+}
+
+.acc-btn--text {
+    background: none;
+    border-color: transparent;
+    color: var(--acc-muted) !important;
+    padding: 0 8px;
+}
+
+.acc-btn--text:hover:not(:disabled) {
+    background: var(--acc-bg);
+    border-color: transparent;
+    color: var(--acc-ink) !important;
+}
+
+.acc-btn--sm {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+}
+
+.acc-btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.acc-btn:focus-visible,
+.acc-tabs button:focus-visible,
+.acc-switch:focus-visible {
+    outline: 3px solid rgba(0, 146, 76, 0.35);
+    outline-offset: 2px;
+}
+
+.acc-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: acc-spin 0.7s linear infinite;
+}
+
+@keyframes acc-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* ---------- Fields ---------- */
+
+.acc-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.acc-fields--list {
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.acc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.acc-field--wide {
+    grid-column: 1 / -1;
+}
+
+.acc-label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.acc-label em {
+    margin-left: 3px;
+    color: var(--acc-red);
+    font-style: normal;
+}
+
+.acc-field input,
+.acc-field textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--acc-border);
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.acc-field textarea {
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.acc-field input:focus,
+.acc-field textarea:focus {
+    outline: 0;
+    border-color: var(--acc-green);
+    box-shadow: 0 0 0 3px rgba(0, 146, 76, 0.12);
+}
+
+.acc-field input:disabled {
+    background: var(--acc-bg);
+    color: var(--acc-muted);
+    cursor: not-allowed;
+}
+
+.acc-field.has-error input,
+.acc-field.has-error textarea {
+    border-color: var(--acc-red);
+}
+
+.acc-hint {
+    color: var(--acc-muted);
+    font-size: 12.5px;
+}
+
+.acc-err {
+    color: var(--acc-red);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+
+/* ---------- Profile card ---------- */
+
+.acc-profile {
+    padding: 0 0 20px;
+    overflow: hidden;
+    text-align: center;
+}
+
+.acc-profile-cover {
+    height: 84px;
+    background: linear-gradient(135deg, #00924c, #0b6b46 60%, #154734);
+}
+
+.acc-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--acc-green-soft);
+    color: var(--acc-green-dark);
+    font-weight: 700;
+    overflow: hidden;
+}
+
+.acc-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.acc-avatar--xl {
+    width: 96px;
+    height: 96px;
+    margin: -48px auto 10px;
+    border: 4px solid #fff;
+    font-size: 32px;
+    box-shadow: 0 6px 18px rgba(23, 33, 43, 0.12);
+}
+
+.acc-avatar--lg {
+    width: 72px;
+    height: 72px;
+    font-size: 24px;
+}
+
+.acc-profile h3 {
+    margin: 0 16px 6px;
+    font-size: 19px;
+    overflow-wrap: anywhere;
+}
+
+.acc-role {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: var(--acc-green-soft);
+    color: var(--acc-green-dark);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.acc-profile-skel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 0 20px;
+}
+
+.acc-profile-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 18px 20px 0;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--acc-border);
+    list-style: none;
+    text-align: left;
+    font-size: 14px;
+    color: var(--acc-muted);
+}
+
+.acc-profile-facts li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.acc-profile-facts span {
+    overflow-wrap: anywhere;
+}
+
+.acc-photo-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.acc-photo-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+
+/* ---------- Password ---------- */
+
+.acc-strength {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.acc-strength-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    width: 180px;
+}
+
+.acc-strength-bar span {
+    height: 6px;
+    border-radius: 999px;
+    background: #e9edf1;
+}
+
+.acc-strength-bar.is-1 span:nth-child(-n + 1) {
+    background: var(--acc-red);
+}
+
+.acc-strength-bar.is-2 span:nth-child(-n + 2) {
+    background: #e09a14;
+}
+
+.acc-strength-bar.is-3 span:nth-child(-n + 3) {
+    background: #4caf50;
+}
+
+.acc-strength-bar.is-4 span {
+    background: var(--acc-green);
+}
+
+.acc-strength small {
+    color: var(--acc-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.acc-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--acc-muted);
+    font-size: 13px;
+}
+
+.acc-rules li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.acc-rules li.is-ok {
+    color: var(--acc-green-dark);
+}
+
+
+/* ---------- Settings ---------- */
+
+.acc-settings {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.acc-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid var(--acc-border);
+    border-radius: var(--acc-radius);
+    position: sticky;
+    top: 16px;
+}
+
+.acc-tabs button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--acc-muted);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.acc-tabs button span {
+    flex: 1;
+}
+
+.acc-tabs button:hover {
+    background: var(--acc-bg);
+    color: var(--acc-ink);
+}
+
+.acc-tabs button.is-on {
+    background: var(--acc-green-soft);
+    color: var(--acc-green-dark);
+}
+
+.acc-tab-flag {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e09a14;
+}
+
+.acc-tab-flag.is-error {
+    background: var(--acc-red);
+}
+
+.acc-image {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.acc-image-box {
+    display: grid;
+    place-items: center;
+    width: 160px;
+    height: 72px;
+    padding: 8px;
+    border: 1px dashed #cfd6de;
+    border-radius: 12px;
+    background: linear-gradient(45deg, #f3f5f7 25%, transparent 25%, transparent 75%, #f3f5f7 75%) 0 0 / 16px 16px, linear-gradient(45deg, #f3f5f7 25%, #fff 25%, #fff 75%, #f3f5f7 75%) 8px 8px / 16px 16px;
+    color: #a3acb6;
+    overflow: hidden;
+}
+
+.acc-image-box.is-square {
+    width: 72px;
+}
+
+.acc-image-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.acc-image-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.acc-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--acc-border);
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.acc-toggle-row:hover {
+    background: var(--acc-bg);
+}
+
+.acc-toggle-row span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.acc-toggle-row small {
+    color: var(--acc-muted);
+    font-size: 13px;
+}
+
+
+/* Switch */
+
+.acc-switch {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+    height: 26px;
+    margin: 0;
+    border-radius: 999px;
+    background: #cfd6de;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.acc-switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: transform 0.15s;
+}
+
+.acc-switch:checked {
+    background: var(--acc-green);
+}
+
+.acc-switch:checked::after {
+    transform: translateX(18px);
+}
+
+
+/* Save bar */
+
+.acc-savebar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    padding: 12px 16px;
+    pointer-events: none;
+}
+
+.acc-savebar-in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 12px 14px 12px 18px;
+    border-radius: 14px;
+    background: #17212b;
+    color: #fff;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    pointer-events: auto;
+    animation: acc-pop 0.18s ease-out;
+}
+
+.acc-savebar-in>span {
+    font-weight: 600;
+}
+
+.acc-savebar .acc-err {
+    color: #ffb4ad;
+    font-size: 14px;
+}
+
+.acc-savebar .acc-btn--ghost {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.3);
+    color: #fff !important;
+}
+
+.acc-savebar .acc-btn--ghost:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+
+/* ---------- Loading ---------- */
+
+.acc-skel {
+    display: block;
+    height: 14px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #f1f3f5 25%, #f8f9fa 50%, #f1f3f5 75%);
+    background-size: 200% 100%;
+    animation: acc-shine 1.2s ease-in-out infinite;
+}
+
+.acc-skel--input {
+    height: 44px;
+}
+
+@keyframes acc-shine {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+
+/* ---------- Toast ---------- */
+
+.acc-toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100vw - 40px);
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #17212b;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    animation: acc-pop 0.18s ease-out;
+}
+
+.acc.has-savebar .acc-toast {
+    bottom: 96px;
+}
+
+.acc-toast--success svg {
+    color: #4ade80;
+}
+
+.acc-toast--error {
+    background: #a3170d;
+}
+
+@keyframes acc-pop {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .acc-skel,
+    .acc-spinner {
+        animation: none;
+    }
+}
+
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 960px) {
+    .acc-grid,
+    .acc-settings {
+        grid-template-columns: 1fr;
+    }
+    .acc-tabs {
+        position: static;
+        flex-direction: row;
+        overflow-x: auto;
+    }
+    .acc-tabs button {
+        width: auto;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 600px) {
+    .acc-head h2 {
+        font-size: 22px;
+    }
+    .acc-card {
+        padding: 16px;
+    }
+    .acc-fields {
+        grid-template-columns: 1fr;
+    }
+    .acc-photo-row {
+        flex-wrap: wrap;
+    }
+    .acc-card-foot .acc-btn {
+        width: 100%;
+    }
+    .acc-savebar-in {
+        padding: 12px;
+    }
+    .acc-savebar-in .acc-btn-row {
+        width: 100%;
+    }
+    .acc-savebar-in .acc-btn {
+        flex: 1;
+    }
+}
