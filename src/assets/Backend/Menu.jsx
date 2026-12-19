@@ -110,7 +110,7 @@ const MENU = [
       { to: "/admin/treatment-plans", perm: "treatment_plans", label: "Treatment Plans", icon: "plan", badge: 5 },
       { to: "/admin/appointments", perm: "appointments", label: "Appointments", icon: "calendar" },
       { to: "/admin/consultations", perm: "consultations", label: "Consultations", icon: "video" },
-      { to: "/admin/medicine-requests", perm: "medicine_requests", label: "Medicine Requests", icon: "pill", badge: 3 },
+      { to: "/admin/medirequests", perm: "medicine_requests", label: "Medicine Requests", icon: "pill", badge: 3 },
       {
         id: "bookings",
         perm: "bookings",

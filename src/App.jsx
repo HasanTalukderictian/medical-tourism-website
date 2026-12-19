@@ -93,6 +93,7 @@ import ContactMessage from './assets/Backend/ContactMessage';
 import CareerAdmin from './assets/Backend/CareerAdmin';
 import ContactMessageAdmin from './assets/Backend/ContactMessageAdmin.jsx';
 import Adminappointments from './assets/Backend/Adminappointments.jsx';
+import AdminMedicineQuery from './assets/Backend/AdminMedicineQuery.jsx';
 
 
 function Services() {
@@ -262,9 +263,10 @@ function App() {
 
                     <Route path="career-page" element={<AdminGuard perm="career"><CareerAdmin /></AdminGuard>} />
 
-                   <Route path="messages" element={<AdminGuard perm="messages"><ContactMessageAdmin /></AdminGuard>} />
+                    <Route path="messages" element={<AdminGuard perm="messages"><ContactMessageAdmin /></AdminGuard>} />
 
-                   <Route path="appointments" element={<AdminGuard perm="appointments"><Adminappointments /></AdminGuard>} />
+                    <Route path="appointments" element={<AdminGuard perm="appointments"><Adminappointments /></AdminGuard>} />
+                    <Route path="medirequests" element={<AdminGuard perm="medicine_requests"><AdminMedicineQuery /></AdminGuard>} />
 
 
 
