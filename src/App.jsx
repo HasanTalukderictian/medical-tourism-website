@@ -97,6 +97,7 @@ import AdminMedicineQuery from './assets/Backend/AdminMedicineQuery.jsx';
 import AdminPatientQuery from './assets/Backend/AdminPatientQuery.jsx';
 import AdminProfile from './assets/Backend/AdminProfile.jsx';
 import AdminSettings from './assets/Backend/AdminSettings.jsx';
+import WhatsAppButton from './assets/Frontend/WhatsAppButton.jsx';
 
 
 function Services() {
@@ -286,6 +287,8 @@ function App() {
                     <Route path="*" element={<AdminGuard perm="auto"><AdminComingSoon /></AdminGuard>} />
                 </Route>
             </Routes>
+
+              <WhatsAppButton />
         </>
     );
 }
