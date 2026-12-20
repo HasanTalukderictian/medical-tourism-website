@@ -391,7 +391,7 @@ const MENU = [
         label: "Non Medical Services",
         icon: "hand",
         children: [
-          { to: "/admin/non-medical-services/patient-support", label: "Patient Support" },
+          // { to: "/admin/non-medical-services/patient-support", label: "Patient Support" },
           { to: "/admin/non-medical-services/pick-and-drop", label: "Pick & Drop" },
           { to: "/admin/non-medical-services/transport", label: "Transport" },
           { to: "/admin/non-medical-services/interpreter", label: "Interpreter" },

@@ -29,7 +29,7 @@ export const MEDICAL_SECTIONS = [
 
 
 export const NON_MEDICAL_SECTIONS = [
-    { path: "patient-support", site: "/services/patient-support-service", file: "PatientSupport.jsx", label: "Patient Support", icon: "support", text: "Patient support service page content." },
+    // { path: "patient-support", site: "/services/patient-support-service", file: "PatientSupport.jsx", label: "Patient Support", icon: "support", text: "Patient support service page content." },
     { path: "pick-and-drop", site: "/services/pick-and-drop", file: "PickDrop.jsx", label: "Pick & Drop", icon: "car", text: "Airport pick up and drop service page." },
     { path: "transport", site: "/services/transport", file: "Transport.jsx", label: "Transport", icon: "bus", text: "Local transport service page content." },
     { path: "interpreter", site: "/services/interpreter", file: "Interpreter.jsx", label: "Interpreter", icon: "lang", text: "Interpreter service page content." },

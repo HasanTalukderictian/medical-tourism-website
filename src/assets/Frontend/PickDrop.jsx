@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../Css/PickDrop.css";
+import { API_URL } from "../../components/api";
 
 /* ---------------------------- CONTACT ----------------------------
-   Asol number boshao
+   Admin panel e number dile oita dekhabe. Admin e faka thakle ei number.
+   Asol number boshao.
 ------------------------------------------------------------------- */
-const CONTACT = {
-  phone: "+8801335-14605",
-  phoneLink: "tel:+880133514605",
-  whatsapp: "https://wa.me/880133514605",
+const CONTACT_FALLBACK = {
+  phone: "+880 1XXX-XXXXXX",
+  whatsapp: "+880 1XXX-XXXXXX",
 };
 
 /* ---------------------------- IMAGES ----------------------------
-   Unsplash er free demo photo. Nijer image dite chaile import kore bodlao:
-   import heroImg from "../Image/pickdrop/hero.jpg";  ...  hero: heroImg
+   Unsplash er free demo photo. Admin e chhobi upload korle oita dekhabe.
    Image load na hole sundor placeholder dekhabe.
 ------------------------------------------------------------------- */
 const u = (id, w = 1200) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
@@ -23,61 +23,113 @@ const IMG = {
   care: u("photo-1584515933487-779824d29309"),
 };
 
-/* ---------------------------- DATA ---------------------------- */
+/* ---------------------------- DEFAULT LEKHA ----------------------------
+   Admin panel (Non Medical > Pick & Drop > Page content) theke shob bodlano jay.
+   API na challe / kichu save na thakle ei lekha dekhabe.
+------------------------------------------------------------------- */
 const tripTypes = [
   { id: "pickup", label: "Airport Pickup", icon: "landing" },
   { id: "drop", label: "Airport Drop", icon: "takeoff" },
   { id: "round", label: "Round Trip", icon: "swap" },
 ];
 
-const cities = [
-  { city: "Chennai", country: "India", airport: "MAA", hospitals: "Apollo, MGM, Kauvery" },
-  { city: "Delhi NCR", country: "India", airport: "DEL", hospitals: "Fortis, Max, Medanta" },
-  { city: "Kolkata", country: "India", airport: "CCU", hospitals: "Apollo, AMRI, Tata Medical" },
-  { city: "Mumbai", country: "India", airport: "BOM", hospitals: "Kokilaben, Lilavati" },
-  { city: "Bangkok", country: "Thailand", airport: "BKK", hospitals: "Bumrungrad, Bangkok Hospital" },
-  { city: "Kuala Lumpur", country: "Malaysia", airport: "KUL", hospitals: "Prince Court, Gleneagles" },
-];
+const DEFAULT = {
+  hero: {
+    badge: "Patient Airport Transfer",
+    title: "Land stress-free.",
+    highlight: "We'll be waiting",
+    title_end: "at the airport.",
+    text: "Safe and comfortable airport pick & drop for patients and families travelling abroad for treatment. A friendly driver, a clean car, and a direct ride to your hospital or hotel.",
+    points: ["Live flight tracking", "Name board welcome", "Wheelchair friendly"],
+  },
+  contact: {
+    phone: CONTACT_FALLBACK.phone,
+    whatsapp: CONTACT_FALLBACK.whatsapp,
+    helpline_label: "24/7 helpline",
+    whatsapp_label: "Book on WhatsApp",
+  },
+  form: {
+    title: "Book your ride",
+    badge: "Free waiting on delays",
+    note: "No payment now. We confirm the price before your trip.",
+  },
+  stats: [
+    { value: "5,000+", label: "Airport transfers", icon: "car" },
+    { value: "6", label: "Cities covered", icon: "pin" },
+    { value: "24/7", label: "Support team", icon: "clock" },
+    { value: "4.9", label: "Average rating", icon: "star" },
+  ],
+  steps: {
+    label: "How it works",
+    title: "From the plane to your hospital in 4 easy steps",
+    text: "We plan every detail so you can focus on your treatment, not on finding a taxi.",
+    items: [
+      { icon: "doc", title: "Share flight details", text: "Send your flight number, arrival time and where you are going." },
+      { icon: "radar", title: "We track your flight", text: "Our team watches your flight live, so delays never leave you waiting." },
+      { icon: "sign", title: "Meet & greet", text: "Your driver waits at arrivals holding a board with your name." },
+      { icon: "hospital", title: "Safe drop-off", text: "We take you straight to your hospital, hotel or guest house." },
+    ],
+  },
+  services: {
+    label: "What we offer",
+    title: "Transfers made for patients",
+    text: "Every ride is planned around the patient's comfort, health and hospital schedule.",
+    items: [
+      { icon: "landing", title: "Airport Pickup", text: "Comfortable ride from the airport to your hospital or hotel on arrival." },
+      { icon: "takeoff", title: "Airport Drop", text: "On-time drop to the airport after discharge, with luggage help." },
+      { icon: "hospital", title: "Hospital Visits", text: "Daily rides between your stay and the hospital for check-ups and tests." },
+      { icon: "wheelchair", title: "Wheelchair Support", text: "Wheelchair at the gate and accessible vehicles for limited mobility." },
+      { icon: "sign", title: "Name Board Welcome", text: "A friendly face waiting at arrivals, so you never feel lost." },
+      { icon: "bag", title: "Luggage Help", text: "Drivers help load and carry your bags and medical documents." },
+    ],
+  },
+  cta: {
+    title: "Flying for treatment soon?",
+    text: "Share your flight details and we will take care of the ride. Need a car for the whole stay?",
+    button: "Book Pick & Drop",
+    link_text: "See local transport",
+  },
+  cities: [
+    { city: "Chennai", country: "India", airport: "MAA" },
+    { city: "Delhi NCR", country: "India", airport: "DEL" },
+    { city: "Kolkata", country: "India", airport: "CCU" },
+    { city: "Mumbai", country: "India", airport: "BOM" },
+    { city: "Bangkok", country: "Thailand", airport: "BKK" },
+    { city: "Kuala Lumpur", country: "Malaysia", airport: "KUL" },
+  ],
+  vehicles: [{ name: "Sedan" }, { name: "SUV / Family Car" }, { name: "Wheelchair Van" }, { name: "Micro-Bus" }],
+};
 
-const steps = [
-  { icon: "doc", title: "Share flight details", text: "Send your flight number, arrival time and where you are going." },
-  { icon: "radar", title: "We track your flight", text: "Our team watches your flight live, so delays never leave you waiting." },
-  { icon: "sign", title: "Meet & greet", text: "Your driver waits at arrivals holding a board with your name." },
-  { icon: "hospital", title: "Safe drop-off", text: "We take you straight to your hospital, hotel or guest house." },
-];
+/* API er lekha + default (je jinish API te nai sheta default theke) */
+const mergeContent = (api) => {
+  const out = {};
+  const src = api && typeof api === "object" ? api : {};
+  Object.keys(DEFAULT).forEach((key) => {
+    const def = DEFAULT[key];
+    const val = src[key];
+    if (Array.isArray(def)) {
+      out[key] = Array.isArray(val) ? val : def;
+    } else {
+      const obj = val && typeof val === "object" && !Array.isArray(val) ? val : {};
+      const merged = { ...def };
+      Object.keys(obj).forEach((k) => {
+        if (obj[k] !== null && obj[k] !== undefined) merged[k] = obj[k];
+      });
+      out[key] = merged;
+    }
+  });
+  // Phone / WhatsApp admin e faka rakhle upore er number
+  if (!out.contact.phone) out.contact.phone = CONTACT_FALLBACK.phone;
+  if (!out.contact.whatsapp) out.contact.whatsapp = CONTACT_FALLBACK.whatsapp;
+  return out;
+};
 
-const services = [
-  { icon: "landing", title: "Airport Pickup", text: "Comfortable ride from the airport to your hospital or hotel on arrival." },
-  { icon: "takeoff", title: "Airport Drop", text: "On-time drop to the airport after discharge, with luggage help." },
-  { icon: "hospital", title: "Hospital Visits", text: "Daily rides between your stay and the hospital for check-ups and tests." },
-  { icon: "wheelchair", title: "Wheelchair Support", text: "Wheelchair at the gate and accessible vehicles for limited mobility." },
-  { icon: "sign", title: "Name Board Welcome", text: "A friendly face waiting at arrivals, so you never feel lost." },
-  { icon: "bag", title: "Luggage Help", text: "Drivers help load and carry your bags and medical documents." },
-];
-
-const vehicles = [
-  { name: "Sedan", seats: "Up to 3 passengers", bags: "2 large bags", price: 25, icon: "car", best: "Patient + 1 companion" },
-  { name: "SUV / Family Car", seats: "Up to 6 passengers", bags: "4 large bags", price: 40, icon: "suv", best: "Family travelling together", popular: true },
-  { name: "Wheelchair Van", seats: "Patient + 2 companions", bags: "3 large bags", price: 60, icon: "wheelchair", best: "Limited mobility patients" },
-  { name: "Micro-Bus", seats: "Patient + 2 companions", bags: "3 large bags", price: 60, icon: "wheelchair", best: "Limited mobility patients" },
-];
-
-const features = [
-  "Flight tracking with free waiting time",
-  "Trained, polite and verified drivers",
-  "Clean, air-conditioned vehicles",
-  "Fixed price, no hidden charges",
-  "24/7 support on phone and WhatsApp",
-  "Help with local SIM and currency on arrival",
-];
-
-const faqs = [
-  { q: "What happens if my flight is delayed?", a: "We track every flight. Your driver will adjust to the new arrival time, and waiting time for delays is free." },
-  { q: "How will I find my driver at the airport?", a: "Your driver waits at the arrival gate with a board showing your name. You also get the driver's name and phone number on WhatsApp before you land." },
-  { q: "Can you arrange a wheelchair at the airport?", a: "Yes. Tell us when booking. We can arrange a wheelchair at the gate and a wheelchair-accessible vehicle for the ride." },
-  { q: "How early should I book?", a: "Booking at least 24 hours before your flight is best. For urgent trips, call or WhatsApp us and we will try our best to arrange a car." },
-  { q: "Is the price per car or per person?", a: "Prices are per car for a one-way trip. Prices shown are sample starting rates and may change by city and distance." },
-];
+/* "+880 17..." / "017..." -> "88017..." (wa.me ar tel: er jonno) */
+const digits = (v) => {
+  const d = String(v || "").replace(/\D/g, "");
+  return d.startsWith("0") ? `88${d}` : d;
+};
+const cityValue = (c) => `${c.city} (${String(c.airport || "").toUpperCase()})`;
 
 /* ---------------------------- ICONS ---------------------------- */
 const base = {
@@ -115,7 +167,7 @@ const paths = {
 
 const Icon = ({ name, size = 20 }) => (
   <svg {...base} width={size} height={size}>
-    {paths[name]}
+    {paths[name] || paths.check}
   </svg>
 );
 
@@ -169,7 +221,7 @@ const Pic = ({ src, alt, className = "" }) => {
 
 const SectionHead = ({ eyebrow, title, text, center = true }) => (
   <Reveal className={`pkd-head ${center ? "pkd-head--center" : ""}`}>
-    <span className="pkd-eyebrow">{eyebrow}</span>
+    {eyebrow && <span className="pkd-eyebrow">{eyebrow}</span>}
     <h2>{title}</h2>
     {text && <p>{text}</p>}
   </Reveal>
@@ -180,34 +232,76 @@ const emptyForm = {
   name: "",
   phone: "",
   city: "",
-  flight: "",
   date: "",
-  time: "",
   passengers: "1",
-  vehicle: "Sedan",
-  place: "",
+  vehicle: "",
   wheelchair: false,
 };
 
-const BookingForm = () => {
+/* Ajker tarikh "YYYY-MM-DD" (date er min) */
+const todayStr = () => {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+
+const BookingForm = ({ content }) => {
+  const { cities, vehicles, form: formText } = content;
   const [trip, setTrip] = useState("pickup");
-  const [form, setForm] = useState(emptyForm);
-  const [sent, setSent] = useState(false);
+  const firstVehicle = vehicles.length ? vehicles[0].name : "";
+  const [form, setForm] = useState({ ...emptyForm, vehicle: firstVehicle });
+  const [trap, setTrap] = useState(""); // bot er jonno lukano field
+  const [sent, setSent] = useState(null); // { ref, name, trip }
+  const [sending, setSending] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState("");
 
   const set = (key) => (e) => {
     const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     setForm((f) => ({
       ...f,
       [key]: value,
-      // Wheelchair dorkar hole automatic wheelchair van
-      ...(key === "wheelchair" && value ? { vehicle: "Wheelchair Van" } : {}),
+      // Wheelchair dorkar hole automatic wheelchair van (list e thakle)
+      ...(key === "wheelchair" && value && vehicles.some((v) => v.name === "Wheelchair Van") ? { vehicle: "Wheelchair Van" } : {}),
     }));
+    if (errors[key]) setErrors((er) => ({ ...er, [key]: "" }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    /* EKHANE tomar API call boshao. Ekhon shudhu demo. Data: { trip, ...form } */
-    setSent(true);
+    if (sending) return;
+    setSending(true);
+    setErrors({});
+    setFormError("");
+
+    try {
+      const res = await fetch(`${API_URL}/pick-drop/bookings`, {
+        method: "POST",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({ trip, ...form, passengers: Number(form.passengers), pd_trap: trap }),
+      });
+      const json = await res.json().catch(() => ({}));
+
+      if (res.ok) {
+        const data = (json && json.data) || {};
+        setSent({ ref: data.ref_code || "", name: form.name, trip });
+        setForm({ ...emptyForm, vehicle: firstVehicle });
+      } else if (res.status === 422 && json && json.errors) {
+        const out = {};
+        Object.keys(json.errors).forEach((k) => {
+          out[k] = json.errors[k][0];
+        });
+        setErrors(out);
+        setFormError("Please check the highlighted fields.");
+      } else if (res.status === 429) {
+        setFormError("Too many requests. Please wait a minute and try again.");
+      } else {
+        setFormError("Could not send your request. Please try again or contact us on WhatsApp.");
+      }
+    } catch {
+      setFormError("No internet connection or the server is not reachable. Please try again.");
+    }
+    setSending(false);
   };
 
   if (sent) {
@@ -218,30 +312,30 @@ const BookingForm = () => {
         </span>
         <h3>Request received!</h3>
         <p>
-          Thank you{form.name ? `, ${form.name.split(" ")[0]}` : ""}. Our team will confirm your{" "}
-          {tripTypes.find((t) => t.id === trip).label.toLowerCase()} on WhatsApp shortly.
+          Thank you{sent.name ? `, ${sent.name.split(" ")[0]}` : ""}. Our team will confirm your{" "}
+          {tripTypes.find((t) => t.id === sent.trip).label.toLowerCase()} on WhatsApp{" "}
+          <strong>within 24 hours</strong>.
         </p>
-        <button
-          type="button"
-          className="pkd-btn pkd-btn--ghost"
-          onClick={() => {
-            setForm(emptyForm);
-            setSent(false);
-          }}
-        >
+        {sent.ref && (
+          <p className="pkd-done-ref">
+            Your booking ID: <strong>{sent.ref}</strong>
+          </p>
+        )}
+        <button type="button" className="pkd-btn pkd-btn--ghost" onClick={() => setSent(null)}>
           Book another ride
         </button>
       </div>
     );
   }
 
-  const placeLabel = trip === "drop" ? "Pickup from (hospital / hotel)" : "Drop at (hospital / hotel)";
+  const err = (key) => errors[key] && <small className="pkd-error">{errors[key]}</small>;
+  const cls = (key, extra = "") => `pkd-field ${extra} ${errors[key] ? "has-error" : ""}`;
 
   return (
     <form className="pkd-form" onSubmit={handleSubmit}>
       <div className="pkd-form-top">
-        <h3>Book your ride</h3>
-        <span>Free waiting on delays</span>
+        <h3>{formText.title}</h3>
+        {formText.badge && <span>{formText.badge}</span>}
       </div>
 
       <div className="pkd-trips" role="radiogroup" aria-label="Trip type">
@@ -260,45 +354,50 @@ const BookingForm = () => {
         ))}
       </div>
 
+      {/* Bot er jonno lukano field (manush dekhe na) */}
+      <input
+        type="text"
+        name="pd_trap"
+        value={trap}
+        onChange={(e) => setTrap(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+      />
+
       <div className="pkd-fields">
-        <label className="pkd-field">
+        <label className={cls("name")}>
           <span>Patient name</span>
-          <input type="text" value={form.name} onChange={set("name")} placeholder="Full name" required />
+          <input type="text" value={form.name} onChange={set("name")} placeholder="Full name" maxLength={80} required />
+          {err("name")}
         </label>
-        <label className="pkd-field">
+        <label className={cls("phone")}>
           <span>Phone / WhatsApp</span>
-          <input type="tel" value={form.phone} onChange={set("phone")} placeholder="+880 1XXX-XXXXXX" required />
+          <input type="tel" value={form.phone} onChange={set("phone")} placeholder="+880 1XXX-XXXXXX" maxLength={30} required />
+          {err("phone")}
         </label>
-        <label className="pkd-field">
+        <label className={cls("city")}>
           <span>City / Airport</span>
           <select value={form.city} onChange={set("city")} required>
             <option value="" disabled>
               Select city
             </option>
             {cities.map((c) => (
-              <option key={c.airport} value={`${c.city} (${c.airport})`}>
-                {c.city} ({c.airport}), {c.country}
+              <option key={c.airport} value={cityValue(c)}>
+                {cityValue(c)}
+                {c.country ? `, ${c.country}` : ""}
               </option>
             ))}
           </select>
+          {err("city")}
         </label>
-        <label className="pkd-field">
-          <span>Flight number</span>
-          <input type="text" value={form.flight} onChange={set("flight")} placeholder="e.g. BG 0393" />
-        </label>
-        <label className="pkd-field">
+        <label className={cls("date")}>
           <span>{trip === "drop" ? "Flight date" : "Arrival date"}</span>
-          <input type="date" value={form.date} onChange={set("date")} required />
+          <input type="date" value={form.date} onChange={set("date")} min={todayStr()} required />
+          {err("date")}
         </label>
-        <label className="pkd-field">
-          <span>{trip === "drop" ? "Flight time" : "Arrival time"}</span>
-          <input type="time" value={form.time} onChange={set("time")} required />
-        </label>
-        <label className="pkd-field pkd-field--full">
-          <span>{placeLabel}</span>
-          <input type="text" value={form.place} onChange={set("place")} placeholder="e.g. Apollo Hospital, Greams Road" />
-        </label>
-        <label className="pkd-field">
+        <label className={cls("passengers")}>
           <span>Passengers</span>
           <select value={form.passengers} onChange={set("passengers")}>
             {["1", "2", "3", "4", "5", "6"].map((n) => (
@@ -307,8 +406,9 @@ const BookingForm = () => {
               </option>
             ))}
           </select>
+          {err("passengers")}
         </label>
-        <label className="pkd-field">
+        <label className={cls("vehicle")}>
           <span>Vehicle</span>
           <select value={form.vehicle} onChange={set("vehicle")}>
             {vehicles.map((v) => (
@@ -317,6 +417,7 @@ const BookingForm = () => {
               </option>
             ))}
           </select>
+          {err("vehicle")}
         </label>
       </div>
 
@@ -328,24 +429,55 @@ const BookingForm = () => {
         Patient needs wheelchair support
       </label>
 
-      <button type="submit" className="pkd-btn pkd-btn--full">
-        Request Pick &amp; Drop <Icon name="arrow" size={18} />
+      {formError && (
+        <p className="pkd-form-error" role="alert">
+          {formError}
+        </p>
+      )}
+
+      <button type="submit" className="pkd-btn pkd-btn--full" disabled={sending}>
+        {sending ? "Sending..." : <>Request Pick &amp; Drop <Icon name="arrow" size={18} /></>}
       </button>
-      <p className="pkd-form-note">No payment now. We confirm the price before your trip.</p>
+      {formText.note && <p className="pkd-form-note">{formText.note}</p>}
     </form>
   );
 };
 
 /* ---------------------------- PAGE ---------------------------- */
 const PickDrop = () => {
-  const [openFaq, setOpenFaq] = useState(0);
+  const [apiContent, setApiContent] = useState(null);
+  const [heroImage, setHeroImage] = useState("");
+
+  // Admin er lekha API theke. Na ashle default lekha thakbe.
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(`${API_URL}/pick-drop`, { headers: { Accept: "application/json" }, signal: ctrl.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((json) => {
+        const data = (json && json.data) || {};
+        setApiContent(data.content || null);
+        setHeroImage(data.hero_image_url || "");
+      })
+      .catch(() => {
+        /* default lekha i thakbe */
+      });
+    return () => ctrl.abort();
+  }, []);
+
+  const c = mergeContent(apiContent);
+  const { hero, contact, steps, services, cta } = c;
+  const phoneDigits = digits(contact.phone);
+  const waDigits = digits(contact.whatsapp);
 
   return (
     <main className="pkd-page">
       {/* ================= HERO ================= */}
       <section className="pkd-hero">
         <div className="pkd-hero-bg" aria-hidden="true">
-          <Pic src={IMG.hero} alt="" />
+          <Pic key={heroImage || IMG.hero} src={heroImage || IMG.hero} alt="" />
         </div>
 
         <div className="pkd-container pkd-hero-grid">
@@ -358,142 +490,132 @@ const PickDrop = () => {
               <span aria-current="page">Pick &amp; Drop</span>
             </nav>
 
-            <span className="pkd-badge">
-              <Icon name="landing" size={16} /> Patient Airport Transfer
-            </span>
+            {hero.badge && (
+              <span className="pkd-badge">
+                <Icon name="landing" size={16} /> {hero.badge}
+              </span>
+            )}
             <h1>
-              Land stress-free. <em>We&apos;ll be waiting</em> at the airport.
+              {hero.title} {hero.highlight && <em>{hero.highlight}</em>} {hero.title_end}
             </h1>
-            <p>
-              Safe and comfortable airport pick &amp; drop for patients and families travelling abroad for
-              treatment. A friendly driver, a clean car, and a direct ride to your hospital or hotel.
-            </p>
+            {hero.text && <p>{hero.text}</p>}
 
-            <ul className="pkd-hero-points">
-              <li>
-                <Icon name="radar" size={18} /> Live flight tracking
-              </li>
-              <li>
-                <Icon name="sign" size={18} /> Name board welcome
-              </li>
-              <li>
-                <Icon name="wheelchair" size={18} /> Wheelchair friendly
-              </li>
-            </ul>
+            {hero.points.length > 0 && (
+              <ul className="pkd-hero-points">
+                {hero.points.map((p, i) => (
+                  <li key={`${p}-${i}`}>
+                    <Icon name={["radar", "sign", "wheelchair", "shield", "clock"][i % 5]} size={18} /> {p}
+                  </li>
+                ))}
+              </ul>
+            )}
 
             <div className="pkd-hero-actions">
-              <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="pkd-btn pkd-btn--wa">
-                <WhatsAppIcon /> Book on WhatsApp
-              </a>
-              <a href={CONTACT.phoneLink} className="pkd-hero-call">
-                <span>
-                  <Icon name="phone" size={18} />
-                </span>
-                <div>
-                  <small>24/7 helpline</small>
-                  {CONTACT.phone}
-                </div>
-              </a>
+              {waDigits && (
+                <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noopener noreferrer" className="pkd-btn pkd-btn--wa">
+                  <WhatsAppIcon /> {contact.whatsapp_label || "Book on WhatsApp"}
+                </a>
+              )}
+              {phoneDigits && (
+                <a href={`tel:+${phoneDigits}`} className="pkd-hero-call">
+                  <span>
+                    <Icon name="phone" size={18} />
+                  </span>
+                  <div>
+                    <small>{contact.helpline_label || "Helpline"}</small>
+                    {contact.phone}
+                  </div>
+                </a>
+              )}
             </div>
           </div>
 
           <div className="pkd-hero-form" id="book">
-            <BookingForm />
+            {/* key: vehicle list bodlale form notun kore shuru */}
+            <BookingForm key={c.vehicles.map((v) => v.name).join("|")} content={c} />
           </div>
         </div>
       </section>
 
       {/* ================= STATS ================= */}
-      <section className="pkd-stats-wrap">
-        <div className="pkd-container">
-          <div className="pkd-stats">
-            {[
-              { n: "5,000+", l: "Airport transfers", icon: "car" },
-              { n: "6", l: "Cities covered", icon: "pin" },
-              { n: "24/7", l: "Support team", icon: "clock" },
-              { n: "4.9", l: "Average rating", icon: "star" },
-            ].map((s, i) => (
-              <Reveal key={s.l} className="pkd-stat" delay={i * 0.08}>
-                <span className="pkd-stat-icon">
-                  <Icon name={s.icon} size={22} />
-                </span>
-                <div>
-                  <strong>{s.n}</strong>
-                  <span>{s.l}</span>
-                </div>
-              </Reveal>
-            ))}
+      {c.stats.length > 0 && (
+        <section className="pkd-stats-wrap">
+          <div className="pkd-container">
+            <div className="pkd-stats">
+              {c.stats.map((s, i) => (
+                <Reveal key={`${s.label}-${i}`} className="pkd-stat" delay={i * 0.08}>
+                  <span className="pkd-stat-icon">
+                    <Icon name={s.icon} size={22} />
+                  </span>
+                  <div>
+                    <strong>{s.value}</strong>
+                    <span>{s.label}</span>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ================= HOW IT WORKS ================= */}
-      <section className="pkd-section">
-        <div className="pkd-container">
-          <SectionHead
-            eyebrow="How it works"
-            title="From the plane to your hospital in 4 easy steps"
-            text="We plan every detail so you can focus on your treatment, not on finding a taxi."
-          />
-          <ol className="pkd-steps">
-            {steps.map((s, i) => (
-              <Reveal as="li" key={s.title} className="pkd-step" delay={i * 0.1}>
-                <span className="pkd-step-no">{String(i + 1).padStart(2, "0")}</span>
-                <span className="pkd-step-icon">
-                  <Icon name={s.icon} size={26} />
-                </span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
+      {steps.items.length > 0 && (
+        <section className="pkd-section">
+          <div className="pkd-container">
+            <SectionHead eyebrow={steps.label} title={steps.title} text={steps.text} />
+            <ol className="pkd-steps">
+              {steps.items.map((s, i) => (
+                <Reveal as="li" key={`${s.title}-${i}`} className="pkd-step" delay={i * 0.1}>
+                  <span className="pkd-step-no">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="pkd-step-icon">
+                    <Icon name={s.icon} size={26} />
+                  </span>
+                  <h3>{s.title}</h3>
+                  {s.text && <p>{s.text}</p>}
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
 
       {/* ================= SERVICES ================= */}
-      <section className="pkd-section pkd-section--soft">
-        <div className="pkd-container">
-          <SectionHead
-            eyebrow="What we offer"
-            title="Transfers made for patients"
-            text="Every ride is planned around the patient's comfort, health and hospital schedule."
-          />
-          <div className="pkd-services">
-            {services.map((s, i) => (
-              <Reveal key={s.title} className="pkd-service" delay={(i % 3) * 0.08}>
-                <span className="pkd-service-icon">
-                  <Icon name={s.icon} size={26} />
-                </span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </Reveal>
-            ))}
+      {services.items.length > 0 && (
+        <section className="pkd-section pkd-section--soft">
+          <div className="pkd-container">
+            <SectionHead eyebrow={services.label} title={services.title} text={services.text} />
+            <div className="pkd-services">
+              {services.items.map((s, i) => (
+                <Reveal key={`${s.title}-${i}`} className="pkd-service" delay={(i % 3) * 0.08}>
+                  <span className="pkd-service-icon">
+                    <Icon name={s.icon} size={26} />
+                  </span>
+                  <h3>{s.title}</h3>
+                  {s.text && <p>{s.text}</p>}
+                </Reveal>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
-
-      
-    
-
-     
-
-    
+        </section>
+      )}
 
       {/* ================= CTA ================= */}
       <section className="pkd-cta-wrap">
         <div className="pkd-container">
           <Reveal className="pkd-cta">
             <div>
-              <h2>Flying for treatment soon?</h2>
-              <p>Share your flight details and we will take care of the ride. Need a car for the whole stay?</p>
+              <h2>{cta.title}</h2>
+              {cta.text && <p>{cta.text}</p>}
             </div>
             <div className="pkd-cta-actions">
               <a href="#book" className="pkd-btn pkd-btn--white">
-                Book Pick &amp; Drop <Icon name="arrow" size={18} />
+                {cta.button} <Icon name="arrow" size={18} />
               </a>
-              <Link to="/services/transport" className="pkd-cta-link">
-                See local transport <Icon name="arrow" size={16} />
-              </Link>
+              {cta.link_text && (
+                <Link to="/services/transport" className="pkd-cta-link">
+                  {cta.link_text} <Icon name="arrow" size={16} />
+                </Link>
+              )}
             </div>
           </Reveal>
         </div>

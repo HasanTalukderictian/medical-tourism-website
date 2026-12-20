@@ -1,0 +1,105 @@
+/* =====================================================
+   ADMIN > NON MEDICAL SERVICES ("anm-" class)
+   Rakhbe: src/assets/Backend/Css/AdminNonMedical.css
+   ===================================================== */
+
+.anm {
+    display: grid;
+    gap: 18px;
+}
+
+.anm-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.anm-head h2 {
+    margin: 0;
+    font-size: 22px;
+    color: #1f2937;
+}
+
+.anm-head p {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: #6b7280;
+}
+
+.anm-view {
+    padding: 8px 14px;
+    border: 1px solid #dfe6e1;
+    border-radius: 999px;
+    background: #fff;
+    color: #00924c;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.anm-view:hover {
+    border-color: #00924c;
+}
+
+
+/* Tab: jayga na pele porer line e jay (mobile e kete jay na) */
+
+.anm-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px;
+    border: 1px solid #e5ebe7;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.anm-tab {
+    padding: 8px 14px;
+    border-radius: 10px;
+    color: #4b5563;
+    font-size: 13.5px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.anm-tab:hover {
+    background: #f1f7f3;
+    color: #00924c;
+}
+
+.anm-tab.active {
+    background: #00924c;
+    color: #fff;
+}
+
+.anm-soon {
+    padding: 48px 20px;
+    border: 1.5px dashed #dfe6e1;
+    border-radius: 16px;
+    background: #fafcfb;
+    text-align: center;
+}
+
+.anm-soon strong {
+    font-size: 18px;
+    color: #1f2937;
+}
+
+.anm-soon p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: #6b7280;
+}
+
+@media (max-width: 600px) {
+    .anm-tab {
+        padding: 7px 11px;
+        font-size: 12.5px;
+    }
+}

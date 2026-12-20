@@ -54,8 +54,6 @@ import HowWeWorkAdmin from './assets/Backend/HowWeWork';
 import TestimonialsAdmin from './assets/Backend/Testimonials';
 
 // Admin > Medical Services (proti service alada page)
-
-
 import AdminMedicalServices from './assets/Backend/AdminMedicalServices';
 import MedicalConsultationAdmin from './assets/Backend/MedicalConsultation';
 import TeleConsultationAdmin from './assets/Backend/TeleConsultation';
@@ -98,6 +96,10 @@ import AdminPatientQuery from './assets/Backend/AdminPatientQuery.jsx';
 import AdminProfile from './assets/Backend/AdminProfile.jsx';
 import AdminSettings from './assets/Backend/AdminSettings.jsx';
 import WhatsAppButton from './assets/Frontend/WhatsAppButton.jsx';
+
+// Pick & Drop admin: duita tab (Bookings + Page content).
+// AdminPickdropPage nijei AdminPickdrop.jsx ar AdminPickdropContent.jsx import kore.
+import AdminPickdropPage from './assets/Backend/AdminPickdropPage.jsx';
 
 
 function Services() {
@@ -185,7 +187,7 @@ function App() {
                     <Route path="doctors" element={<Doctors />} />
                     <Route path="doctors/:slug" element={<DoctorsProfile />} />
                     <Route path="career" element={<Career />} />
-                    <Route path="/career/:id" element={<Career />} />
+                    <Route path="career/:id" element={<Career />} />
                     <Route path="gallery" element={<Gallery />} />
                 </Route>
 
@@ -205,8 +207,8 @@ function App() {
                     <Route path="no-access" element={<NoAccess />} />
 
 
-                    <Route path="/admin/profile" element={<AdminProfile />} />
-                    <Route path="/admin/settings" element={<AdminSettings />} />
+                    <Route path="profile" element={<AdminProfile />} />
+                    <Route path="settings" element={<AdminSettings />} />
 
                     {/* Home Page: /admin/home -> /admin/home/banner. Proti section alada page */}
                     <Route path="home" element={<AdminGuard perm="home"><AdminHome /></AdminGuard>}>
@@ -229,14 +231,14 @@ function App() {
                         <Route path="medical-accommodation" element={<MedicalAccommodationAdmin />} />
                         <Route path="air-ambulance" element={<AdminAirAmbulance />} />
                         <Route path="medicine" element={<MedicineAdmin />} />
-
                     </Route>
 
-                    {/* Non Medical Services: /admin/non-medical-services -> prothom page. Proti service alada page */}
+                    {/* Non Medical Services: /admin/non-medical-services -> Pick & Drop. Proti service alada page */}
                     <Route path="non-medical-services" element={<AdminGuard perm="non_medical_services"><AdminNonMedicalServices /></AdminGuard>}>
-                        <Route index element={<Navigate to="patient-support" replace />} />
+                        <Route index element={<Navigate to="pick-and-drop" replace />} />
                         <Route path="patient-support" element={<PatientSupportAdmin />} />
-                        <Route path="pick-and-drop" element={<PickDropAdmin />} />
+                        {/* Bookings tab + Page content tab (?tab=content) */}
+                        <Route path="pick-and-drop" element={<AdminPickdropPage />} />
                         <Route path="transport" element={<TransportAdmin />} />
                         <Route path="interpreter" element={<InterpreterAdmin />} />
                         <Route path="local-guide" element={<LocalGuideAdmin />} />
@@ -245,7 +247,6 @@ function App() {
                         <Route path="hotel" element={<HotelAdmin />} />
                     </Route>
 
-
                     {/* Company: /admin/company -> /admin/company/about. Proti page alada */}
                     <Route path="company" element={<AdminGuard perm="company"><AdminCompany /></AdminGuard>}>
                         <Route index element={<Navigate to="about" replace />} />
@@ -253,7 +254,6 @@ function App() {
                         <Route path="team" element={<AdminTeam />} />
                         <Route path="sisters" element={<AdminSister />} />
                     </Route>
-
 
                     <Route path="hospitals" element={<AdminGuard perm="hospitals"><HospitalsAdmin /></AdminGuard>} />
 
@@ -265,8 +265,6 @@ function App() {
                         <Route path="gallery" element={<AdminGallery />} />
                     </Route>
 
-
-
                     <Route path="contact-page" element={<AdminGuard perm="contact_page"><ContactMessage /></AdminGuard>} />
 
                     <Route path="career-page" element={<AdminGuard perm="career"><CareerAdmin /></AdminGuard>} />
@@ -277,8 +275,6 @@ function App() {
                     <Route path="medirequests" element={<AdminGuard perm="medicine_requests"><AdminMedicineQuery /></AdminGuard>} />
                     <Route path="queries" element={<AdminGuard perm="queries"><AdminPatientQuery /></AdminGuard>} />
 
-
-
                     {/* baki admin page ekhane add koro, jemon:
                         <Route path="queries" element={<AdminGuard perm="queries"><PatientQueries /></AdminGuard>} /> */}
 
@@ -288,7 +284,7 @@ function App() {
                 </Route>
             </Routes>
 
-              <WhatsAppButton />
+            <WhatsAppButton />
         </>
     );
 }
