@@ -1,0 +1,284 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
+
+/* =====================================================
+   Package Query (Enquiry) Form
+   ===================================================== */
+
+.pq-card {
+    --pq-primary: #689f38;
+    --pq-primary-dark: #4f7d29;
+    --pq-accent: #ee3123;
+    --pq-heading: #1f2937;
+    --pq-text: #5b6470;
+    --pq-muted: #8a93a0;
+    --pq-border: #e3e8df;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 30px 28px;
+    border: 1px solid var(--pq-border);
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(31, 41, 55, 0.1);
+    font-family: "Poppins", sans-serif;
+    color: var(--pq-text);
+    box-sizing: border-box;
+}
+
+.pq-card *,
+.pq-card *::before,
+.pq-card *::after {
+    box-sizing: border-box;
+}
+
+.pq-card h3,
+.pq-card p {
+    margin: 0;
+}
+
+
+/* ---- Head ---- */
+
+.pq-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--pq-border);
+}
+
+.pq-head-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #eef5e6;
+    color: var(--pq-primary);
+}
+
+.pq-head h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--pq-heading);
+}
+
+.pq-head p {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--pq-muted);
+}
+
+
+/* ---- Fields ---- */
+
+.pq-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.pq-field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 14px;
+}
+
+.pq-field label {
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--pq-heading);
+}
+
+.pq-field input,
+.pq-field select,
+.pq-field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--pq-border);
+    border-radius: 11px;
+    background: #fbfcf9;
+    color: var(--pq-heading);
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pq-field textarea {
+    resize: vertical;
+    min-height: 74px;
+}
+
+.pq-field select {
+    cursor: pointer;
+}
+
+.pq-field input::placeholder,
+.pq-field textarea::placeholder {
+    color: #aab2bd;
+}
+
+.pq-field input:hover,
+.pq-field select:hover,
+.pq-field textarea:hover {
+    border-color: #c7d2bb;
+}
+
+.pq-field input:focus,
+.pq-field select:focus,
+.pq-field textarea:focus {
+    outline: none;
+    border-color: var(--pq-primary);
+    box-shadow: 0 0 0 3px rgba(104, 159, 56, 0.14);
+}
+
+.pq-field.has-error input,
+.pq-field.has-error select {
+    border-color: var(--pq-accent);
+    background: #fff6f5;
+}
+
+.pq-field.has-error input:focus {
+    box-shadow: 0 0 0 3px rgba(238, 49, 35, 0.12);
+}
+
+.pq-error {
+    margin-top: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--pq-accent);
+}
+
+.pq-formerror {
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #fff6f5;
+    border: 1px solid #f6cfca;
+    color: var(--pq-accent);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+
+/* ---- Button ---- */
+
+.pq-card .pq-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 26px;
+    border: 0;
+    border-radius: 12px;
+    background: #689f38;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(79, 125, 41, 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.pq-card .pq-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: #4f7d29;
+    box-shadow: 0 14px 30px rgba(79, 125, 41, 0.36);
+}
+
+.pq-btn:disabled {
+    opacity: 0.75;
+    cursor: not-allowed;
+}
+
+.pq-btn svg {
+    transition: transform 0.2s ease;
+}
+
+.pq-btn:hover:not(:disabled) svg {
+    transform: translateX(3px);
+}
+
+.pq-btn--block {
+    width: 100%;
+    margin-top: 6px;
+}
+
+.pq-card input:focus-visible,
+.pq-card select:focus-visible,
+.pq-card textarea:focus-visible,
+.pq-card button:focus-visible {
+    outline: 3px solid var(--pq-accent);
+    outline-offset: 2px;
+}
+
+.pq-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: pq-spin 0.7s linear infinite;
+}
+
+@keyframes pq-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.pq-note {
+    margin-top: 12px;
+    font-size: 12px;
+    text-align: center;
+    color: var(--pq-muted);
+}
+
+
+/* ---- Success ---- */
+
+.pq-success {
+    text-align: center;
+}
+
+.pq-success-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: #eef5e6;
+    color: var(--pq-primary);
+}
+
+.pq-success h3 {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--pq-heading);
+}
+
+.pq-success p {
+    max-width: 380px;
+    margin: 10px auto 22px;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* ---- Responsive ---- */
+
+@media (max-width: 520px) {
+    .pq-card {
+        padding: 24px 18px;
+    }
+    .pq-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}

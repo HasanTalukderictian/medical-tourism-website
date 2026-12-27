@@ -1,14 +1,13 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../Css/Package.css";
+import { API_URL } from "../../components/api";
 
-import { packages, categories, costText, HOTLINE, HOTLINE_LINK } from "./packageData";
+import { packages as FALLBACK, categories as FALLBACK_CATS, costText } from "./packageData";
 import { Icon, Pic, Reveal } from "./HospitalUi";
+import PackageQuery from "./PackageQuery.jsx";
 
-/* Route (App.jsx e):
-   <Route path="packages" element={<Package />} />
-   PackageDetails route muche felo — ar lagbe na.
-*/
+/* Route (App.jsx e):  <Route path="packages" element={<Package />} /> */
 
 // Budget range gula BDT lakh e
 const budgets = [
@@ -19,18 +18,34 @@ const budgets = [
 ];
 
 const Package = () => {
+  const [all, setAll] = useState(FALLBACK);
+  const [cats, setCats] = useState(FALLBACK_CATS);
   const [cat, setCat] = useState("all");
   const [budget, setBudget] = useState("any");
 
+  // API theke package ana
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(`${API_URL}/packages`, { headers: { Accept: "application/json" }, signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res) => {
+        if (res && res.data && Array.isArray(res.data.items)) {
+          if (res.data.items.length) setAll(res.data.items);
+          if (res.data.categories && res.data.categories.length) setCats(res.data.categories);
+        }
+      })
+      .catch(() => { /* server off hole fallback cholbe */ });
+    return () => ctrl.abort();
+  }, []);
+
   const list = useMemo(() => {
     const b = budgets.find((x) => x.id === budget) || budgets[0];
-    return packages.filter((p) => {
+    return all.filter((p) => {
       const okCat = cat === "all" || p.category === cat;
-      // range overlap: package er cost band ar budget band mile kina
-      const okBudget = p.costMin <= b.max && p.costMax >= b.min;
+      const okBudget = p.cost_min <= b.max && p.cost_max >= b.min;
       return okCat && okBudget;
     });
-  }, [cat, budget]);
+  }, [all, cat, budget]);
 
   const reset = () => {
     setCat("all");
@@ -43,7 +58,7 @@ const Package = () => {
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const tabs = [{ id: "all", label: "All", icon: "award" }].concat(categories);
+  const tabs = [{ id: "all", label: "All", icon: "award" }].concat(cats);
   const filtered = cat !== "all" || budget !== "any";
 
   return (
@@ -57,17 +72,9 @@ const Package = () => {
           <h1 className="hx-in" style={{ "--d": "0.1s" }}>
             All-in-one medical packages, <span>clear prices.</span>
           </h1>
-          <p className="hx-in" style={{ "--d": "0.2s" }}>
-            Choose a ready-made treatment package at top accredited hospitals. Every package comes with our
-            full support, from the first medical opinion to your flight home.
-          </p>
-          <ul className="pk-hero-points hx-in" style={{ "--d": "0.3s" }}>
-            <li><Icon name="check" size={15} /> No hidden charges</li>
-            <li><Icon name="check" size={15} /> Free medical opinion</li>
-            <li><Icon name="check" size={15} /> Visa & travel support</li>
-          </ul>
+
           <a href="#pk-list" className="pk-btn hx-in" style={{ "--d": "0.4s" }} onClick={goList}>
-            View {packages.length} packages <Icon name="arrow" size={16} />
+            View {all.length} packages <Icon name="arrow" size={16} />
           </a>
         </div>
       </section>
@@ -107,7 +114,7 @@ const Package = () => {
           </div>
 
           <p className="pk-count" aria-live="polite">
-            Showing <strong>{list.length}</strong> of {packages.length} packages
+            Showing <strong>{list.length}</strong> of {all.length} packages
             {filtered && (
               <button type="button" className="pk-clear" onClick={reset}>Clear filters</button>
             )}
@@ -117,9 +124,9 @@ const Package = () => {
           {list.length ? (
             <div className="pk-grid">
               {list.map((p, i) => (
-                <article key={p.slug} className="pk-card" style={{ "--c": p.color, "--i": i }}>
+                <article key={p.id || p.slug} className="pk-card" style={{ "--c": p.color, "--i": i }}>
                   <div className="pk-card-media">
-                    <Pic src={p.img} alt={p.title} className="pk-card-pic" />
+                    <Pic src={p.image_url} alt={p.title} className="pk-card-pic" />
                     <span className="pk-card-icon"><Icon name={p.icon} size={24} /></span>
                   </div>
 
@@ -129,7 +136,7 @@ const Package = () => {
                     <div className="pk-card-foot">
                       <div className="pk-price">
                         <small>Estimated cost</small>
-                        <strong>{costText(p)}</strong>
+                        <strong>{p.cost_text ? p.cost_text : costText(p)}</strong>
                       </div>
                     </div>
                   </div>
@@ -152,7 +159,16 @@ const Package = () => {
         </div>
       </section>
 
-    
+      {/* ================= QUERY FORM ================= */}
+      <section className="pk-section pk-section--top0">
+        <div className="pk-container">
+          <Reveal className="pk-head" style={{ textAlign: "center" }}>
+            <span className="pk-label">Have a question?</span>
+            <h2 className="pk-title">Send us your query</h2>
+          </Reveal>
+          <PackageQuery />
+        </div>
+      </section>
     </main>
   );
 };

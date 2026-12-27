@@ -100,6 +100,7 @@ import WhatsAppButton from './assets/Frontend/WhatsAppButton.jsx';
 // Pick & Drop admin: duita tab (Bookings + Page content).
 // AdminPickdropPage nijei AdminPickdrop.jsx ar AdminPickdropContent.jsx import kore.
 import AdminPickdropPage from './assets/Backend/AdminPickdropPage.jsx';
+import AdminPackage from './assets/Backend/AdminPackage.jsx';
 
 
 function Services() {
@@ -274,6 +275,8 @@ function App() {
                     <Route path="appointments" element={<AdminGuard perm="appointments"><Adminappointments /></AdminGuard>} />
                     <Route path="medirequests" element={<AdminGuard perm="medicine_requests"><AdminMedicineQuery /></AdminGuard>} />
                     <Route path="queries" element={<AdminGuard perm="queries"><AdminPatientQuery /></AdminGuard>} />
+
+                      <Route path="packages" element={<AdminGuard perm="packages"><AdminPackage /></AdminGuard>} />
 
                     {/* baki admin page ekhane add koro, jemon:
                         <Route path="queries" element={<AdminGuard perm="queries"><PatientQueries /></AdminGuard>} /> */}
