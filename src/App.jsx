@@ -22,7 +22,7 @@ import Hospital from './assets/Frontend/Hospital';
 import HospitalDetails from './assets/Frontend/HospitalDetails';
 import SisterConcern from './assets/Frontend/SisterConcern';
 import Package from './assets/Frontend/Package';
-import PackageDetails from './assets/Frontend/PackageDetails';
+
 import Doctors from './assets/Frontend/Doctors';
 import DoctorsProfile from './assets/Frontend/DoctorsProfile';
 import Team from './assets/Frontend/Team';
@@ -172,7 +172,7 @@ function App() {
 
                     {/* Packages */}
                     <Route path="packages" element={<Package />} />
-                    <Route path="packages/:slug" element={<PackageDetails />} />
+                    {/* <Route path="packages/:slug" element={<PackageDetails />} /> */}
 
                     {/* More */}
                     <Route path="about" element={<About />} />
