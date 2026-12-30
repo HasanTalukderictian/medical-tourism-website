@@ -1,23 +1,22 @@
-import  { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "../../Css/PlanTreatment.css";
-import { departments, countries, hospitals, getDoctors, packages, estimate, money } from "./treatmentPlanData";
+import { departments, countries, hospitals, getDoctors, estimate, money } from "./treatmentPlanData";
 
 /* ---------------------------- CONTACT ----------------------------
    Asol number boshao
 ------------------------------------------------------------------- */
 const CONTACT = {
-  phone: "+8801335-146058",
-  phoneLink: "tel:+8801335-146058",
-  whatsapp: "https://wa.me/8801335-146058",
+  phone: "+8801XXX-XXXXXX",
+  phoneLink: "tel:+8801XXXXXXXXX",
+  whatsapp: "https://wa.me/8801XXXXXXXXX",
 };
 
-/* Step gulo (chhobir moto) */
+/* Step gulo (Package/Custom Plan bad) */
 const STEPS = [
   { id: "needs", label: "Your Needs", short: "Needs" },
   { id: "country", label: "Country", short: "Country" },
   { id: "hospital", label: "Hospital", short: "Hospital" },
   { id: "doctor", label: "Doctor & Department", short: "Doctor" },
-  { id: "plan", label: "Package / Custom Plan", short: "Plan" },
   { id: "query", label: "Send Query", short: "Query" },
 ];
 
@@ -62,6 +61,7 @@ const paths = {
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   sparkle: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
   users: <><circle cx="9" cy="8" r="3.2" /><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5" /><circle cx="17" cy="9" r="2.4" /><path d="M16.5 14.2c2.4.2 4 1.7 4.5 4.3" /></>,
+  warn: <><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /></>,
 };
 
 const Icon = ({ name, size = 20 }) => (
@@ -89,6 +89,24 @@ const HospitalPic = ({ src, alt }) => {
     <span className={`tp-hospital-pic ${failed ? "is-empty" : ""}`}>
       {failed ? <Icon name="hospital" size={26} /> : <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />}
     </span>
+  );
+};
+
+/* Country flag image (load na hole emoji fallback) */
+const Flag = ({ code, emoji, size = 40 }) => {
+  const [failed, setFailed] = useState(false);
+  if (!code || failed) return <span>{emoji}</span>;
+  return (
+    <img
+      src={`https://flagcdn.com/w80/${code}.png`}
+      srcSet={`https://flagcdn.com/w160/${code}.png 2x`}
+      width={size}
+      height={Math.round(size * 0.72)}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+      style={{ borderRadius: 6, objectFit: "cover", boxShadow: "0 2px 6px rgba(0,0,0,.12)" }}
+    />
   );
 };
 
@@ -132,6 +150,20 @@ const StepHead = ({ no, title, text }) => (
   </div>
 );
 
+/* Estimate warning — sidebar e ar form submit er por o dekhabe */
+const CostNotice = () => (
+  <div className="tp-notice" role="note">
+    <Icon name="warn" size={22} />
+    <div>
+      <strong>This is an estimated cost only</strong>
+      <p>
+        The final cost can go <b>up or down</b> depending on the patient's condition, the treatment needed, and the
+        hospital. The hospital confirms the exact cost after reviewing the reports.
+      </p>
+    </div>
+  </div>
+);
+
 /* ---------------------------- PAGE ---------------------------- */
 const emptyForm = { name: "", phone: "", email: "", age: "", travel: "", contactBy: "WhatsApp", message: "" };
 
@@ -142,12 +174,11 @@ const PlanTreatment = () => {
   const [countryId, setCountryId] = useState("");
   const [hospitalId, setHospitalId] = useState("");
   const [doctorId, setDoctorId] = useState("");
-  const [planType, setPlanType] = useState(""); // "package" | "custom"
-  const [pkgId, setPkgId] = useState("");
   const [form, setForm] = useState(emptyForm);
   const [files, setFiles] = useState([]);
   const [errors, setErrors] = useState({});
   const [sentRef, setSentRef] = useState("");
+  const [maxReached, setMaxReached] = useState(0);
 
   const wizardRef = useRef(null);
   const firstRender = useRef(true);
@@ -171,6 +202,13 @@ const PlanTreatment = () => {
     [countryId, realIds.join(",")]
   );
 
+  // Jei country te select kora disease er hospital ache, shudhu oi country dekhabe
+  const availableCountries = useMemo(
+    () => countries.filter((c) => hospitals.some((h) => h.country === c.id && supportsAll(h, realIds))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [realIds.join(",")]
+  );
+
   // Prottek department er doctor ekshathe
   const doctors = useMemo(
     () => selectedDepts.flatMap((d) => getDoctors(hospital, d)),
@@ -178,9 +216,8 @@ const PlanTreatment = () => {
     [hospital, realIds.join(",")]
   );
   const doctor = doctors.find((d) => d.id === doctorId);
-  const pkg = packages.find((p) => p.id === pkgId);
 
-  const cost = estimateAll(selectedDepts, { country, hospital, pkg: planType === "package" ? pkg : null });
+  const cost = estimateAll(selectedDepts, { country, hospital });
 
   // Step bodlale wizard er upore scroll
   useEffect(() => {
@@ -188,7 +225,7 @@ const PlanTreatment = () => {
       firstRender.current = false;
       return;
     }
-    wizardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (wizardRef.current) wizardRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [step]);
 
   /* ---------- Select korle porer gula reset ---------- */
@@ -197,14 +234,16 @@ const PlanTreatment = () => {
     const nextIds = deptIds.includes(id) ? deptIds.filter((x) => x !== id) : [...deptIds, id];
     setDeptIds(nextIds);
     const nextReal = nextIds.filter((x) => x !== "others");
+
+    // Select kora hospital e notun disease na thakle hospital reset
     const h = hospitals.find((x) => x.id === hospitalId);
     if (h && !supportsAll(h, nextReal)) setHospitalId("");
+
+    // Select kora country te oi disease er kono hospital na thakle country o reset
+    const c = countries.find((x) => x.id === countryId);
+    if (c && !hospitals.some((x) => x.country === c.id && supportsAll(x, nextReal))) setCountryId("");
+
     setDoctorId("");
-    // Shudhu "Others" thakle package hoy na, custom plan
-    if (nextIds.length > 0 && nextReal.length === 0) {
-      setPlanType("custom");
-      setPkgId("");
-    }
   };
 
   const chooseCountry = (id) => {
@@ -225,7 +264,6 @@ const PlanTreatment = () => {
     !!countryId,
     !!hospitalId,
     !!doctorId,
-    planType === "custom" || (planType === "package" && !!pkgId),
     true,
   ][step];
 
@@ -234,7 +272,6 @@ const PlanTreatment = () => {
     if (i <= step || i <= maxReached) setStep(i);
   };
 
-  const [maxReached, setMaxReached] = useState(0);
   const next = () => {
     if (!canNext) return;
     const n = Math.min(step + 1, STEPS.length - 1);
@@ -267,7 +304,7 @@ const PlanTreatment = () => {
        {
          needs: deptNames,  // ekta ba ekadhik department
          country: country.name, hospital: hospital.name,
-         doctor: doctor.name, plan: planType === "package" ? pkg.name : "Custom plan",
+         doctor: doctor.name,
          estimate: cost, ...form, reports: files
        }
        Ekhon shudhu demo. */
@@ -282,8 +319,6 @@ const PlanTreatment = () => {
     setCountryId("");
     setHospitalId("");
     setDoctorId("");
-    setPlanType("");
-    setPkgId("");
     setForm(emptyForm);
     setFiles([]);
     setErrors({});
@@ -295,8 +330,7 @@ const PlanTreatment = () => {
     { step: 0, icon: "sparkle", label: "Treatment", value: deptNames },
     { step: 1, icon: "globe", label: "Country", value: country ? `${country.flag} ${country.name}` : "" },
     { step: 2, icon: "hospital", label: "Hospital", value: hospital ? `${hospital.name}, ${hospital.city}` : "" },
-    { step: 3, icon: "doctor", label: "Doctor", value: doctorId === "any" ? "Best available doctor" : doctor?.name },
-    { step: 4, icon: "box", label: "Plan", value: planType === "custom" ? "Customised plan" : pkg ? `${pkg.name} package` : "" },
+    { step: 3, icon: "doctor", label: "Doctor", value: doctorId === "any" ? "Best available doctor" : doctor ? doctor.name : "" },
   ];
 
   return (
@@ -304,12 +338,11 @@ const PlanTreatment = () => {
       {/* ================= HERO ================= */}
       <section className="tp-hero">
         <div className="tp-container">
-         
           <span className="tp-badge">
             <Icon name="sparkle" size={16} /> Free treatment planning
           </span>
           <h1>
-            Plan your treatment <em>in 5 easy steps</em>
+            Plan your treatment <em>in 4 easy steps</em>
           </h1>
           <p>
             Choose your treatment, country, hospital and doctor. See an estimated cost instantly, then send us a
@@ -372,6 +405,9 @@ const PlanTreatment = () => {
                   <span className="tp-ref">
                     Reference: <b>{sentRef}</b>
                   </span>
+
+                  <CostNotice />
+
                   <div className="tp-done-actions">
                     <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="tp-btn tp-btn--wa">
                       <WhatsAppIcon /> Chat on WhatsApp
@@ -448,39 +484,51 @@ const PlanTreatment = () => {
                   {step === 1 && (
                     <>
                       <StepHead no={2} title="Choose a country" text="Where would you like to get treated?" />
-                      <div className="tp-grid tp-grid--2" role="radiogroup" aria-label="Country">
-                        {countries.map((c) => {
-                          const count = hospitals.filter((h) => h.country === c.id && supportsAll(h, realIds)).length;
-                          const range = estimateAll(selectedDepts, { country: c });
-                          return (
-                            <Choice key={c.id} selected={countryId === c.id} onClick={() => chooseCountry(c.id)} className="tp-country" label={c.name}>
-                              <span className="tp-flag" aria-hidden="true">
-                                {c.flag}
-                              </span>
-                              <div className="tp-country-body">
-                                <strong>{c.name}</strong>
-                                <small>{c.note}</small>
-                                <ul>
-                                  <li>
-                                    <Icon name="hospital" size={14} /> {count} {count === 1 ? "hospital" : "hospitals"}
-                                  </li>
-                                  <li>
-                                    <Icon name="plane" size={14} /> {c.flight}
-                                  </li>
-                                  <li>
-                                    <Icon name="doc" size={14} /> Visa {c.visa}
-                                  </li>
-                                </ul>
-                                {range && (
-                                  <span className="tp-from">
-                                    From <b>{money(range[0])}</b>
-                                  </span>
-                                )}
-                              </div>
-                            </Choice>
-                          );
-                        })}
-                      </div>
+                      {availableCountries.length > 0 ? (
+                        <div className="tp-grid tp-grid--2" role="radiogroup" aria-label="Country">
+                          {availableCountries.map((c) => {
+                            const count = hospitals.filter((h) => h.country === c.id && supportsAll(h, realIds)).length;
+                            const range = estimateAll(selectedDepts, { country: c });
+                            return (
+                              <Choice key={c.id} selected={countryId === c.id} onClick={() => chooseCountry(c.id)} className="tp-country" label={c.name}>
+                                <span className="tp-flag" aria-hidden="true">
+                                  <Flag code={c.code} emoji={c.flag} size={40} />
+                                </span>
+                                <div className="tp-country-body">
+                                  <strong>{c.name}</strong>
+                                  <small>{c.note}</small>
+                                  <ul>
+                                    <li>
+                                      <Icon name="hospital" size={14} /> {count} {count === 1 ? "hospital" : "hospitals"}
+                                    </li>
+                                    <li>
+                                      <Icon name="plane" size={14} /> {c.flight}
+                                    </li>
+                                    <li>
+                                      <Icon name="doc" size={14} /> Visa {c.visa}
+                                    </li>
+                                  </ul>
+                                  {range && (
+                                    <span className="tp-from">
+                                      From <b>{money(range[0])}</b>
+                                    </span>
+                                  )}
+                                </div>
+                              </Choice>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="tp-empty">
+                          <Icon name="globe" size={34} />
+                          <p>
+                            No country has a partner hospital for {onlyOther ? "this treatment" : deptNames} yet.
+                          </p>
+                          <button type="button" className="tp-btn tp-btn--ghost" onClick={() => setStep(0)}>
+                            <Icon name="left" size={16} /> Choose another treatment
+                          </button>
+                        </div>
+                      )}
                     </>
                   )}
 
@@ -490,7 +538,7 @@ const PlanTreatment = () => {
                       <StepHead
                         no={3}
                         title="Choose a hospital"
-                        text={`Hospitals in ${country?.name} for ${onlyOther ? "your treatment" : deptNames}.`}
+                        text={`Hospitals in ${country ? country.name : ""} for ${onlyOther ? "your treatment" : deptNames}.`}
                       />
                       {hospitalList.length > 0 ? (
                         <div className="tp-grid tp-grid--2" role="radiogroup" aria-label="Hospital">
@@ -502,7 +550,7 @@ const PlanTreatment = () => {
                                 <div className="tp-hospital-body">
                                   <strong>{h.name}</strong>
                                   <small>
-                                    <Icon name="pin" size={13} /> {h.city}, {country?.name}
+                                    <Icon name="pin" size={13} /> {h.city}, {country ? country.name : ""}
                                   </small>
                                   <div className="tp-hospital-meta">
                                     <span className="tp-rating">
@@ -526,7 +574,7 @@ const PlanTreatment = () => {
                         <div className="tp-empty">
                           <Icon name="hospital" size={34} />
                           <p>
-                            No partner hospital for {deptNames} in {country?.name} yet.
+                            No partner hospital for {deptNames} in {country ? country.name : ""} yet.
                           </p>
                           <button type="button" className="tp-btn tp-btn--ghost" onClick={() => setStep(1)}>
                             <Icon name="left" size={16} /> Choose another country
@@ -542,7 +590,7 @@ const PlanTreatment = () => {
                       <StepHead
                         no={4}
                         title="Doctor & department"
-                        text={`${onlyOther ? "Your treatment" : deptNames} at ${hospital?.name}. Pick a doctor or let us choose the best one for you.`}
+                        text={`${onlyOther ? "Your treatment" : deptNames} at ${hospital ? hospital.name : ""}. Pick a doctor or let us choose the best one for you.`}
                       />
                       <div className="tp-grid tp-grid--2" role="radiogroup" aria-label="Doctor">
                         {doctors.map((d) => (
@@ -577,99 +625,10 @@ const PlanTreatment = () => {
                     </>
                   )}
 
-                  {/* ===== STEP 5: PLAN ===== */}
+                  {/* ===== STEP 5: QUERY FORM ===== */}
                   {step === 4 && (
                     <>
-                      <StepHead no={5} title="Choose how to continue" text="Pick a ready package, or talk to us for a plan made just for you." />
-
-                      <div className="tp-options" role="radiogroup" aria-label="Plan type">
-                        <Choice
-                          selected={planType === "package"}
-                          onClick={() => !onlyOther && setPlanType("package")}
-                          className={`tp-option ${onlyOther ? "is-disabled" : ""}`}
-                          label="Select your package"
-                        >
-                          <span className="tp-option-no">1</span>
-                          <span className="tp-option-icon">
-                            <Icon name="box" size={26} />
-                          </span>
-                          <strong>Select your package</strong>
-                          <small>{onlyOther ? "Not available for custom treatments" : "Fixed price packages with travel and stay"}</small>
-                        </Choice>
-                        <Choice
-                          selected={planType === "custom"}
-                          onClick={() => {
-                            setPlanType("custom");
-                            setPkgId("");
-                          }}
-                          className="tp-option tp-option--alt"
-                          label="Call for your customised plan"
-                        >
-                          <span className="tp-option-no">2</span>
-                          <span className="tp-option-icon">
-                            <Icon name="phone" size={26} />
-                          </span>
-                          <strong>Call for your customised plan</strong>
-                          <small>Talk to our expert for a plan built around your case</small>
-                        </Choice>
-                      </div>
-
-                      {planType === "package" && (
-                        <div className="tp-packages" role="radiogroup" aria-label="Package">
-                          {packages.map((p) => {
-                            const range = estimateAll(selectedDepts, { country, hospital, pkg: p });
-                            return (
-                              <Choice
-                                key={p.id}
-                                selected={pkgId === p.id}
-                                onClick={() => setPkgId(p.id)}
-                                className={`tp-pkg ${p.popular ? "is-popular" : ""}`}
-                                label={`${p.name} package`}
-                              >
-                                <span className="tp-pkg-tag">{p.tag}</span>
-                                <strong>{p.name}</strong>
-                                {range && (
-                                  <span className="tp-pkg-price">
-                                    {money(range[0])}
-                                    <small> – {money(range[1])}</small>
-                                  </span>
-                                )}
-                                <ul>
-                                  {p.items.map((it) => (
-                                    <li key={it}>
-                                      <Icon name="check" size={14} /> {it}
-                                    </li>
-                                  ))}
-                                </ul>
-                              </Choice>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {planType === "custom" && (
-                        <div className="tp-call">
-                          <div>
-                            <strong>Talk to a treatment expert</strong>
-                            <span>Free call, Saturday to Thursday, 9 AM to 9 PM. Or continue to send your query.</span>
-                          </div>
-                          <div className="tp-call-actions">
-                            <a href={CONTACT.phoneLink} className="tp-btn">
-                              <Icon name="phone" size={17} /> {CONTACT.phone}
-                            </a>
-                            <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="tp-btn tp-btn--wa">
-                              <WhatsAppIcon /> WhatsApp
-                            </a>
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  )}
-
-                  {/* ===== STEP 6: QUERY FORM ===== */}
-                  {step === 5 && (
-                    <>
-                      <StepHead no={6} title="Send your query" text="Share the patient's details. We will send a free treatment plan and final cost." />
+                      <StepHead no={5} title="Send your query" text="Share the patient's details. We will send a free treatment plan and final cost." />
                       <form className="tp-form" onSubmit={handleSubmit} noValidate>
                         <div className="tp-fields">
                           <label className={`tp-field ${errors.name ? "has-error" : ""}`}>
@@ -787,7 +746,7 @@ const PlanTreatment = () => {
                     )}
                     {step < STEPS.length - 1 && (
                       <button type="button" className="tp-btn" onClick={next} disabled={!canNext}>
-                        {step === 4 ? "Continue to query" : "Next"} <Icon name="right" size={17} />
+                        {step === 3 ? "Continue to query" : "Next"} <Icon name="right" size={17} />
                       </button>
                     )}
                   </div>
@@ -827,13 +786,14 @@ const PlanTreatment = () => {
                       <strong>
                         {money(cost[0])} – {money(cost[1])}
                       </strong>
-                      <span>{planType === "package" && pkg ? `${pkg.name} package` : "Treatment only"} · USD</span>
+                      <span>Treatment only · BDT</span>
                     </>
                   ) : (
                     <strong className="tp-estimate-na">{onlyOther ? "We will send a custom quote" : "Select a treatment"}</strong>
                   )}
                 </div>
-                <p className="tp-summary-note">Estimates are for guidance only. The hospital confirms the final cost after reviewing reports.</p>
+
+                <CostNotice />
               </div>
 
               <a href={CONTACT.phoneLink} className="tp-help">

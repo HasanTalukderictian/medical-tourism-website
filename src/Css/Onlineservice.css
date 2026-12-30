@@ -8,12 +8,51 @@
     --os-green-soft: #eef5e6;
     --os-orange: #ee3123;
     --os-text: #5b6470;
+    position: relative;
+    overflow: hidden;
     font-family: "Poppins", sans-serif;
-    background: #ffffff;
     padding: 64px 20px 80px;
+    /* ---- Medical-tourism background: soft glow + halka medical cross ---- */
+    background-color: #f7faf2;
+    background-image: /* upor-bame halka green glow */
+    radial-gradient(circle at 6% 8%, rgba(104, 159, 56, 0.10), transparent 40%), /* niche-dane halka red glow */
+    radial-gradient(circle at 94% 88%, rgba(238, 49, 35, 0.06), transparent 42%), /* halka medical "plus" pattern (খুব fade) */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='54' height='54' viewBox='0 0 54 54'%3E%3Cpath d='M24 14h6v7h7v6h-7v7h-6v-7h-7v-6h7z' fill='%23689f38' fill-opacity='0.05'/%3E%3C/svg%3E");
+    background-size: auto, auto, 54px 54px;
+    background-position: center, center, center;
+    background-repeat: no-repeat, no-repeat, repeat;
+}
+
+
+/* Corner e soft decorative ring (uniqueness touch) */
+
+.os-section::before {
+    content: "";
+    position: absolute;
+    top: -120px;
+    right: -120px;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    border: 44px solid rgba(104, 159, 56, 0.06);
+    pointer-events: none;
+}
+
+.os-section::after {
+    content: "";
+    position: absolute;
+    bottom: -90px;
+    left: -90px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: 30px solid rgba(238, 49, 35, 0.05);
+    pointer-events: none;
 }
 
 .os-heading {
+    position: relative;
+    z-index: 1;
     margin: 0 0 48px;
     text-align: center;
     font-size: 32px;
@@ -40,6 +79,7 @@
 
 .os-card {
     position: relative;
+    z-index: 1;
     display: flex;
     align-items: stretch;
     max-width: 1200px;
@@ -167,6 +207,16 @@
 @media (max-width: 768px) {
     .os-section {
         padding: 44px 16px 56px;
+    }
+    .os-section::before {
+        width: 220px;
+        height: 220px;
+        top: -90px;
+        right: -90px;
+        border-width: 32px;
+    }
+    .os-section::after {
+        display: none;
     }
     .os-heading {
         margin-bottom: 28px;

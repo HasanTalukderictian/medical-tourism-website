@@ -16,9 +16,44 @@
     position: relative;
     padding: 96px 0;
     overflow: hidden;
-    background: radial-gradient(circle at 0% 0%, var(--hpk-green-soft) 0%, transparent 35%), radial-gradient(circle at 100% 100%, var(--hpk-orange-soft) 0%, transparent 30%), #fbfdf8;
     color: var(--hpk-text);
     font-family: "Poppins", sans-serif;
+    /* ---- Medical tourism background: soft glow + halka cross + halka dot ---- */
+    background-color: #fbfdf8;
+    background-image: /* upor-bame halka green glow */
+    radial-gradient(circle at 0% 0%, rgba(104, 159, 56, 0.10) 0%, transparent 38%), /* niche-dane halka red glow */
+    radial-gradient(circle at 100% 100%, rgba(238, 49, 35, 0.06) 0%, transparent 34%), /* halka medical "plus" pattern (খুব fade) */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M27 16h6v8h8v6h-8v8h-6v-8h-8v-6h8z' fill='%23689f38' fill-opacity='0.04'/%3E%3C/svg%3E");
+    background-size: auto, auto, 60px 60px;
+    background-position: center, center, center;
+    background-repeat: no-repeat, no-repeat, repeat;
+}
+
+
+/* Corner e soft decorative ring (uniqueness touch) */
+
+.hpk::before {
+    content: "";
+    position: absolute;
+    top: -130px;
+    right: -130px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    border: 46px solid rgba(104, 159, 56, 0.05);
+    pointer-events: none;
+}
+
+.hpk::after {
+    content: "";
+    position: absolute;
+    bottom: -100px;
+    left: -100px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    border: 32px solid rgba(238, 49, 35, 0.045);
+    pointer-events: none;
 }
 
 .hpk *,
@@ -50,6 +85,8 @@
 }
 
 .hpk-wrap {
+    position: relative;
+    z-index: 1;
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
@@ -433,6 +470,16 @@
 @media (max-width: 640px) {
     .hpk {
         padding: 64px 0;
+    }
+    .hpk::before {
+        width: 220px;
+        height: 220px;
+        top: -90px;
+        right: -90px;
+        border-width: 32px;
+    }
+    .hpk::after {
+        display: none;
     }
     .hpk-head {
         margin-bottom: 36px;

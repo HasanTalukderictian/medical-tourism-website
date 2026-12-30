@@ -1567,3 +1567,47 @@
         animation: none !important;
     }
 }
+
+
+/* ===== Estimate warning notice (sidebar + success) ===== */
+
+.tp-notice {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 15px 16px;
+    border: 1.5px solid #f6c9a5;
+    border-left: 4px solid var(--tp-orange);
+    border-radius: 14px;
+    background: var(--tp-orange-soft);
+    color: #8a4b1e;
+}
+
+.tp-notice svg {
+    flex: none;
+    margin-top: 1px;
+    color: var(--tp-orange);
+}
+
+.tp-notice strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #8a3b12;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.tp-notice p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* Success screen e boro + center */
+
+.tp-done .tp-notice {
+    max-width: 480px;
+    margin: 0 auto 24px;
+    text-align: left;
+}

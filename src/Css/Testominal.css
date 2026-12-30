@@ -15,9 +15,32 @@
     position: relative;
     padding: 96px 0;
     overflow: hidden;
-    background: radial-gradient(circle at 100% 0%, var(--tst-orange-soft) 0%, transparent 35%), radial-gradient(circle at 0% 100%, var(--tst-green-soft) 0%, transparent 40%), #fff;
+    /* ---- Premium clean background (soft glow + halka dot grid) ---- */
+    background-color: #fbfcf9;
+    background-image: /* upor-dane halka orange glow */
+    radial-gradient(circle at 100% 0%, rgba(238, 49, 35, 0.07) 0%, transparent 38%), /* niche-bame halka green glow */
+    radial-gradient(circle at 0% 100%, rgba(104, 159, 56, 0.09) 0%, transparent 42%), /* khub halka dot grid (clean paper feel) */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='1.5' cy='1.5' r='1.5' fill='%23689f38' fill-opacity='0.06'/%3E%3C/svg%3E");
+    background-size: auto, auto, 28px 28px;
+    background-position: center, center, center;
+    background-repeat: no-repeat, no-repeat, repeat;
     color: var(--tst-text);
     font-family: "Poppins", sans-serif;
+}
+
+
+/* Section er ekdom upore halka green-red accent line (premium touch) */
+
+.tst::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--tst-green), var(--tst-orange));
+    opacity: 0.5;
+    z-index: 1;
 }
 
 .tst *,
@@ -40,6 +63,8 @@
 }
 
 .tst-wrap {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: 0.85fr 1.15fr;
     align-items: center;
