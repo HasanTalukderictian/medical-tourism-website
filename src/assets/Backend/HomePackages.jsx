@@ -30,6 +30,9 @@ const packageApi = {
 /* Server er limit na ashle ei gula */
 const DEFAULT_LIMITS = { max_packages: 12, max_items: 10, max_image_kb: 2048, min_image_width: 400, min_image_height: 250 };
 
+/* Estimated cost er shorbochcho length (server o eki check kore) */
+const COST_MAX = 60;
+
 const ICON_LABELS = {
   heart: "Heart",
   ribbon: "Cancer",
@@ -47,7 +50,7 @@ const ICON_LABELS = {
 
 const SETTING_KEYS = ["label", "heading", "highlight", "subtitle", "note", "button_label", "button_link", "quote_link"];
 const EMPTY_SETTINGS = SETTING_KEYS.reduce((o, k) => ({ ...o, [k]: "" }), {});
-const EMPTY_FORM = { title: "", icon: "heart", items: [], link: "", is_popular: false, is_active: true };
+const EMPTY_FORM = { title: "", icon: "heart", items: [], estimated_cost: "", link: "", is_popular: false, is_active: true };
 
 /* ---------------------------- ICONS ---------------------------- */
 const base = {
@@ -96,6 +99,8 @@ const paths = {
   save: <><path d="M5 3h11l3 3v15H5z" /><path d="M8 3v5h8M8 21v-7h8v7" /></>,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   star: <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />,
+  /* Estimated cost er icon (price tag) */
+  tag: <><path d="M3 12V4h8l10 10-8 8z" /><circle cx="7.5" cy="8.5" r="1.5" /></>,
 };
 
 const Icon = ({ name, size = 18 }) => (
@@ -408,7 +413,9 @@ const PackagesCard = ({ packages, setPackages, icons, limits, quoteLink, notify 
   const full = packages.length >= limits.max_packages;
   const activeCount = packages.filter((p) => p.is_active).length;
   const q = query.trim().toLowerCase();
-  const shown = q ? packages.filter((p) => (p.title + " " + (p.items || []).join(" ")).toLowerCase().includes(q)) : packages;
+  const shown = q
+    ? packages.filter((p) => (p.title + " " + (p.items || []).join(" ") + " " + (p.estimated_cost || "")).toLowerCase().includes(q))
+    : packages;
   const canMove = !q; // khoja-khuji cholar shomoy order bodlano bondho
 
   /* ---------- On / off ---------- */
@@ -573,6 +580,14 @@ const PackagesCard = ({ packages, setPackages, icons, limits, quoteLink, notify 
                       </small>
                     </div>
                   </div>
+
+                  {/* Estimated cost */}
+                  <div className={`hpa-cost ${p.estimated_cost ? "" : "is-empty"}`}>
+                    <Icon name="tag" size={14} />
+                    <span>Estimated cost</span>
+                    <b>{p.estimated_cost || "Not set"}</b>
+                  </div>
+
                   <ul className="hpa-items">
                     {items.slice(0, 4).map((it) => (
                       <li key={it}>
@@ -616,7 +631,7 @@ const PackagesCard = ({ packages, setPackages, icons, limits, quoteLink, notify 
                 <Icon name="plus" size={26} />
               </span>
               <strong>Add a package</strong>
-              <small>Title, icon, image, treatments and a page link</small>
+              <small>Title, icon, image, cost, treatments and a page link</small>
             </button>
           )}
         </div>
@@ -671,6 +686,7 @@ const PackageForm = ({ pkg, icons, limits, onClose, onSaved }) => {
           title: pkg.title,
           icon: pkg.icon,
           items: Array.isArray(pkg.items) ? pkg.items : [],
+          estimated_cost: pkg.estimated_cost || "",
           link: pkg.link || "",
           is_popular: pkg.is_popular,
           is_active: pkg.is_active,
@@ -730,6 +746,7 @@ const PackageForm = ({ pkg, icons, limits, onClose, onSaved }) => {
     const local = {};
     if (!form.title.trim()) local.title = "Write the package title.";
     if (!form.items.length) local.items = "Add at least one treatment.";
+    if (form.estimated_cost.trim().length > COST_MAX) local.estimated_cost = `Use ${COST_MAX} characters or fewer.`;
     if (Object.keys(local).length) return setErrors(local);
 
     setSaving(true);
@@ -738,6 +755,7 @@ const PackageForm = ({ pkg, icons, limits, onClose, onSaved }) => {
     fd.append("title", form.title.trim());
     fd.append("icon", form.icon);
     form.items.forEach((it) => fd.append("items[]", it));
+    fd.append("estimated_cost", form.estimated_cost.trim());
     fd.append("link", form.link.trim());
     fd.append("is_popular", form.is_popular ? "1" : "0");
     fd.append("is_active", form.is_active ? "1" : "0");
@@ -811,6 +829,28 @@ const PackageForm = ({ pkg, icons, limits, onClose, onSaved }) => {
             <Field label="Title" error={errors.title}>
               <input value={form.title} maxLength={80} onChange={(e) => set("title", e.target.value)} placeholder="Cardiology" autoFocus />
             </Field>
+
+            {/* ---------- Estimated cost ---------- */}
+            <Field
+              label="Estimated Cost"
+              optional
+              hint="Shown on the card. Write a price or a range. Leave empty to hide it."
+              error={errors.estimated_cost}
+            >
+              <div className="bna-icon-input">
+                <Icon name="tag" size={16} />
+                <input
+                  value={form.estimated_cost}
+                  maxLength={COST_MAX}
+                  onChange={(e) => set("estimated_cost", e.target.value)}
+                  placeholder="৳1,50,000 – ৳3,00,000"
+                />
+              </div>
+              <small className="bna-count">
+                {form.estimated_cost.length}/{COST_MAX}
+              </small>
+            </Field>
+
             <Field
               label="Details page"
               optional

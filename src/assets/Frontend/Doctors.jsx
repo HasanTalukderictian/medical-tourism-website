@@ -4,23 +4,10 @@ import "../../Css/Doctors.css";
 
 import { doctors, doctorLink, allDocSpecialties, initials, HOTLINE, HOTLINE_LINK } from "./doctorData";
 import { getHospital } from "./hospitalData";
-import { Icon, Star, Reveal, specialtyIcon } from "./HospitalUi";
-
-
-
-const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-const expOptions = [
-  { id: 0, label: "Any" },
-  { id: 10, label: "10+ yrs" },
-  { id: 15, label: "15+ yrs" },
-  { id: 20, label: "20+ yrs" },
-];
+import { Icon, Reveal, specialtyIcon } from "./HospitalUi";
 
 const sorts = {
-  rating: { label: "Top rated", fn: (a, b) => b.rating - a.rating || b.reviews - a.reviews },
   exp: { label: "Most experienced", fn: (a, b) => b.experience - a.experience },
-  feeLow: { label: "Fee: low to high", fn: (a, b) => a.fee - b.fee },
   name: { label: "Name A–Z", fn: (a, b) => a.name.localeCompare(b.name) },
 };
 
@@ -29,7 +16,7 @@ const list0 = doctors.map((d) => ({ ...d, h: getHospital(d.hospital.country, d.h
 const countries = [...new Set(list0.map((d) => d.h?.country).filter(Boolean))];
 
 // Photo, na thakle initials
-const Avatar =({ d, className = "" }) => {
+const Avatar = ({ d, className = "" }) => {
   const [failed, setFailed] = useState(!d.photo);
   return (
     <span className={`dc-avatar ${className}`}>
@@ -43,10 +30,7 @@ const Doctors = () => {
   const [query, setQuery] = useState("");
   const [specs, setSpecs] = useState(() => (params.get("specialty") ? [params.get("specialty")] : []));
   const [country, setCountry] = useState("");
-  const [gender, setGender] = useState("");
-  const [minExp, setMinExp] = useState(0);
-  const [videoOnly, setVideoOnly] = useState(false);
-  const [sort, setSort] = useState("rating");
+  const [sort, setSort] = useState("exp");
   const [drawer, setDrawer] = useState(false);
 
   // Mobile filter drawer khola thakle page scroll bondho
@@ -65,25 +49,19 @@ const Doctors = () => {
     return list0
       .filter((d) => !specs.length || specs.includes(d.specialty))
       .filter((d) => !country || d.h?.country === country)
-      .filter((d) => !gender || d.gender === gender)
-      .filter((d) => d.experience >= minExp)
-      .filter((d) => !videoOnly || d.video)
       .filter(
         (d) =>
           !q ||
           `${d.name} ${d.specialty} ${d.designation} ${d.h?.name || ""} ${d.expertise.join(" ")}`.toLowerCase().includes(q)
       )
       .sort(sorts[sort].fn);
-  }, [query, specs, country, gender, minExp, videoOnly, sort]);
+  }, [query, specs, country, sort]);
 
   const toggleSpec = (s) => setSpecs((arr) => (arr.includes(s) ? arr.filter((x) => x !== s) : [...arr, s]));
-  const activeCount = specs.length + (country ? 1 : 0) + (gender ? 1 : 0) + (minExp ? 1 : 0) + (videoOnly ? 1 : 0);
+  const activeCount = specs.length + (country ? 1 : 0);
   const clearAll = () => {
     setSpecs([]);
     setCountry("");
-    setGender("");
-    setMinExp(0);
-    setVideoOnly(false);
     setQuery("");
   };
 
@@ -117,8 +95,6 @@ const Doctors = () => {
           ))}
         </div>
       </div>
-
-    
     </>
   );
 
@@ -222,29 +198,9 @@ const Doctors = () => {
                         <li><Icon name="briefcase" size={15} /> {d.experience} years</li>
                         <li><Icon name="language" size={15} /> {d.languages.join(", ")}</li>
                       </ul>
-
-                      <div className="dc-days" aria-label="Available days">
-                        {dayNames.map((n, di) => (
-                          <span key={n} className={d.days.includes(di) ? "on" : ""} aria-hidden={!d.days.includes(di)}>
-                            {n}
-                          </span>
-                        ))}
-                      </div>
                     </div>
 
                     <div className="dc-card-side">
-                      <div className="dc-rating">
-                        <span><Star size={15} /> {d.rating}</span>
-                        <small>{d.reviews} reviews</small>
-                      </div>
-                      <div className="dc-fee">
-                        <small>Consultation</small>
-                        <strong>${d.fee}</strong>
-                        {d.video && <small className="dc-tele">Video: ${d.teleFee}</small>}
-                      </div>
-                      <Link to={`${doctorLink(d)}#book`} className="dc-btn dc-btn--block">
-                        Book Appointment
-                      </Link>
                       <Link to={doctorLink(d)} className="dc-btn dc-btn--line dc-btn--block">
                         View Profile
                       </Link>

@@ -102,16 +102,56 @@ const loadHospitalMenu = () => {
   return hospitalMenuRequest;
 };
 
-const packages = [
-  { to: "/packages", label: "All Packages", icon: "grid" },
+/* Packages menu: Admin > Home Page > Treatment Packages theke ashe (GET /api/home-packages).
+   Admin e add / hide / order bodlale menu o bodlay.
+   API ashar age / bondho thakle ei list dekhay. */
+const FALLBACK_PACKAGES = [
   { to: "/packages/health-checkup", label: "Health Checkup", icon: "pulse" },
   { to: "/packages/cardiac-care", label: "Cardiac Care", icon: "heart" },
   { to: "/packages/cancer-treatment", label: "Cancer Treatment", icon: "ribbon" },
 ];
 
+// Menu te koyta package dekhabe (beshi hole "View all N packages")
+const MENU_PACKAGES = 8;
+
+/* API data -> [{ key, to, label, icon, hasPage }] */
+const toPackageLinks = (data) => {
+  const list = data && Array.isArray(data.packages) ? data.packages : [];
+  return list
+    .filter((p) => p && p.title && p.is_active !== false)
+    .map((p) => {
+      const link = (p.link || "").trim();
+      return {
+        key: String(p.id != null ? p.id : p.slug),
+        // Nijer page thakle sekhane, na thakle All Packages page e oi package e
+        to: link || `/packages${p.slug ? `#${p.slug}` : ""}`,
+        label: p.title,
+        icon: p.icon || "heart",
+        hasPage: !!link,
+      };
+    });
+};
+
+let packageMenuRequest = null;
+const loadPackageMenu = () => {
+  if (!packageMenuRequest) {
+    packageMenuRequest = fetch(`${API_URL}/home-packages`, { headers: { Accept: "application/json" } })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((json) => toPackageLinks(json && json.data))
+      .catch((err) => {
+        packageMenuRequest = null; // porer bar abar try korbe
+        throw err;
+      });
+  }
+  return packageMenuRequest;
+};
+
 const more = [
   { to: "/about", label: "About Us", icon: "info" },
-  // { to: "/doctors", label: "Doctors", icon: "stetho" },
+  { to: "/doctors", label: "Doctors", icon: "stetho" },
   { to: "/team", label: "Our Team", icon: "users" },
   // { to: "/partners", label: "Partners", icon: "handshake" },
   // { to: "/blog", label: "Blog", icon: "doc" },
@@ -163,11 +203,22 @@ const paths = {
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   image: <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.8" /><path d="M21 16l-5-5-8 8" /></>,
   link: <><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>,
+
+  /* Package er icon (Admin > Treatment Packages er icon er sathe eki) */
+  bone: <path d="M7 4a2.5 2.5 0 0 0-2.4 3.2A2.5 2.5 0 1 0 7.8 10L14 16.2a2.5 2.5 0 1 0 2.8 3.2A2.5 2.5 0 1 0 20 16.6 2.5 2.5 0 1 0 16.2 14L10 7.8A2.5 2.5 0 0 0 7 4z" />,
+  brain: <><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1z" /><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1" /></>,
+  eye: <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
+  female: <><circle cx="12" cy="9" r="5" /><path d="M12 14v7M9 18h6" /></>,
+  tooth: <path d="M8 3c-2.5 0-4 2-4 4.5 0 3 1.5 4.5 2 7.5.4 2.5 1 6 2.5 6s1.8-4 3.5-4 2 4 3.5 4 2.1-3.5 2.5-6c.5-3 2-4.5 2-7.5C20 5 18.5 3 16 3c-1.8 0-2.6 1-4 1S9.8 3 8 3z" />,
+  kidney: <><path d="M9 4C5.5 4 4 7.5 4 11s1.5 8 5 8c2 0 3-1.5 3-3.5 0-1.6-1.5-2.3-1.5-4s1.5-2.3 1.5-4C12 5.5 11 4 9 4z" /><path d="M15 4c3.5 0 5 3.5 5 7s-1.5 8-5 8" /><path d="M12 11.5h3" /></>,
+  lungs: <><path d="M12 4v8M12 10l-3 2M12 10l3 2" /><path d="M8.5 7C6 7 4 11 4 15.5 4 18 5 20 7 20c2 0 2.5-1.5 2.5-3.5V8.5C9.5 7.6 9.1 7 8.5 7zM15.5 7C18 7 20 11 20 15.5c0 2.5-1 4.5-3 4.5s-2.5-1.5-2.5-3.5V8.5c0-.9.4-1.5 1-1.5z" /></>,
+  baby: <><circle cx="12" cy="12" r="8.5" /><path d="M9 11h.01M15 11h.01M9.5 15a3.5 3.5 0 0 0 5 0" /><path d="M12 3.5c-1 1.3-1 2.5 0 3.5" /></>,
+  stomach: <path d="M9 3v4c0 1.5-1 2-2.5 2.5C4.5 10.2 4 12 4 14c0 4 3 7 7.5 7 4 0 8.5-2.5 8.5-7 0-2.5-1.5-4-3.5-4-1.8 0-2.5 1.3-4 1.3-1.2 0-1.5-.8-1.5-2.3V3" />,
 };
 
 const Icon = ({ name, size = 18 }) => (
   <svg {...base} width={size} height={size}>
-    {paths[name]}
+    {paths[name] || paths.heart}
   </svg>
 );
 
@@ -211,6 +262,44 @@ const MenuLinks = ({ items, cols }) => (
     ))}
   </ul>
 );
+
+/* Packages dropdown: All Packages + admin er package gula */
+const PackageLinks = ({ items }) => {
+  const shown = items.slice(0, MENU_PACKAGES);
+  return (
+    <ul className="nv-list">
+      <li>
+        <NavLink to="/packages" end className="nv-mlink">
+          <span className="nv-micon"><Icon name="grid" size={17} /></span>
+          All Packages
+        </NavLink>
+      </li>
+      {shown.map((item) => (
+        <li key={item.key || item.to}>
+          {/* Nijer page thakle NavLink (active highlight), na thakle shadharon Link */}
+          {item.hasPage === false ? (
+            <Link to={item.to} className="nv-mlink">
+              <span className="nv-micon"><Icon name={item.icon} size={17} /></span>
+              {item.label}
+            </Link>
+          ) : (
+            <NavLink to={item.to} end className="nv-mlink">
+              <span className="nv-micon"><Icon name={item.icon} size={17} /></span>
+              {item.label}
+            </NavLink>
+          )}
+        </li>
+      ))}
+      {items.length > MENU_PACKAGES && (
+        <li className="nv-all">
+          <Link to="/packages">
+            View all {items.length} packages <Icon name="arrow" size={14} />
+          </Link>
+        </li>
+      )}
+    </ul>
+  );
+};
 
 /* Service er list (sub-menu thakle pashe / niche khole) */
 const ServiceLinks = ({ items, openSub, setOpenSub }) => (
@@ -335,6 +424,7 @@ function Header() {
   const [openSub, setOpenSub] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const [hospitalMenu, setHospitalMenu] = useState(FALLBACK_COUNTRIES);
+  const [packageMenu, setPackageMenu] = useState(FALLBACK_PACKAGES);
   const location = useLocation();
   const navRef = useRef(null);
   const path = location.pathname;
@@ -348,6 +438,21 @@ function Header() {
       })
       .catch((err) => {
         console.warn("Hospital menu could not load, showing countries only.", err);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Backend theke package er naam (Admin > Home Page > Treatment Packages)
+  useEffect(() => {
+    let alive = true;
+    loadPackageMenu()
+      .then((list) => {
+        if (alive && list.length) setPackageMenu(list);
+      })
+      .catch((err) => {
+        console.warn("Package menu could not load, showing the default list.", err);
       });
     return () => {
       alive = false;
@@ -467,9 +572,10 @@ function Header() {
                 <HospitalLinks countries={hospitalMenu} openCountry={openCountry} setOpenCountry={setOpenCountry} />
               </Dropdown>
 
-              <Dropdown id="packages" label="Packages" active={path.startsWith("/packages")} {...ddProps}>
-                <MenuLinks items={packages} />
-              </Dropdown>
+              {/* Packages: All Packages + admin er package (backend theke) */}
+              <li className="nv-item">
+                <NavLink to="/packages" className="nv-link">Packages</NavLink>
+              </li>
 
               <Dropdown id="more" label="More" active={isIn(more)} {...ddProps}>
                 <MenuLinks items={more} />

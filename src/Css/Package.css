@@ -207,7 +207,8 @@
     bottom: -160px;
     width: 380px;
     height: 380px;
-    border: 50px solid rgba(104, 159, 56, 0.08);
+    border: 50px solid rgba(238, 49, 35, 0.08);
+    /* red (brand accent) */
     border-radius: 50%;
 }
 
