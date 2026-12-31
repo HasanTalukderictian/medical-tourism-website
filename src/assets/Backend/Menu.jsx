@@ -102,35 +102,34 @@ const MENU = [
   },
 
   /* ---------- Website theke asha request / form ---------- */
-  {
-    title: "Requests",
-    items: [
-      { to: "/admin/queries", perm: "queries", label: "Patient Queries", icon: "inbox" },
-      { to: "/admin/treatment-plans", perm: "treatment_plans", label: "Treatment Plans", icon: "plan" },
-      { to: "/admin/appointments", perm: "appointments", label: "Appointments", icon: "calendar" },
-      // { to: "/admin/consultations", perm: "consultations", label: "Consultations", icon: "video" },
-      { to: "/admin/medirequests", perm: "medicine_requests", label: "Medicine Requests", icon: "pill" },
-      {
-        id: "bookings",
-        perm: "bookings",
-        label: "Service Bookings",
-        icon: "ticket",
-        children: [
-          { to: "/admin/bookings/hotels", label: "Hotels" },
-          { to: "/admin/bookings/pick-drop", label: "Pick & Drop" },
-          { to: "/admin/bookings/transport", label: "Transport" },
-          { to: "/admin/bookings/interpreters", label: "Interpreters" },
-          { to: "/admin/bookings/local-guides", label: "Local Guides" },
-          { to: "/admin/bookings/air-tickets", label: "Air Tickets" },
-          { to: "/admin/bookings/air-ambulance", label: "Air Ambulance" },
-        ],
-      },
-      // { to: "/admin/visa", perm: "visa", label: "Visa Processing", icon: "doc" },
-      // { to: "/admin/job-applications", perm: "job_applications", label: "Job Applications", icon: "users" },
-      { to: "/admin/messages", perm: "messages", label: "Contact Messages", icon: "mail" },
-    ],
-  },
-
+ {
+  title: "Requests",
+  items: [
+    { to: "/admin/queries", perm: "queries", label: "Patient Queries", icon: "inbox" },
+    { to: "/admin/plan-query", perm: "treatment_plans", label: "Treatment Query", icon: "plan" },
+    { to: "/admin/appointments", perm: "appointments", label: "Appointments", icon: "calendar" },
+    // { to: "/admin/consultations", perm: "consultations", label: "Consultations", icon: "video" },
+    { to: "/admin/medirequests", perm: "medicine_requests", label: "Medicine Requests", icon: "pill" },
+    {
+      id: "bookings",
+      perm: "bookings",
+      label: "Service Bookings",
+      icon: "ticket",
+      children: [
+        { to: "/admin/bookings/hotels", label: "Hotels" },
+        { to: "/admin/bookings/pick-drop", label: "Pick & Drop" },
+        { to: "/admin/bookings/transport", label: "Transport" },
+        { to: "/admin/bookings/interpreters", label: "Interpreters" },
+        { to: "/admin/bookings/local-guides", label: "Local Guides" },
+        { to: "/admin/bookings/air-tickets", label: "Air Tickets" },
+        { to: "/admin/bookings/air-ambulance", label: "Air Ambulance" },
+      ],
+    },
+    // { to: "/admin/visa", perm: "visa", label: "Visa Processing", icon: "doc" },
+    // { to: "/admin/job-applications", perm: "job_applications", label: "Job Applications", icon: "users" },
+    { to: "/admin/messages", perm: "messages", label: "Contact Messages", icon: "mail" },
+  ],
+},
   {
     title: "System",
     items: [

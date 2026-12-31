@@ -1,17 +1,43 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "../../Css/PlanTreatment.css";
-import { departments, countries, hospitals, getDoctors, estimate, money } from "./treatmentPlanData";
+import { API_URL } from "../../components/api";
 
-/* ---------------------------- CONTACT ----------------------------
-   Asol number boshao
-------------------------------------------------------------------- */
-const CONTACT = {
-  phone: "+8801XXX-XXXXXX",
-  phoneLink: "tel:+8801XXXXXXXXX",
-  whatsapp: "https://wa.me/8801XXXXXXXXX",
+/* =====================================================
+   PLAN TREATMENT — content ekhon API theke ashe
+   GET  /api/treatment-plan/content   -> settings + departments + countries + hospitals + doctors
+   POST /api/treatment-plans          -> query (form submit)
+   Admin: PlanTreatmentAdmin.jsx theke shob edit hoy
+   ===================================================== */
+
+/* ---------- estimate / money helpers (treatmentPlanData er moto) ---------- */
+const estimate = ({ dept, country, hospital }) => {
+  if (!dept || !Array.isArray(dept.cost)) return null;
+  let min = dept.cost[0];
+  let max = dept.cost[1];
+  if (!min && !max) return null;
+  if (country && country.factor) {
+    min *= country.factor;
+    max *= country.factor;
+  }
+  if (hospital && hospital.factor) {
+    min *= hospital.factor;
+    max *= hospital.factor;
+  }
+  return [Math.round(min / 1000) * 1000, Math.round(max / 1000) * 1000];
 };
 
-/* Step gulo (Package/Custom Plan bad) */
+const money = (n) => {
+  if (n == null || isNaN(n)) return "";
+  return "৳" + Math.round(n).toLocaleString("en-IN");
+};
+
+/* Ekadhik department er khoroch jog kore (cost 0 hole bad) */
+const estimateAll = (depts, rest) => {
+  const ranges = depts.map((d) => estimate({ dept: d, ...rest })).filter(Boolean);
+  if (!ranges.length) return null;
+  return ranges.reduce((sum, r) => [sum[0] + r[0], sum[1] + r[1]], [0, 0]);
+};
+
 const STEPS = [
   { id: "needs", label: "Your Needs", short: "Needs" },
   { id: "country", label: "Country", short: "Country" },
@@ -66,7 +92,7 @@ const paths = {
 
 const Icon = ({ name, size = 20 }) => (
   <svg {...base} width={size} height={size}>
-    {paths[name]}
+    {paths[name] || paths.plus}
   </svg>
 );
 
@@ -82,7 +108,6 @@ const WhatsAppIcon = ({ size = 18 }) => (
   </svg>
 );
 
-/* Hospital er chhoto chhobi (load na hole icon dekhabe) */
 const HospitalPic = ({ src, alt }) => {
   const [failed, setFailed] = useState(!src);
   return (
@@ -92,7 +117,6 @@ const HospitalPic = ({ src, alt }) => {
   );
 };
 
-/* Country flag image (load na hole emoji fallback) */
 const Flag = ({ code, emoji, size = 40 }) => {
   const [failed, setFailed] = useState(false);
   if (!code || failed) return <span>{emoji}</span>;
@@ -113,31 +137,15 @@ const Flag = ({ code, emoji, size = 40 }) => {
 const initials = (name) =>
   name
     .replace("Dr. ", "")
+    .replace("Prof. ", "")
     .split(" ")
     .map((w) => w[0])
     .slice(0, 2)
     .join("");
 
-/* Ekadhik department er khoroch jog kore (Others er dam nai, tai bad) */
-const estimateAll = (depts, rest) => {
-  const ranges = depts.map((d) => estimate({ dept: d, ...rest })).filter(Boolean);
-  if (!ranges.length) return null;
-  return ranges.reduce((sum, r) => [sum[0] + r[0], sum[1] + r[1]], [0, 0]);
-};
-
-/* Ekta select kora jay emon card (radio er moto) */
 const Choice = ({ selected, onClick, className = "", children, label, role = "radio" }) => (
-  <button
-    type="button"
-    role={role}
-    aria-checked={selected}
-    aria-label={label}
-    className={`tp-choice ${selected ? "is-selected" : ""} ${className}`}
-    onClick={onClick}
-  >
-    <span className="tp-tick" aria-hidden="true">
-      <Icon name="check" size={13} />
-    </span>
+  <button type="button" role={role} aria-checked={selected} aria-label={label} className={`tp-choice ${selected ? "is-selected" : ""} ${className}`} onClick={onClick}>
+    <span className="tp-tick" aria-hidden="true"><Icon name="check" size={13} /></span>
     {children}
   </button>
 );
@@ -150,26 +158,16 @@ const StepHead = ({ no, title, text }) => (
   </div>
 );
 
-/* Estimate warning — sidebar e ar form submit er por o dekhabe */
-const CostNotice = () => (
-  <div className="tp-notice" role="note">
-    <Icon name="warn" size={22} />
-    <div>
-      <strong>This is an estimated cost only</strong>
-      <p>
-        The final cost can go <b>up or down</b> depending on the patient's condition, the treatment needed, and the
-        hospital. The hospital confirms the exact cost after reviewing the reports.
-      </p>
-    </div>
-  </div>
-);
-
 /* ---------------------------- PAGE ---------------------------- */
 const emptyForm = { name: "", phone: "", email: "", age: "", travel: "", contactBy: "WhatsApp", message: "" };
+const emptyContent = { settings: {}, departments: [], countries: [], hospitals: [], doctors: [] };
 
 const PlanTreatment = () => {
+  const [content, setContent] = useState(null);
+  const [loadingContent, setLoadingContent] = useState(true);
+
   const [step, setStep] = useState(0);
-  const [deptIds, setDeptIds] = useState([]); // ekta ba ekadhik department
+  const [deptIds, setDeptIds] = useState([]);
   const [otherText, setOtherText] = useState("");
   const [countryId, setCountryId] = useState("");
   const [hospitalId, setHospitalId] = useState("");
@@ -179,11 +177,43 @@ const PlanTreatment = () => {
   const [errors, setErrors] = useState({});
   const [sentRef, setSentRef] = useState("");
   const [maxReached, setMaxReached] = useState(0);
+  const [sending, setSending] = useState(false);
 
   const wizardRef = useRef(null);
   const firstRender = useRef(true);
 
-  // Bachai kora department gula (Others chhara)
+  /* ---------- content load ---------- */
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const res = await fetch(`${API_URL}/treatment-plan/content`, { headers: { Accept: "application/json" } });
+        const json = await res.json();
+        if (alive) setContent((json && json.data) || emptyContent);
+      } catch (e) {
+        if (alive) setContent(emptyContent);
+      } finally {
+        if (alive) setLoadingContent(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const data = content || emptyContent;
+  const settings = data.settings || {};
+  const departments = data.departments || [];
+  const countries = data.countries || [];
+  const hospitals = data.hospitals || [];
+  const allDoctors = data.doctors || [];
+
+  const CONTACT = {
+    phone: settings.contact_phone || "",
+    phoneLink: settings.contact_phone_link || "",
+    whatsapp: settings.contact_whatsapp || "",
+  };
+
   const selectedDepts = departments.filter((d) => deptIds.includes(d.id) && d.id !== "others");
   const realIds = selectedDepts.map((d) => d.id);
   const isOther = deptIds.includes("others");
@@ -193,33 +223,32 @@ const PlanTreatment = () => {
   const country = countries.find((c) => c.id === countryId);
   const hospital = hospitals.find((h) => h.id === hospitalId);
 
-  // Hospital e bachai kora SHOB department thakte hobe
-  const supportsAll = (h, ids) => ids.every((id) => h.depts.includes(id));
+  const supportsAll = (h, ids) => ids.every((id) => (h.depts || []).includes(id));
 
   const hospitalList = useMemo(
     () => hospitals.filter((h) => h.country === countryId && supportsAll(h, realIds)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [countryId, realIds.join(",")]
+    [countryId, realIds.join(","), hospitals]
   );
 
-  // Jei country te select kora disease er hospital ache, shudhu oi country dekhabe
   const availableCountries = useMemo(
     () => countries.filter((c) => hospitals.some((h) => h.country === c.id && supportsAll(h, realIds))),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [realIds.join(",")]
+    [realIds.join(","), countries, hospitals]
   );
 
-  // Prottek department er doctor ekshathe
   const doctors = useMemo(
-    () => selectedDepts.flatMap((d) => getDoctors(hospital, d)),
+    () => {
+      if (!hospital) return [];
+      return selectedDepts.flatMap((d) => allDoctors.filter((x) => x.hospital === hospital.id && x.dept === d.id));
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hospital, realIds.join(",")]
+    [hospital, realIds.join(","), allDoctors]
   );
   const doctor = doctors.find((d) => d.id === doctorId);
 
   const cost = estimateAll(selectedDepts, { country, hospital });
 
-  // Step bodlale wizard er upore scroll
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
@@ -229,17 +258,14 @@ const PlanTreatment = () => {
   }, [step]);
 
   /* ---------- Select korle porer gula reset ---------- */
-  // Click korle add / remove (ekta ba ekadhik)
   const chooseDept = (id) => {
     const nextIds = deptIds.includes(id) ? deptIds.filter((x) => x !== id) : [...deptIds, id];
     setDeptIds(nextIds);
     const nextReal = nextIds.filter((x) => x !== "others");
 
-    // Select kora hospital e notun disease na thakle hospital reset
     const h = hospitals.find((x) => x.id === hospitalId);
     if (h && !supportsAll(h, nextReal)) setHospitalId("");
 
-    // Select kora country te oi disease er kono hospital na thakle country o reset
     const c = countries.find((x) => x.id === countryId);
     if (c && !hospitals.some((x) => x.country === c.id && supportsAll(x, nextReal))) setCountryId("");
 
@@ -268,7 +294,6 @@ const PlanTreatment = () => {
   ][step];
 
   const goTo = (i) => {
-    // Shudhu ager step gulote / complete step e jawa jabe
     if (i <= step || i <= maxReached) setStep(i);
   };
 
@@ -291,7 +316,7 @@ const PlanTreatment = () => {
     setFiles(ok);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const er = {};
     if (!form.name.trim()) er.name = "Please enter the patient's name.";
@@ -300,15 +325,40 @@ const PlanTreatment = () => {
     setErrors(er);
     if (Object.keys(er).length) return;
 
-    /* EKHANE tomar API call boshao. Pathano data:
-       {
-         needs: deptNames,  // ekta ba ekadhik department
-         country: country.name, hospital: hospital.name,
-         doctor: doctor.name,
-         estimate: cost, ...form, reports: files
-       }
-       Ekhon shudhu demo. */
-    setSentRef(`TP-${Date.now().toString().slice(-6)}`);
+    const fd = new FormData();
+    fd.append("needs", deptNames);
+    if (country) fd.append("country", country.name);
+    if (hospital) fd.append("hospital", `${hospital.name}, ${hospital.city}`);
+    fd.append("doctor", doctorId === "any" ? "Best available doctor" : doctor ? doctor.name : "");
+    if (cost) {
+      fd.append("est_min", cost[0]);
+      fd.append("est_max", cost[1]);
+    }
+    fd.append("patient_name", form.name);
+    fd.append("phone", form.phone);
+    if (form.email) fd.append("email", form.email);
+    if (form.age) fd.append("age", form.age);
+    if (form.travel) fd.append("travel", form.travel);
+    fd.append("contact_by", form.contactBy);
+    if (form.message) fd.append("message", form.message);
+    files.forEach((f) => fd.append("reports[]", f));
+
+    setSending(true);
+    setErrors({});
+    try {
+      const res = await fetch(`${API_URL}/treatment-plans`, {
+        method: "POST",
+        headers: { Accept: "application/json" }, // Content-Type DIO NA — FormData boundary browser set korbe
+        body: fd,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.message || "Request failed");
+      setSentRef(json.ref || `TP-${Date.now().toString().slice(-6)}`);
+    } catch (err) {
+      setErrors({ submit: "Query pathano jayni. Abar try koro ba WhatsApp e jogajog koro." });
+    } finally {
+      setSending(false);
+    }
   };
 
   const restart = () => {
@@ -325,40 +375,66 @@ const PlanTreatment = () => {
     setSentRef("");
   };
 
-  /* ---------- Summary (sidebar) ---------- */
+  /* ---------- Cost notice (settings theke) ---------- */
+  const CostNotice = () => {
+    const title = settings.notice_title || "This is an estimated cost only";
+    const text =
+      settings.notice_text ||
+      "The final cost can go up or down depending on the patient's condition, the treatment needed, and the hospital. The hospital confirms the exact cost after reviewing the reports.";
+    return (
+      <div className="tp-notice" role="note">
+        <Icon name="warn" size={22} />
+        <div>
+          <strong>{title}</strong>
+          <p>{text}</p>
+        </div>
+      </div>
+    );
+  };
+
   const summary = [
     { step: 0, icon: "sparkle", label: "Treatment", value: deptNames },
-    { step: 1, icon: "globe", label: "Country", value: country ? `${country.flag} ${country.name}` : "" },
+    { step: 1, icon: "globe", label: "Country", value: country ? `${country.flag || ""} ${country.name}` : "" },
     { step: 2, icon: "hospital", label: "Hospital", value: hospital ? `${hospital.name}, ${hospital.city}` : "" },
     { step: 3, icon: "doctor", label: "Doctor", value: doctorId === "any" ? "Best available doctor" : doctor ? doctor.name : "" },
   ];
+
+  const heroPoints = Array.isArray(settings.hero_points) ? settings.hero_points : [];
+  const trust = Array.isArray(settings.trust) ? settings.trust : [];
+
+  if (loadingContent) {
+    return (
+      <main className="tp-page">
+        <div className="tp-container" style={{ padding: "80px 20px", textAlign: "center", color: "#6b7280" }}>
+          Loading…
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="tp-page">
       {/* ================= HERO ================= */}
       <section className="tp-hero">
         <div className="tp-container">
-          <span className="tp-badge">
-            <Icon name="sparkle" size={16} /> Free treatment planning
-          </span>
+          {settings.hero_eyebrow && (
+            <span className="tp-badge">
+              <Icon name="sparkle" size={16} /> {settings.hero_eyebrow}
+            </span>
+          )}
           <h1>
-            Plan your treatment <em>in 4 easy steps</em>
+            {settings.hero_title || "Plan your treatment"} {settings.hero_highlight && <em>{settings.hero_highlight}</em>}
           </h1>
-          <p>
-            Choose your treatment, country, hospital and doctor. See an estimated cost instantly, then send us a
-            query and our medical team will prepare a free, personalised plan for you.
-          </p>
-          <ul className="tp-hero-points">
-            <li>
-              <Icon name="check" size={16} /> No fees for planning
-            </li>
-            <li>
-              <Icon name="check" size={16} /> Reply within 24 hours
-            </li>
-            <li>
-              <Icon name="check" size={16} /> {hospitals.length}+ partner hospitals
-            </li>
-          </ul>
+          {settings.hero_text && <p>{settings.hero_text}</p>}
+          {heroPoints.length > 0 && (
+            <ul className="tp-hero-points">
+              {heroPoints.map((p) => (
+                <li key={p}>
+                  <Icon name="check" size={16} /> {p}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 
@@ -371,12 +447,7 @@ const PlanTreatment = () => {
               const state = sentRef || i < step ? "done" : i === step ? "current" : i <= maxReached ? "open" : "todo";
               return (
                 <li key={s.id} className={`tp-stepper-item is-${state}`}>
-                  <button
-                    type="button"
-                    onClick={() => goTo(i)}
-                    disabled={state === "todo" || !!sentRef}
-                    aria-current={i === step ? "step" : undefined}
-                  >
+                  <button type="button" onClick={() => goTo(i)} disabled={state === "todo" || !!sentRef} aria-current={i === step ? "step" : undefined}>
                     <span className="tp-dot">{state === "done" ? <Icon name="check" size={15} /> : i + 1}</span>
                     <span className="tp-stepper-label">
                       <span className="tp-full">{s.label}</span>
@@ -392,29 +463,21 @@ const PlanTreatment = () => {
             {/* ---------- MAIN PANEL ---------- */}
             <div className="tp-panel">
               {sentRef ? (
-                /* ===== SUCCESS ===== */
                 <div className="tp-done" role="status">
-                  <span className="tp-done-icon">
-                    <Icon name="check" size={36} />
-                  </span>
+                  <span className="tp-done-icon"><Icon name="check" size={36} /></span>
                   <h2>Your query has been sent!</h2>
                   <p>
-                    Thank you, {form.name.split(" ")[0]}. Our medical team will review your plan and contact you on{" "}
-                    <b>{form.contactBy}</b> within 24 hours.
+                    Thank you, {form.name.split(" ")[0]}. Our medical team will review your plan and contact you on <b>{form.contactBy}</b> within 24 hours.
                   </p>
-                  <span className="tp-ref">
-                    Reference: <b>{sentRef}</b>
-                  </span>
-
+                  <span className="tp-ref">Reference: <b>{sentRef}</b></span>
                   <CostNotice />
-
                   <div className="tp-done-actions">
-                    <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="tp-btn tp-btn--wa">
-                      <WhatsAppIcon /> Chat on WhatsApp
-                    </a>
-                    <button type="button" className="tp-btn tp-btn--ghost" onClick={restart}>
-                      Plan another treatment
-                    </button>
+                    {CONTACT.whatsapp && (
+                      <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="tp-btn tp-btn--wa">
+                        <WhatsAppIcon /> Chat on WhatsApp
+                      </a>
+                    )}
+                    <button type="button" className="tp-btn tp-btn--ghost" onClick={restart}>Plan another treatment</button>
                   </div>
                 </div>
               ) : (
@@ -422,24 +485,11 @@ const PlanTreatment = () => {
                   {/* ===== STEP 1: NEEDS ===== */}
                   {step === 0 && (
                     <>
-                      <StepHead
-                        no={1}
-                        title="Select your needs"
-                        text="Which treatment or department are you looking for? You can select one or more."
-                      />
+                      <StepHead no={1} title="Select your needs" text="Which treatment or department are you looking for? You can select one or more." />
                       <div className="tp-grid tp-grid--depts" role="group" aria-label="Treatment">
                         {departments.map((d) => (
-                          <Choice
-                            key={d.id}
-                            role="checkbox"
-                            selected={deptIds.includes(d.id)}
-                            onClick={() => chooseDept(d.id)}
-                            className="tp-dept"
-                            label={d.name}
-                          >
-                            <span className="tp-dept-icon">
-                              <Icon name={d.icon} size={26} />
-                            </span>
+                          <Choice key={d.id} role="checkbox" selected={deptIds.includes(d.id)} onClick={() => chooseDept(d.id)} className="tp-dept" label={d.name}>
+                            <span className="tp-dept-icon"><Icon name={d.icon} size={26} /></span>
                             <strong>{d.name}</strong>
                             <small>{d.sub}</small>
                           </Choice>
@@ -452,13 +502,11 @@ const PlanTreatment = () => {
                           <span>
                             {selectedDepts.length === 1 ? (
                               <>
-                                Common treatments: <b>{selectedDepts[0].examples.join(", ")}</b>. Starting from about{" "}
-                                <b>{money(selectedDepts[0].cost[0])}</b> in India.
+                                Common treatments: <b>{(selectedDepts[0].examples || []).join(", ")}</b>. Starting from about <b>{money(selectedDepts[0].cost[0])}</b> in India.
                               </>
                             ) : (
                               <>
-                                <b>{selectedDepts.length} treatments selected:</b> {selectedDepts.map((d) => d.name).join(", ")}.
-                                Combined cost starts from about <b>{money(estimateAll(selectedDepts, {})[0])}</b> in India.
+                                <b>{selectedDepts.length} treatments selected:</b> {selectedDepts.map((d) => d.name).join(", ")}. Combined cost starts from about <b>{money(estimateAll(selectedDepts, {})[0])}</b> in India.
                               </>
                             )}
                           </span>
@@ -468,13 +516,7 @@ const PlanTreatment = () => {
                       {isOther && (
                         <label className="tp-field tp-other">
                           <span>Tell us what treatment you need</span>
-                          <input
-                            type="text"
-                            value={otherText}
-                            onChange={(e) => setOtherText(e.target.value)}
-                            placeholder="e.g. Thyroid surgery, Skin treatment, Dental implant"
-                            autoFocus
-                          />
+                          <input type="text" value={otherText} onChange={(e) => setOtherText(e.target.value)} placeholder="e.g. Thyroid surgery, Skin treatment, Dental implant" autoFocus />
                         </label>
                       )}
                     </>
@@ -491,28 +533,16 @@ const PlanTreatment = () => {
                             const range = estimateAll(selectedDepts, { country: c });
                             return (
                               <Choice key={c.id} selected={countryId === c.id} onClick={() => chooseCountry(c.id)} className="tp-country" label={c.name}>
-                                <span className="tp-flag" aria-hidden="true">
-                                  <Flag code={c.code} emoji={c.flag} size={40} />
-                                </span>
+                                <span className="tp-flag" aria-hidden="true"><Flag code={c.code} emoji={c.flag} size={40} /></span>
                                 <div className="tp-country-body">
                                   <strong>{c.name}</strong>
                                   <small>{c.note}</small>
                                   <ul>
-                                    <li>
-                                      <Icon name="hospital" size={14} /> {count} {count === 1 ? "hospital" : "hospitals"}
-                                    </li>
-                                    <li>
-                                      <Icon name="plane" size={14} /> {c.flight}
-                                    </li>
-                                    <li>
-                                      <Icon name="doc" size={14} /> Visa {c.visa}
-                                    </li>
+                                    <li><Icon name="hospital" size={14} /> {count} {count === 1 ? "hospital" : "hospitals"}</li>
+                                    <li><Icon name="plane" size={14} /> {c.flight}</li>
+                                    <li><Icon name="doc" size={14} /> Visa {c.visa}</li>
                                   </ul>
-                                  {range && (
-                                    <span className="tp-from">
-                                      From <b>{money(range[0])}</b>
-                                    </span>
-                                  )}
+                                  {range && <span className="tp-from">From <b>{money(range[0])}</b></span>}
                                 </div>
                               </Choice>
                             );
@@ -521,12 +551,8 @@ const PlanTreatment = () => {
                       ) : (
                         <div className="tp-empty">
                           <Icon name="globe" size={34} />
-                          <p>
-                            No country has a partner hospital for {onlyOther ? "this treatment" : deptNames} yet.
-                          </p>
-                          <button type="button" className="tp-btn tp-btn--ghost" onClick={() => setStep(0)}>
-                            <Icon name="left" size={16} /> Choose another treatment
-                          </button>
+                          <p>No country has a partner hospital for {onlyOther ? "this treatment" : deptNames} yet.</p>
+                          <button type="button" className="tp-btn tp-btn--ghost" onClick={() => setStep(0)}><Icon name="left" size={16} /> Choose another treatment</button>
                         </div>
                       )}
                     </>
@@ -535,11 +561,7 @@ const PlanTreatment = () => {
                   {/* ===== STEP 3: HOSPITAL ===== */}
                   {step === 2 && (
                     <>
-                      <StepHead
-                        no={3}
-                        title="Choose a hospital"
-                        text={`Hospitals in ${country ? country.name : ""} for ${onlyOther ? "your treatment" : deptNames}.`}
-                      />
+                      <StepHead no={3} title="Choose a hospital" text={`Hospitals in ${country ? country.name : ""} for ${onlyOther ? "your treatment" : deptNames}.`} />
                       {hospitalList.length > 0 ? (
                         <div className="tp-grid tp-grid--2" role="radiogroup" aria-label="Hospital">
                           {hospitalList.map((h) => {
@@ -549,22 +571,12 @@ const PlanTreatment = () => {
                                 <HospitalPic src={h.image} alt={h.name} />
                                 <div className="tp-hospital-body">
                                   <strong>{h.name}</strong>
-                                  <small>
-                                    <Icon name="pin" size={13} /> {h.city}, {country ? country.name : ""}
-                                  </small>
+                                  <small><Icon name="pin" size={13} /> {h.city}, {country ? country.name : ""}</small>
                                   <div className="tp-hospital-meta">
-                                    <span className="tp-rating">
-                                      <Star /> {h.rating}
-                                    </span>
-                                    <span>
-                                      <Icon name="bed" size={14} /> {h.beds} beds
-                                    </span>
+                                    <span className="tp-rating"><Star /> {h.rating}</span>
+                                    <span><Icon name="bed" size={14} /> {h.beds} beds</span>
                                   </div>
-                                  {range && (
-                                    <span className="tp-from">
-                                      Est. <b>{money(range[0])}</b> – <b>{money(range[1])}</b>
-                                    </span>
-                                  )}
+                                  {range && <span className="tp-from">Est. <b>{money(range[0])}</b> – <b>{money(range[1])}</b></span>}
                                 </div>
                               </Choice>
                             );
@@ -573,12 +585,8 @@ const PlanTreatment = () => {
                       ) : (
                         <div className="tp-empty">
                           <Icon name="hospital" size={34} />
-                          <p>
-                            No partner hospital for {deptNames} in {country ? country.name : ""} yet.
-                          </p>
-                          <button type="button" className="tp-btn tp-btn--ghost" onClick={() => setStep(1)}>
-                            <Icon name="left" size={16} /> Choose another country
-                          </button>
+                          <p>No partner hospital for {deptNames} in {country ? country.name : ""} yet.</p>
+                          <button type="button" className="tp-btn tp-btn--ghost" onClick={() => setStep(1)}><Icon name="left" size={16} /> Choose another country</button>
                         </div>
                       )}
                     </>
@@ -587,34 +595,24 @@ const PlanTreatment = () => {
                   {/* ===== STEP 4: DOCTOR ===== */}
                   {step === 3 && (
                     <>
-                      <StepHead
-                        no={4}
-                        title="Doctor & department"
-                        text={`${onlyOther ? "Your treatment" : deptNames} at ${hospital ? hospital.name : ""}. Pick a doctor or let us choose the best one for you.`}
-                      />
+                      <StepHead no={4} title="Doctor & department" text={`${onlyOther ? "Your treatment" : deptNames} at ${hospital ? hospital.name : ""}. Pick a doctor or let us choose the best one for you.`} />
                       <div className="tp-grid tp-grid--2" role="radiogroup" aria-label="Doctor">
                         {doctors.map((d) => (
                           <Choice key={d.id} selected={doctorId === d.id} onClick={() => setDoctorId(d.id)} className="tp-doctor" label={d.name}>
-                            <span className="tp-avatar" aria-hidden="true">
-                              {initials(d.name)}
-                            </span>
+                            <span className="tp-avatar" aria-hidden="true">{initials(d.name)}</span>
                             <div className="tp-doctor-body">
                               <strong>{d.name}</strong>
                               <small>{d.title}</small>
                               <div className="tp-doctor-meta">
                                 <span>{d.experience}+ yrs experience</span>
-                                <span>{d.languages.join(", ")}</span>
+                                <span>{(d.languages || []).join(", ")}</span>
                               </div>
-                              <span className="tp-from">
-                                Consultation <b>{money(d.fee)}</b>
-                              </span>
+                              <span className="tp-from">Consultation <b>{money(d.fee)}</b></span>
                             </div>
                           </Choice>
                         ))}
                         <Choice selected={doctorId === "any"} onClick={() => setDoctorId("any")} className="tp-doctor tp-doctor--any" label="No preference">
-                          <span className="tp-avatar tp-avatar--any" aria-hidden="true">
-                            <Icon name="users" size={24} />
-                          </span>
+                          <span className="tp-avatar tp-avatar--any" aria-hidden="true"><Icon name="users" size={24} /></span>
                           <div className="tp-doctor-body">
                             <strong>No preference</strong>
                             <small>Our medical team will choose the best specialist for your case.</small>
@@ -632,16 +630,12 @@ const PlanTreatment = () => {
                       <form className="tp-form" onSubmit={handleSubmit} noValidate>
                         <div className="tp-fields">
                           <label className={`tp-field ${errors.name ? "has-error" : ""}`}>
-                            <span>
-                              Patient name <i>*</i>
-                            </span>
+                            <span>Patient name <i>*</i></span>
                             <input type="text" value={form.name} onChange={setField("name")} placeholder="Full name" autoComplete="name" />
                             {errors.name && <em>{errors.name}</em>}
                           </label>
                           <label className={`tp-field ${errors.phone ? "has-error" : ""}`}>
-                            <span>
-                              Phone / WhatsApp <i>*</i>
-                            </span>
+                            <span>Phone / WhatsApp <i>*</i></span>
                             <input type="tel" value={form.phone} onChange={setField("phone")} placeholder="+880 1XXX-XXXXXX" autoComplete="tel" />
                             {errors.phone && <em>{errors.phone}</em>}
                           </label>
@@ -668,65 +662,39 @@ const PlanTreatment = () => {
                             <span>Contact me by</span>
                             <div className="tp-radios" role="radiogroup" aria-label="Contact me by">
                               {["WhatsApp", "Phone", "Email"].map((m) => (
-                                <button
-                                  key={m}
-                                  type="button"
-                                  role="radio"
-                                  aria-checked={form.contactBy === m}
-                                  className={form.contactBy === m ? "is-on" : ""}
-                                  onClick={() => setForm((f) => ({ ...f, contactBy: m }))}
-                                >
-                                  {m}
-                                </button>
+                                <button key={m} type="button" role="radio" aria-checked={form.contactBy === m} className={form.contactBy === m ? "is-on" : ""} onClick={() => setForm((f) => ({ ...f, contactBy: m }))}>{m}</button>
                               ))}
                             </div>
                           </div>
                           <div className="tp-field tp-field--full">
                             <span>Medical reports (optional)</span>
                             <label className="tp-upload">
-                              <input
-                                type="file"
-                                multiple
-                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                                onChange={(e) => handleFiles(e.target.files)}
-                              />
-                              <span className="tp-upload-icon">
-                                <Icon name="upload" size={22} />
-                              </span>
+                              <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onChange={(e) => handleFiles(e.target.files)} />
+                              <span className="tp-upload-icon"><Icon name="upload" size={22} /></span>
                               <span>
                                 {files.length ? (
-                                  <b>
-                                    {files.length} {files.length === 1 ? "file" : "files"} selected
-                                  </b>
+                                  <b>{files.length} {files.length === 1 ? "file" : "files"} selected</b>
                                 ) : (
-                                  <>
-                                    <b>Upload reports</b> (PDF, JPG, PNG · up to 5 files, 10 MB each)
-                                  </>
+                                  <><b>Upload reports</b> (PDF, JPG, PNG · up to 5 files, 10 MB each)</>
                                 )}
                               </span>
                             </label>
                             {files.length > 0 && (
                               <ul className="tp-files">
                                 {files.map((f) => (
-                                  <li key={f.name}>
-                                    <Icon name="doc" size={14} /> {f.name}
-                                  </li>
+                                  <li key={f.name}><Icon name="doc" size={14} /> {f.name}</li>
                                 ))}
                               </ul>
                             )}
                           </div>
                           <label className="tp-field tp-field--full">
                             <span>Tell us about the patient's condition</span>
-                            <textarea
-                              rows="4"
-                              value={form.message}
-                              onChange={setField("message")}
-                              placeholder="Diagnosis, current treatment, and any questions you have"
-                            />
+                            <textarea rows="4" value={form.message} onChange={setField("message")} placeholder="Diagnosis, current treatment, and any questions you have" />
                           </label>
                         </div>
-                        <button type="submit" className="tp-btn tp-btn--full">
-                          <Icon name="send" size={18} /> Send Query &amp; Get Free Plan
+                        {errors.submit && <p className="tp-submit-error">{errors.submit}</p>}
+                        <button type="submit" className="tp-btn tp-btn--full" disabled={sending}>
+                          <Icon name="send" size={18} /> {sending ? "Sending…" : "Send Query & Get Free Plan"}
                         </button>
                         <p className="tp-form-note">
                           <Icon name="shield" size={15} /> Your medical information is kept private and shared only with your chosen hospital.
@@ -738,9 +706,7 @@ const PlanTreatment = () => {
                   {/* Nav buttons */}
                   <div className="tp-nav">
                     {step > 0 ? (
-                      <button type="button" className="tp-btn tp-btn--ghost" onClick={back}>
-                        <Icon name="left" size={17} /> Back
-                      </button>
+                      <button type="button" className="tp-btn tp-btn--ghost" onClick={back}><Icon name="left" size={17} /> Back</button>
                     ) : (
                       <span />
                     )}
@@ -757,23 +723,17 @@ const PlanTreatment = () => {
             {/* ---------- SUMMARY SIDEBAR ---------- */}
             <aside className="tp-summary" aria-label="Your treatment plan">
               <div className="tp-summary-card">
-                <h3>
-                  <Icon name="doc" size={19} /> Your plan
-                </h3>
+                <h3><Icon name="doc" size={19} /> Your plan</h3>
                 <ul className="tp-summary-list">
                   {summary.map((s) => (
                     <li key={s.label} className={s.value ? "is-set" : ""}>
-                      <span className="tp-sum-icon">
-                        <Icon name={s.icon} size={16} />
-                      </span>
+                      <span className="tp-sum-icon"><Icon name={s.icon} size={16} /></span>
                       <div>
                         <small>{s.label}</small>
                         <strong>{s.value || "Not selected"}</strong>
                       </div>
                       {s.value && !sentRef && s.step !== step && (
-                        <button type="button" onClick={() => setStep(s.step)}>
-                          Change
-                        </button>
+                        <button type="button" onClick={() => setStep(s.step)}>Change</button>
                       )}
                     </li>
                   ))}
@@ -783,9 +743,7 @@ const PlanTreatment = () => {
                   <small>Estimated cost</small>
                   {cost ? (
                     <>
-                      <strong>
-                        {money(cost[0])} – {money(cost[1])}
-                      </strong>
+                      <strong>{money(cost[0])} – {money(cost[1])}</strong>
                       <span>Treatment only · BDT</span>
                     </>
                   ) : (
@@ -796,41 +754,36 @@ const PlanTreatment = () => {
                 <CostNotice />
               </div>
 
-              <a href={CONTACT.phoneLink} className="tp-help">
-                <span>
-                  <Icon name="phone" size={18} />
-                </span>
-                <div>
-                  <small>Need help choosing?</small>
-                  {CONTACT.phone}
-                </div>
-              </a>
+              {CONTACT.phone && (
+                <a href={CONTACT.phoneLink} className="tp-help">
+                  <span><Icon name="phone" size={18} /></span>
+                  <div>
+                    <small>Need help choosing?</small>
+                    {CONTACT.phone}
+                  </div>
+                </a>
+              )}
             </aside>
           </div>
         </div>
       </section>
 
       {/* ================= TRUST ================= */}
-      <section className="tp-trust">
-        <div className="tp-container tp-trust-grid">
-          {[
-            { icon: "shield", title: "Trusted hospitals", text: "Only verified partner hospitals" },
-            { icon: "clock", title: "Fast reply", text: "Free plan within 24 hours" },
-            { icon: "users", title: "Personal support", text: "One coordinator from start to end" },
-            { icon: "plane", title: "Travel handled", text: "Visa, tickets, hotel & pickup" },
-          ].map((t) => (
-            <div key={t.title} className="tp-trust-item">
-              <span>
-                <Icon name={t.icon} size={22} />
-              </span>
-              <div>
-                <strong>{t.title}</strong>
-                <small>{t.text}</small>
+      {trust.length > 0 && (
+        <section className="tp-trust">
+          <div className="tp-container tp-trust-grid">
+            {trust.map((t) => (
+              <div key={t.title} className="tp-trust-item">
+                <span><Icon name={t.icon} size={22} /></span>
+                <div>
+                  <strong>{t.title}</strong>
+                  <small>{t.text}</small>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 };

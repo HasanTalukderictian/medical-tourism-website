@@ -101,6 +101,8 @@ import WhatsAppButton from './assets/Frontend/WhatsAppButton.jsx';
 // AdminPickdropPage nijei AdminPickdrop.jsx ar AdminPickdropContent.jsx import kore.
 import AdminPickdropPage from './assets/Backend/AdminPickdropPage.jsx';
 import AdminPackage from './assets/Backend/AdminPackage.jsx';
+import AdminTreatmentPlan from './assets/Backend/AdminTreatmentPlan.jsx';
+import PlanTreatmentAdmin from './assets/Backend/PlanTreatmentAdmin.jsx';
 
 
 function Services() {
@@ -271,12 +273,14 @@ function App() {
                     <Route path="career-page" element={<AdminGuard perm="career"><CareerAdmin /></AdminGuard>} />
 
                     <Route path="messages" element={<AdminGuard perm="messages"><ContactMessageAdmin /></AdminGuard>} />
+                    <Route path="plan-setup" element={<AdminGuard perm="plan_setup"><PlanTreatmentAdmin /></AdminGuard>} />
+                    <Route path="plan-query" element={<AdminGuard perm="treatment_plans"><AdminTreatmentPlan /></AdminGuard>} />
 
                     <Route path="appointments" element={<AdminGuard perm="appointments"><Adminappointments /></AdminGuard>} />
                     <Route path="medirequests" element={<AdminGuard perm="medicine_requests"><AdminMedicineQuery /></AdminGuard>} />
                     <Route path="queries" element={<AdminGuard perm="queries"><AdminPatientQuery /></AdminGuard>} />
 
-                      <Route path="packages" element={<AdminGuard perm="packages"><AdminPackage /></AdminGuard>} />
+                    <Route path="packages" element={<AdminGuard perm="packages"><AdminPackage /></AdminGuard>} />
 
                     {/* baki admin page ekhane add koro, jemon:
                         <Route path="queries" element={<AdminGuard perm="queries"><PatientQueries /></AdminGuard>} /> */}
