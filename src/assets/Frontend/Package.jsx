@@ -62,14 +62,42 @@ export const parseCostLakh = (text) => {
   const toLakh = (n) => (inLakh || n < 1000 ? n : n / 100000);
   const vals = nums.map(toLakh);
   const min = Math.min(...vals);
-  const fromOnly = /starting|from|above|upto|up to|থেকে/.test(t) && vals.length === 1;
+  const single = vals.length === 1;
+  const upTo = /up\s?to/.test(t) && single; // "Up to ৳5 Lakh" -> 0 theke 5
+  const fromOnly = !upTo && /starting|from|above|থেকে/.test(t) && single;
   const max = fromOnly ? Infinity : Math.max(...vals);
-  return { min, max };
+  return { min: upTo ? 0 : min, max };
 };
+
+/* API theke asha chobir link -> puro URL
+   "/storage/a.jpg", "storage/a.jpg", "packages/a.jpg", "http://localhost/storage/a.jpg" -> backend er thik address */
+const API_BASE = new URL(API_URL, window.location.origin).href.replace(/\/+$/, "").replace(/\/api$/, "");
+
+export const toImageUrl = (value) => {
+  const src = String(value || "").trim().replace(/\\/g, "/");
+  if (!src) return "";
+  if (/^(data:|blob:|\/\/)/i.test(src)) return src;
+
+  if (/^https?:\/\//i.test(src)) {
+    // Backend er APP_URL bhul thakle (localhost) API er address boshai
+    const local = src.match(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/.*)$/i);
+    return local ? API_BASE + local[1] : src;
+  }
+
+  const path = src.replace(/^\/+/, "").replace(/^public\//, "");
+  // "packages/a.jpg" er moto folder path hole Laravel er /storage e thake
+  const known = src.startsWith("/") || /^(storage|uploads|images|img|assets)\//i.test(path);
+  return `${API_BASE}/${known ? path : `storage/${path}`}`;
+};
+
+const pickImage = (p) => toImageUrl(p.image_url || p.image || p.image_path || p.photo || p.thumbnail);
 
 /* /api/home-packages er item -> card */
 const fromHomePackage = (p, i) => {
-  const cost = (p.estimated_cost || "").trim();
+  // Estimated cost: API je naame-i pathak (estimated_cost / cost_text / cost_min-cost_max)
+  const cost = String(
+    p.estimated_cost || p.cost_text || (p.cost_min != null ? costText(p) : "")
+  ).trim();
   const { min, max } = parseCostLakh(cost);
   return {
     id: p.id != null ? String(p.id) : p.slug || String(i),
@@ -77,7 +105,7 @@ const fromHomePackage = (p, i) => {
     title: p.title || "",
     icon: p.icon || "heart",
     color: p.color || DEFAULT_COLOR,
-    image: p.image_url || "",
+    image: pickImage(p),
     items: Array.isArray(p.items) ? p.items.filter(Boolean) : [],
     cost,
     min,
@@ -148,7 +176,7 @@ const Package = () => {
         // Fallback: purono /api/packages
         return getJson(`${API_URL}/packages`, ctrl.signal).then((res) => {
           if (res && res.data && Array.isArray(res.data.items) && res.data.items.length) {
-            setAll(res.data.items.map(fromOldPackage));
+            setAll(res.data.items.map((p, i) => ({ ...fromOldPackage(p, i), image: pickImage(p) })));
             if (res.data.categories && res.data.categories.length) setCats(res.data.categories);
           }
         });
