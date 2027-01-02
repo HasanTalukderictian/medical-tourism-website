@@ -1,173 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../Css/Transport.css";
+import { API_URL } from "../../components/api";
 
-/* ---------------------------- IMAGES ----------------------------
-   Ekhon online (Unsplash) DEMO image use kora hocche.
-   Chaile download kore tomar Image folder e rekhe import koro, jemon:
-   import HeroImg from "../Image/Transport/hero.jpg";   ->   hero: HeroImg,
-   Image load na hole automatically ekta placeholder dekhabe.
------------------------------------------------------------------- */
-const u = (id, w = 1000) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
+/* =====================================================
+   TRANSPORT — shob content ekhon API theke ashe
+   GET  /api/transport/content       -> settings + shob section
+   POST /api/transport-bookings      -> booking form submit
+   Admin: AdminTransport.jsx theke shob edit hoy
+   ===================================================== */
 
-const IMG = {
-  hero: u("photo-1449965408869-eaa3f722e40d", 1600),
-  airport: u("photo-1436491865332-7a61a109cc05"),
-  hospital: u("photo-1519494026892-80bbd2d6fd0d"),
-  wheelchair: u("photo-1580281657527-47e2d4e3c5a5"),
-  ambulance: u("photo-1587745416684-47953f16f02f"),
-  escort: u("photo-1584515933487-779824d29309"),
-  discharge: u("photo-1530521954074-e64f6810b32d"),
-  sedan: u("photo-1494976388531-d1058494cdd8", 900),
-  suv: u("photo-1519641471654-76ce0107ad1b", 900),
-  van: u("photo-1570125909232-eb263c188f7e", 900),
-  amb: u("photo-1612538498456-e861df91d4d0", 900),
-};
-
-/* ---------------------------- DATA ---------------------------- */
-// Shob text SAMPLE. Tomar asol service onujayi edit koro
-const HOTLINE = "+880133514605"; // <-- tomar number dao
-const HOTLINE_LINK = "tel:+880133514605";
-
-const stats = [
-  { value: "24/7", label: "Patient pickup" },
-  { value: "5+", label: "Treatment cities" },
-  { value: "3", label: "Mobility options" },
-  { value: "বাংলা", label: "Speaking support" },
-];
-
-const services = [
-  {
-    id: "airport",
-    icon: "plane",
-    tab: "Airport Pickup",
-    title: "Patient pickup from the airport",
-    text: "Our driver meets the patient at the arrival gate with a name board. If needed, we arrange a wheelchair from the aircraft door with the airline, so the patient never has to walk long distances after a tiring flight.",
-    img: IMG.airport,
-    points: ["Wheelchair from aircraft door (on request)", "Flight tracking, no extra wait charge", "Help with luggage, SIM card & currency"],
-  },
-  {
-    id: "hospital",
-    icon: "hospital",
-    tab: "Hospital Visits",
-    title: "Hotel ↔ hospital, matched to your appointments",
-    text: "We get your doctor appointment, test, and therapy times from the hospital and plan every ride around them. Ideal for patients going daily for dialysis, chemotherapy, physiotherapy, or follow-ups.",
-    img: IMG.hospital,
-    points: ["Rides timed with appointments", "Driver knows OPD & emergency entrances", "Waits during short visits and tests"],
-  },
-  {
-    id: "wheelchair",
-    icon: "wheelchair",
-    tab: "Wheelchair Support",
-    title: "Wheelchair & mobility support",
-    text: "Vans with a ramp or lift for patients who cannot walk easily, elderly patients, and patients recovering from joint or spine surgery. The patient stays in the wheelchair for the whole ride.",
-    img: IMG.wheelchair,
-    points: ["Ramp / lift van", "Secure wheelchair belts", "Driver helps from door to door"],
-  },
-  {
-    id: "stretcher",
-    icon: "cross",
-    tab: "Stretcher & Ambulance",
-    title: "Non-emergency stretcher transfer",
-    text: "For bed-bound or post-surgery patients who need to lie down, with oxygen and a trained attendant. Also used for hospital-to-hospital transfers. For critical patients we arrange an air ambulance.",
-    img: IMG.ambulance,
-    points: ["Stretcher & oxygen on board", "Nurse or paramedic on request", "Hospital-to-hospital transfer"],
-  },
-  {
-    id: "escort",
-    icon: "chat",
-    tab: "Escort & Interpreter",
-    title: "Coordinator rides with you",
-    text: "On the first hospital visit, our Bangla-speaking coordinator travels with the patient, helps with registration and payment desks, and translates during the doctor consultation.",
-    img: IMG.escort,
-    points: ["Bangla-speaking coordinator", "Help with hospital registration", "Interpreter during consultation"],
-  },
-  {
-    id: "discharge",
-    icon: "home",
-    tab: "Discharge & Fly Home",
-    title: "Gentle ride home after treatment",
-    text: "After discharge, we take the patient from the hospital to the hotel or straight to the airport, driving gently and carefully. We also help with the fit-to-fly letter and airline wheelchair booking.",
-    img: IMG.discharge,
-    points: ["Hospital to airport drop", "Fit-to-fly paperwork help", "Airline wheelchair arranged"],
-  },
-];
-
-const journey = [
-  { icon: "plane", title: "Arrive", text: "Pickup at the airport, with wheelchair if needed." },
-  { icon: "hotel", title: "Stay near hospital", text: "Drop at a hotel or guest house close to your hospital." },
-  { icon: "stetho", title: "Consult & tests", text: "Rides to the first doctor visit and all tests." },
-  { icon: "hospital", title: "Treatment", text: "Admission day, surgery, or daily therapy sessions." },
-  { icon: "calendar", title: "Follow-ups", text: "Rides for review visits, dressings, and reports." },
-  { icon: "home", title: "Fly home", text: "Discharge, airport drop, and airline assistance." },
-];
-
-// Je shohor gulote chikitsha hoy. hospitals er nam tomader partner list theke
-const treatmentCities = [
-  { city: "Chennai", country: "India", flag: "🇮🇳", airport: "Chennai Airport (MAA)", hospitals: ["Apollo Hospitals"], link: "/hospitals/india" },
-  { city: "Delhi NCR", country: "India", flag: "🇮🇳", airport: "Delhi Airport (DEL)", hospitals: ["Fortis Healthcare", "Max Healthcare"], link: "/hospitals/india" },
-  { city: "Kolkata", country: "India", flag: "🇮🇳", airport: "Kolkata Airport (CCU)", hospitals: ["Partner hospitals"], link: "/hospitals/india" },
-  { city: "Bangkok", country: "Thailand", flag: "🇹🇭", airport: "Suvarnabhumi (BKK)", hospitals: ["Bumrungrad Hospital", "Bangkok Hospital"], link: "/hospitals/thailand" },
-  { city: "Kuala Lumpur", country: "Malaysia", flag: "🇲🇾", airport: "KLIA (KUL)", hospitals: ["Prince Court Medical Centre", "Gleneagles Kuala Lumpur"], link: "/hospitals/malaysia" },
-];
-
-const fleet = [
-  { id: "sedan", name: "Comfort Sedan", img: IMG.sedan, seats: "Patient + 2", bags: "2 bags", tag: "Most booked", extra: "For patients who can walk. Reclining seat, smooth ride.", icon: "car" },
-  { id: "suv", name: "Family SUV", img: IMG.suv, seats: "Patient + 4", bags: "4 bags", tag: "For families", extra: "When the patient travels with family and more luggage.", icon: "car" },
-  { id: "van", name: "Wheelchair Van", img: IMG.van, seats: "Patient + 3", bags: "Ramp / lift", tag: "Wheelchair", extra: "Patient stays in the wheelchair. Ramp or lift access.", icon: "wheelchair" },
-  { id: "ambulance", name: "Patient Ambulance", img: IMG.amb, seats: "Patient + 1", bags: "Stretcher", tag: "Non-emergency", extra: "Stretcher, oxygen, and trained attendant on board.", icon: "cross" },
-];
-
-const mobilityOptions = [
-  { id: "walk", label: "Can walk", hint: "Normal car", icon: "users", vehicle: "sedan" },
-  { id: "wheelchair", label: "Wheelchair", hint: "Ramp van", icon: "wheelchair", vehicle: "van" },
-  { id: "stretcher", label: "Needs stretcher", hint: "Ambulance", icon: "cross", vehicle: "ambulance" },
-];
-
+/* form er trip type static (config, content noy) */
 const tripTypes = [
   ["airport", "Airport pickup"],
   ["hospital", "Hospital visits"],
   ["discharge", "Discharge & airport"],
   ["other", "Other ride"],
-];
-
-const perks = [
-  { icon: "shield", title: "Patient-aware drivers", text: "First-aid trained drivers who drive gently, especially after surgery." },
-  { icon: "calendar", title: "Synced with appointments", text: "We plan rides around your doctor, test, and therapy times." },
-  { icon: "chat", title: "Bangla-speaking support", text: "A coordinator who speaks your language, on the phone and on site." },
-  { icon: "wheelchair", title: "Wheelchair & stretcher ready", text: "The right vehicle for the patient's condition, every time." },
-  { icon: "wallet", title: "Fixed prices", text: "Know the fare before you travel. No meter, no surprises." },
-  { icon: "phone", title: "24/7 emergency line", text: "Call or WhatsApp us any time during your treatment stay." },
-];
-
-const relatedServices = [
-  { icon: "plane", title: "Air Ticket", text: "Patient-friendly flights", to: "/services/air-ticket" },
-  { icon: "shield", title: "Medical Visa", text: "Invitation letter & file", to: "/services/medical-visa-assistance" },
-  { icon: "hotel", title: "Accommodation", text: "Stay near the hospital", to: "/services/medical-accommodation" },
-  { icon: "cross", title: "Air Ambulance", text: "For critical patients", to: "/services/air-ambulance-service" },
-];
-
-const faqs = [
-  {
-    q: "Can you pick up a patient who cannot walk?",
-    a: "Yes. Tell us the patient's condition when booking. We send a wheelchair van or a stretcher ambulance, and we can request a wheelchair from the airline at the aircraft door.",
-  },
-  {
-    q: "Do your drivers know the hospitals?",
-    a: "Yes. Our drivers regularly take patients to our partner hospitals, so they know the OPD, emergency, and international patient entrances.",
-  },
-  {
-    q: "What if my appointment time changes?",
-    a: "Just message our coordinator. We keep in touch with the hospital and change the pickup time for you. There is no charge for normal schedule changes.",
-  },
-  {
-    q: "Can a nurse travel with the patient?",
-    a: "Yes. For patients who need care on the way, we can arrange a nurse or paramedic in the ambulance. Please mention it in your booking notes.",
-  },
-  {
-    q: "How do I pay?",
-    a: "You get a fixed price before you confirm. You can pay in advance or pay locally. For a full treatment stay we can make one simple package price.",
-  },
 ];
 
 /* ---------------------------- ICONS ---------------------------- */
@@ -284,6 +132,24 @@ const Pic = ({ src, alt, className = "" }) => {
   );
 };
 
+/* ------------------- Flag (flagcdn image + emoji fallback) ------------------- */
+const Flag = ({ code, emoji, size = 30 }) => {
+  const [failed, setFailed] = useState(false);
+  if (!code || failed) return <span>{emoji}</span>;
+  return (
+    <img
+      src={`https://flagcdn.com/w80/${code}.png`}
+      srcSet={`https://flagcdn.com/w160/${code}.png 2x`}
+      width={size}
+      height={Math.round(size * 0.72)}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+      style={{ borderRadius: 4, objectFit: "cover" }}
+    />
+  );
+};
+
 /* ---------------------------- PAGE ---------------------------- */
 const initial = {
   trip: "airport",
@@ -302,15 +168,74 @@ const initial = {
   notes: "",
 };
 
+const emptyContent = {
+  settings: {},
+  stats: [],
+  services: [],
+  journey: [],
+  cities: [],
+  fleet: [],
+  mobility: [],
+  perks: [],
+  related: [],
+  faqs: [],
+};
+
 const Transport = () => {
-  const [active, setActive] = useState(services[0].id);
+  const [content, setContent] = useState(null);
+  const [loadingContent, setLoadingContent] = useState(true);
+
+  const [active, setActive] = useState("");
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle"); // idle | sending | success
+  const [sentRef, setSentRef] = useState("");
   const [openFaq, setOpenFaq] = useState(0);
   const formRef = useRef(null);
 
-  const current = services.find((s) => s.id === active);
+  /* ---------- content load ---------- */
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const res = await fetch(`${API_URL}/transport/content`, { headers: { Accept: "application/json" } });
+        const json = await res.json();
+        const data = (json && json.data) || emptyContent;
+        if (!alive) return;
+        setContent(data);
+        if (data.services && data.services.length) setActive(data.services[0].id);
+        // default mobility/vehicle form value content theke
+        if (data.mobility && data.mobility.length) {
+          const m = data.mobility[0];
+          setForm((f) => ({ ...f, mobility: m.id, vehicle: m.vehicle || f.vehicle }));
+        }
+      } catch (e) {
+        if (alive) setContent(emptyContent);
+      } finally {
+        if (alive) setLoadingContent(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const data = content || emptyContent;
+  const settings = data.settings || {};
+  const stats = data.stats || [];
+  const services = data.services || [];
+  const journey = data.journey || [];
+  const cities = data.cities || [];
+  const fleet = data.fleet || [];
+  const mobilityOptions = data.mobility || [];
+  const perks = data.perks || [];
+  const relatedServices = data.related || [];
+  const faqs = data.faqs || [];
+
+  const HOTLINE = settings.hotline || "";
+  const HOTLINE_LINK = settings.hotline_link || "#";
+
+  const current = services.find((s) => s.id === active) || services[0];
   const today = new Date().toISOString().split("T")[0];
 
   const set = (name, value) => {
@@ -323,18 +248,16 @@ const Transport = () => {
     set(name, value);
   };
 
-  // Patient er condition bachle shathe shathe thik gari suggest hobe
   const chooseMobility = (m) => {
     const opt = mobilityOptions.find((o) => o.id === m);
-    setForm((f) => ({ ...f, mobility: m, vehicle: opt.vehicle }));
+    setForm((f) => ({ ...f, mobility: m, vehicle: (opt && opt.vehicle) || f.vehicle }));
   };
 
   const goToForm = (patch = {}) => {
     setForm((f) => ({ ...f, ...patch }));
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (formRef.current) formRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  // Service tab theke booking e gele trip type, mobility, vehicle mile jabe
   const bookService = (id) => {
     const map = {
       airport: { trip: "airport" },
@@ -367,16 +290,27 @@ const Transport = () => {
     if (Object.keys(er).length) return;
 
     setStatus("sending");
-    /* EKHANE tomar backend / API call boshao. Ekhon shudhu demo. Jemon:
-       await fetch("/api/transport", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(form) }); */
-    await new Promise((r) => setTimeout(r, 1000));
-    setStatus("success");
+    try {
+      const res = await fetch(`${API_URL}/transport-bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(form),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.message || "Request failed");
+      setSentRef(json.ref || "");
+      setStatus("success");
+    } catch (err) {
+      setStatus("idle");
+      setErrors({ submit: "Request pathano jayni. Abar try koro ba WhatsApp e jogajog koro." });
+    }
   };
 
   const reset = () => {
     setForm(initial);
     setErrors({});
     setStatus("idle");
+    setSentRef("");
   };
 
   const err = (name) => errors[name] && <span className="tr-error">{errors[name]}</span>;
@@ -384,242 +318,255 @@ const Transport = () => {
   const pickupPh = form.trip === "airport" ? "e.g. Chennai Airport" : form.trip === "discharge" ? "Hospital name" : "Hotel or address";
   const dropPh = form.trip === "airport" ? "Hotel or hospital" : form.trip === "discharge" ? "Airport or hotel" : "Hospital name";
 
+  const routeItems = Array.isArray(settings.route_items) ? settings.route_items : [];
+  const bookPoints = Array.isArray(settings.book_points) ? settings.book_points : [];
+
+  if (loadingContent) {
+    return (
+      <main className="tr-page">
+        <div className="tr-container" style={{ padding: "90px 20px", textAlign: "center", color: "#6b7280" }}>
+          Loading…
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="tr-page">
-      {/* ================= HERO (full image background) ================= */}
+      {/* ================= HERO ================= */}
       <section className="tr-hero">
-        <Pic src={IMG.hero} alt="" className="tr-hero-bg" />
+        <Pic src={settings.hero_image} alt="" className="tr-hero-bg" />
         <div className="tr-hero-overlay" aria-hidden="true" />
 
         <div className="tr-container tr-hero-grid">
           <div className="tr-hero-text">
-            <span className="tr-chip tr-in" style={{ "--d": "0s" }}>
-              <Icon name="cross" size={16} /> Medical Travel Transport
-            </span>
+            {settings.hero_chip && (
+              <span className="tr-chip tr-in" style={{ "--d": "0s" }}>
+                <Icon name="cross" size={16} /> {settings.hero_chip}
+              </span>
+            )}
             <h1 className="tr-in" style={{ "--d": "0.1s" }}>
-              Safe rides for patients, <span>from airport to hospital and home.</span>
+              {settings.hero_title} {settings.hero_highlight && <span>{settings.hero_highlight}</span>}
             </h1>
-            <p className="tr-in" style={{ "--d": "0.2s" }}>
-              Going abroad for treatment? We take care of every ride during your medical trip in India, Thailand,
-              and Malaysia: airport pickup, daily hospital visits, wheelchair and stretcher support, and a
-              gentle ride home after discharge.
-            </p>
+            {settings.hero_text && (
+              <p className="tr-in" style={{ "--d": "0.2s" }}>{settings.hero_text}</p>
+            )}
             <div className="tr-hero-actions tr-in" style={{ "--d": "0.3s" }}>
               <a href="#tr-book" className="tr-btn">
                 Book Patient Transport <Icon name="arrow" size={16} />
               </a>
-              <a href={HOTLINE_LINK} className="tr-btn tr-btn--glass">
-                <Icon name="phone" size={16} /> {HOTLINE}
-              </a>
+              {HOTLINE && (
+                <a href={HOTLINE_LINK} className="tr-btn tr-btn--glass">
+                  <Icon name="phone" size={16} /> {HOTLINE}
+                </a>
+              )}
             </div>
           </div>
 
-          {/* Route card: patient er ekta sample din */}
-          <div className="tr-route tr-in" style={{ "--d": "0.35s" }} aria-label="Sample patient ride plan">
-            <div className="tr-route-head">
-              <span className="tr-live" /> Patient ride plan · Day 1
+          {/* Route card */}
+          {routeItems.length > 0 && (
+            <div className="tr-route tr-in" style={{ "--d": "0.35s" }} aria-label="Sample patient ride plan">
+              <div className="tr-route-head">
+                <span className="tr-live" /> {settings.route_head || "Patient ride plan"}
+              </div>
+              <ol className="tr-route-list">
+                {routeItems.map((it, i) => (
+                  <li key={i}>
+                    <span className={`tr-route-dot ${i === routeItems.length - 1 ? "tr-route-dot--end" : ""}`}>
+                      <Icon name={it.icon || "pin"} size={18} />
+                    </span>
+                    <div>
+                      <strong>{it.title}</strong>
+                      <small>{it.sub}</small>
+                    </div>
+                    <em>{it.time}</em>
+                  </li>
+                ))}
+              </ol>
+              <div className="tr-route-car" aria-hidden="true"><Icon name="car" size={16} /></div>
             </div>
-            <ol className="tr-route-list">
-              <li>
-                <span className="tr-route-dot"><Icon name="plane" size={18} /></span>
-                <div>
-                  <strong>Airport arrival</strong>
-                  <small>Wheelchair ready at the gate</small>
-                </div>
-                <em>10:30</em>
-              </li>
-              <li>
-                <span className="tr-route-dot"><Icon name="hotel" size={18} /></span>
-                <div>
-                  <strong>Hotel near hospital</strong>
-                  <small>Rest & freshen up</small>
-                </div>
-                <em>11:30</em>
-              </li>
-              <li>
-                <span className="tr-route-dot tr-route-dot--end"><Icon name="stetho" size={18} /></span>
-                <div>
-                  <strong>Doctor consultation</strong>
-                  <small>Coordinator joins you</small>
-                </div>
-                <em>14:00</em>
-              </li>
-            </ol>
-            <div className="tr-route-car" aria-hidden="true"><Icon name="car" size={16} /></div>
-          </div>
+          )}
         </div>
       </section>
 
       {/* ================= STATS ================= */}
-      <div className="tr-container">
-        <Reveal className="tr-stats">
-          {stats.map((s) => (
-            <div key={s.label} className="tr-stat">
-              <strong>{s.value}</strong>
-              <span>{s.label}</span>
-            </div>
-          ))}
-        </Reveal>
-      </div>
+      {stats.length > 0 && (
+        <div className="tr-container">
+          <Reveal className="tr-stats">
+            {stats.map((s, i) => (
+              <div key={`${s.label}-${i}`} className="tr-stat">
+                <strong>{s.value}</strong>
+                <span>{s.label}</span>
+              </div>
+            ))}
+          </Reveal>
+        </div>
+      )}
 
       {/* ================= SERVICES (tabs) ================= */}
-      <section className="tr-section">
-        <div className="tr-container">
-          <Reveal className="tr-head">
-            <span className="tr-label">Patient Transport Services</span>
-            <h2 className="tr-title">The right ride for every stage of your treatment</h2>
-          </Reveal>
-
-          <div className="tr-tabs">
-            <Reveal direction="left" className="tr-tab-list" role="tablist" aria-label="Transport services">
-              {services.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  role="tab"
-                  id={`tr-tab-${s.id}`}
-                  aria-selected={active === s.id}
-                  aria-controls="tr-tab-panel"
-                  className={`tr-tab ${active === s.id ? "is-active" : ""}`}
-                  onClick={() => setActive(s.id)}
-                >
-                  <span className="tr-tab-icon"><Icon name={s.icon} size={20} /></span>
-                  {s.tab}
-                  <span className="tr-tab-arrow"><Icon name="arrow" size={16} /></span>
-                </button>
-              ))}
+      {services.length > 0 && current && (
+        <section className="tr-section">
+          <div className="tr-container">
+            <Reveal className="tr-head">
+              <span className="tr-label">{settings.services_label}</span>
+              <h2 className="tr-title">{settings.services_title}</h2>
             </Reveal>
 
-            <Reveal direction="right" className="tr-panel-wrap">
-              <div key={current.id} className="tr-panel" role="tabpanel" id="tr-tab-panel" aria-labelledby={`tr-tab-${current.id}`}>
-                <Pic src={current.img} alt={current.title} className="tr-panel-pic" />
-                <div className="tr-panel-body">
-                  <h3>{current.title}</h3>
-                  <p>{current.text}</p>
-                  <ul>
-                    {current.points.map((pt) => (
-                      <li key={pt}>
-                        <span className="tr-tick"><Icon name="check" size={12} /></span>
-                        {pt}
-                      </li>
-                    ))}
-                  </ul>
-                  <button type="button" className="tr-btn" onClick={() => bookService(current.id)}>
-                    Book {current.tab} <Icon name="arrow" size={16} />
+            <div className="tr-tabs">
+              <Reveal direction="left" className="tr-tab-list" role="tablist" aria-label="Transport services">
+                {services.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    role="tab"
+                    id={`tr-tab-${s.id}`}
+                    aria-selected={active === s.id}
+                    aria-controls="tr-tab-panel"
+                    className={`tr-tab ${active === s.id ? "is-active" : ""}`}
+                    onClick={() => setActive(s.id)}
+                  >
+                    <span className="tr-tab-icon"><Icon name={s.icon} size={20} /></span>
+                    {s.tab}
+                    <span className="tr-tab-arrow"><Icon name="arrow" size={16} /></span>
                   </button>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ================= JOURNEY TIMELINE ================= */}
-      <section className="tr-section tr-section--soft">
-        <div className="tr-container">
-          <Reveal className="tr-head">
-            <span className="tr-label">Your Treatment Journey</span>
-            <h2 className="tr-title">We drive you through every step of your medical trip</h2>
-          </Reveal>
-
-          <ol className="tr-journey">
-            {journey.map((j, i) => (
-              <Reveal as="li" key={j.title} delay={i * 0.08} className="tr-journey-step">
-                <span className="tr-journey-icon">
-                  <Icon name={j.icon} size={24} />
-                  <b>{i + 1}</b>
-                </span>
-                <h3>{j.title}</h3>
-                <p>{j.text}</p>
+                ))}
               </Reveal>
-            ))}
-          </ol>
-        </div>
-      </section>
 
-      {/* ================= TREATMENT CITIES ================= */}
-      <section className="tr-section">
-        <div className="tr-container">
-          <Reveal className="tr-head">
-            <span className="tr-label">Where We Drive</span>
-            <h2 className="tr-title">Transport in top medical cities</h2>
-            <p className="tr-sub">Our drivers know the airports and partner hospitals in each city.</p>
-          </Reveal>
-
-          <div className="tr-cities">
-            {treatmentCities.map((c, i) => (
-              <Reveal key={c.city} delay={i * 0.07} className="tr-city">
-                <div className="tr-city-top">
-                  <span className="tr-city-flag" aria-hidden="true">{c.flag}</span>
-                  <div>
-                    <h3>{c.city}</h3>
-                    <small>{c.country}</small>
+              <Reveal direction="right" className="tr-panel-wrap">
+                <div key={current.id} className="tr-panel" role="tabpanel" id="tr-tab-panel" aria-labelledby={`tr-tab-${current.id}`}>
+                  <Pic src={current.img} alt={current.title} className="tr-panel-pic" />
+                  <div className="tr-panel-body">
+                    <h3>{current.title}</h3>
+                    <p>{current.text}</p>
+                    <ul>
+                      {(current.points || []).map((pt) => (
+                        <li key={pt}>
+                          <span className="tr-tick"><Icon name="check" size={12} /></span>
+                          {pt}
+                        </li>
+                      ))}
+                    </ul>
+                    <button type="button" className="tr-btn" onClick={() => bookService(current.id)}>
+                      Book {current.tab} <Icon name="arrow" size={16} />
+                    </button>
                   </div>
                 </div>
-                <p className="tr-city-row"><Icon name="plane" size={15} /> {c.airport}</p>
-                <ul className="tr-city-hosp">
-                  {c.hospitals.map((h) => (
-                    <li key={h}><Icon name="hospital" size={14} /> {h}</li>
-                  ))}
-                </ul>
-                <div className="tr-city-actions">
-                  <button type="button" className="tr-city-btn" onClick={() => goToForm({ city: c.city })}>
-                    Book a ride <Icon name="arrow" size={15} />
-                  </button>
-                  <Link to={c.link} className="tr-city-link">Hospitals</Link>
-                </div>
               </Reveal>
-            ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-     
+      {/* ================= JOURNEY TIMELINE ================= */}
+      {journey.length > 0 && (
+        <section className="tr-section tr-section--soft">
+          <div className="tr-container">
+            <Reveal className="tr-head">
+              <span className="tr-label">{settings.journey_label}</span>
+              <h2 className="tr-title">{settings.journey_title}</h2>
+            </Reveal>
+
+            <ol className="tr-journey">
+              {journey.map((j, i) => (
+                <Reveal as="li" key={`${j.title}-${i}`} delay={i * 0.08} className="tr-journey-step">
+                  <span className="tr-journey-icon">
+                    <Icon name={j.icon} size={24} />
+                    <b>{i + 1}</b>
+                  </span>
+                  <h3>{j.title}</h3>
+                  <p>{j.text}</p>
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
+      {/* ================= TREATMENT CITIES ================= */}
+      {cities.length > 0 && (
+        <section className="tr-section">
+          <div className="tr-container">
+            <Reveal className="tr-head">
+              <span className="tr-label">{settings.cities_label}</span>
+              <h2 className="tr-title">{settings.cities_title}</h2>
+              {settings.cities_sub && <p className="tr-sub">{settings.cities_sub}</p>}
+            </Reveal>
+
+            <div className="tr-cities">
+              {cities.map((c, i) => (
+                <Reveal key={`${c.city}-${i}`} delay={i * 0.07} className="tr-city">
+                  <div className="tr-city-top">
+                    <span className="tr-city-flag" aria-hidden="true"><Flag code={c.code} emoji={c.flag} size={30} /></span>
+                    <div>
+                      <h3>{c.city}</h3>
+                      <small>{c.country}</small>
+                    </div>
+                  </div>
+                  <p className="tr-city-row"><Icon name="plane" size={15} /> {c.airport}</p>
+                  <ul className="tr-city-hosp">
+                    {(c.hospitals || []).map((h) => (
+                      <li key={h}><Icon name="hospital" size={14} /> {h}</li>
+                    ))}
+                  </ul>
+                  <div className="tr-city-actions">
+                    <button type="button" className="tr-city-btn" onClick={() => goToForm({ city: c.city })}>
+                      Book a ride <Icon name="arrow" size={15} />
+                    </button>
+                    <Link to={c.link || "#"} className="tr-city-link">Hospitals</Link>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ================= PERKS (dark band) ================= */}
-      <section className="tr-dark">
-        <div className="tr-container">
-          <Reveal className="tr-head">
-            <span className="tr-label tr-label--light">Why Patients Trust Us</span>
-            <h2 className="tr-title tr-title--light">Transport made for patients, not just passengers</h2>
-          </Reveal>
+      {perks.length > 0 && (
+        <section className="tr-dark">
+          <div className="tr-container">
+            <Reveal className="tr-head">
+              <span className="tr-label tr-label--light">{settings.perks_label}</span>
+              <h2 className="tr-title tr-title--light">{settings.perks_title}</h2>
+            </Reveal>
 
-          <div className="tr-perks">
-            {perks.map((p, i) => (
-              <Reveal key={p.title} delay={(i % 3) * 0.1} className="tr-perk">
-                <span className="tr-perk-icon"><Icon name={p.icon} size={22} /></span>
-                <h3>{p.title}</h3>
-                <p>{p.text}</p>
-              </Reveal>
-            ))}
+            <div className="tr-perks">
+              {perks.map((p, i) => (
+                <Reveal key={`${p.title}-${i}`} delay={(i % 3) * 0.1} className="tr-perk">
+                  <span className="tr-perk-icon"><Icon name={p.icon} size={22} /></span>
+                  <h3>{p.title}</h3>
+                  <p>{p.text}</p>
+                </Reveal>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ================= BOOKING FORM ================= */}
       <section className="tr-section" id="tr-book">
         <div className="tr-container" ref={formRef}>
           <Reveal className="tr-book">
             <aside className="tr-book-side">
-              <span className="tr-label tr-label--light">Book Patient Transport</span>
-              <h2>Tell us about the patient and the ride</h2>
-              <p>
-                Share the treatment city, hospital, and the patient's condition. Our coordinator will confirm the
-                right vehicle and a fixed fare.
-              </p>
-              <ul>
-                <li><Icon name="check" size={16} /> Rides matched to hospital appointments</li>
-                <li><Icon name="check" size={16} /> Wheelchair & stretcher on request</li>
-                <li><Icon name="check" size={16} /> Driver details sent by WhatsApp</li>
-                <li><Icon name="check" size={16} /> Free change if appointment moves</li>
-              </ul>
-              <a href={HOTLINE_LINK} className="tr-book-call">
-                <Icon name="phone" size={18} />
-                <span>
-                  <small>Urgent or need help?</small>
-                  {HOTLINE}
-                </span>
-              </a>
+              <span className="tr-label tr-label--light">{settings.book_label}</span>
+              <h2>{settings.book_title}</h2>
+              {settings.book_text && <p>{settings.book_text}</p>}
+              {bookPoints.length > 0 && (
+                <ul>
+                  {bookPoints.map((pt) => (
+                    <li key={pt}><Icon name="check" size={16} /> {pt}</li>
+                  ))}
+                </ul>
+              )}
+              {HOTLINE && (
+                <a href={HOTLINE_LINK} className="tr-book-call">
+                  <Icon name="phone" size={18} />
+                  <span>
+                    <small>Urgent or need help?</small>
+                    {HOTLINE}
+                  </span>
+                </a>
+              )}
             </aside>
 
             <div className="tr-book-form">
@@ -631,6 +578,7 @@ const Transport = () => {
                     Thank you. Our coordinator will contact you on WhatsApp to confirm the ride for{" "}
                     <b>{form.patient}</b> in <b>{form.city}</b>, from <b>{form.pickup}</b> to <b>{form.drop}</b>.
                   </p>
+                  {sentRef && <p className="tr-success-ref">Reference: <b>{sentRef}</b></p>}
                   <button type="button" className="tr-btn" onClick={reset}>Book another ride</button>
                 </div>
               ) : (
@@ -669,7 +617,7 @@ const Transport = () => {
                       <label htmlFor="tr-city">Treatment city *</label>
                       <select id="tr-city" name="city" value={form.city} onChange={handleInput}>
                         <option value="">Select city</option>
-                        {treatmentCities.map((c) => (
+                        {cities.map((c) => (
                           <option key={c.city} value={c.city}>{c.city}, {c.country}</option>
                         ))}
                         <option value="Other">Other city</option>
@@ -735,34 +683,38 @@ const Transport = () => {
                   </div>
 
                   {/* Patient mobility */}
-                  <fieldset className="tr-vehicles">
-                    <legend>Patient's condition</legend>
-                    <div className="tr-vehicle-grid">
-                      {mobilityOptions.map((m) => (
-                        <label key={m.id} className={`tr-vehicle ${form.mobility === m.id ? "is-on" : ""}`}>
-                          <input type="radio" name="mobility" value={m.id} checked={form.mobility === m.id} onChange={() => chooseMobility(m.id)} />
-                          <Icon name={m.icon} size={22} />
-                          <strong>{m.label}</strong>
-                          <small>{m.hint}</small>
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
+                  {mobilityOptions.length > 0 && (
+                    <fieldset className="tr-vehicles">
+                      <legend>Patient's condition</legend>
+                      <div className="tr-vehicle-grid">
+                        {mobilityOptions.map((m) => (
+                          <label key={m.id} className={`tr-vehicle ${form.mobility === m.id ? "is-on" : ""}`}>
+                            <input type="radio" name="mobility" value={m.id} checked={form.mobility === m.id} onChange={() => chooseMobility(m.id)} />
+                            <Icon name={m.icon} size={22} />
+                            <strong>{m.label}</strong>
+                            <small>{m.hint}</small>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  )}
 
                   {/* Vehicle */}
-                  <fieldset className="tr-vehicles">
-                    <legend>Vehicle <span className="tr-legend-hint">(suggested from patient's condition)</span></legend>
-                    <div className="tr-vehicle-grid tr-vehicle-grid--4">
-                      {fleet.map((f) => (
-                        <label key={f.id} className={`tr-vehicle ${form.vehicle === f.id ? "is-on" : ""}`}>
-                          <input type="radio" name="vehicle" value={f.id} checked={form.vehicle === f.id} onChange={handleInput} />
-                          <Icon name={f.icon} size={22} />
-                          <strong>{f.name}</strong>
-                          <small>{f.seats}</small>
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
+                  {fleet.length > 0 && (
+                    <fieldset className="tr-vehicles">
+                      <legend>Vehicle <span className="tr-legend-hint">(suggested from patient's condition)</span></legend>
+                      <div className="tr-vehicle-grid tr-vehicle-grid--4">
+                        {fleet.map((f) => (
+                          <label key={f.id} className={`tr-vehicle ${form.vehicle === f.id ? "is-on" : ""}`}>
+                            <input type="radio" name="vehicle" value={f.id} checked={form.vehicle === f.id} onChange={handleInput} />
+                            <Icon name={f.icon} size={22} />
+                            <strong>{f.name}</strong>
+                            <small>{f.seats}</small>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  )}
 
                   <div className="tr-field">
                     <label htmlFor="tr-notes">Medical notes (optional)</label>
@@ -775,6 +727,8 @@ const Transport = () => {
                       onChange={handleInput}
                     />
                   </div>
+
+                  {errors.submit && <p className="tr-submit-error">{errors.submit}</p>}
 
                   <button type="submit" className="tr-btn tr-btn--block" disabled={status === "sending"}>
                     {status === "sending" ? (
@@ -795,91 +749,97 @@ const Transport = () => {
       </section>
 
       {/* ================= FAQ ================= */}
-      <section className="tr-section tr-section--soft">
-        <div className="tr-container tr-faq-grid">
-          <Reveal direction="left" className="tr-faq-intro">
-            <span className="tr-label">FAQ</span>
-            <h2 className="tr-title">Questions about patient transport?</h2>
-            <p>Can't find your answer? Our team is happy to help any time.</p>
-            <Link to="/contact" className="tr-btn tr-btn--ghost">
-              Ask a question <Icon name="arrow" size={16} />
-            </Link>
-          </Reveal>
+      {faqs.length > 0 && (
+        <section className="tr-section tr-section--soft">
+          <div className="tr-container tr-faq-grid">
+            <Reveal direction="left" className="tr-faq-intro">
+              <span className="tr-label">{settings.faq_label}</span>
+              <h2 className="tr-title">{settings.faq_title}</h2>
+              {settings.faq_text && <p>{settings.faq_text}</p>}
+              <Link to="/contact" className="tr-btn tr-btn--ghost">
+                Ask a question <Icon name="arrow" size={16} />
+              </Link>
+            </Reveal>
 
-          <div className="tr-faq">
-            {faqs.map((f, i) => {
-              const open = openFaq === i;
-              return (
-                <Reveal key={f.q} delay={i * 0.06} className={`tr-faq-item ${open ? "is-open" : ""}`}>
-                  <h3>
-                    <button
-                      type="button"
-                      className="tr-faq-q"
-                      aria-expanded={open}
-                      aria-controls={`tr-faq-a-${i}`}
-                      onClick={() => setOpenFaq(open ? null : i)}
-                    >
-                      <span className="tr-faq-no">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="tr-faq-text">{f.q}</span>
-                      <span className="tr-chevron"><Icon name="chevron" size={18} /></span>
-                    </button>
-                  </h3>
-                  <div className="tr-faq-a" id={`tr-faq-a-${i}`} role="region">
-                    <div className="tr-faq-inner">
-                      <p>{f.a}</p>
+            <div className="tr-faq">
+              {faqs.map((f, i) => {
+                const open = openFaq === i;
+                return (
+                  <Reveal key={`${f.q}-${i}`} delay={i * 0.06} className={`tr-faq-item ${open ? "is-open" : ""}`}>
+                    <h3>
+                      <button
+                        type="button"
+                        className="tr-faq-q"
+                        aria-expanded={open}
+                        aria-controls={`tr-faq-a-${i}`}
+                        onClick={() => setOpenFaq(open ? null : i)}
+                      >
+                        <span className="tr-faq-no">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="tr-faq-text">{f.q}</span>
+                        <span className="tr-chevron"><Icon name="chevron" size={18} /></span>
+                      </button>
+                    </h3>
+                    <div className="tr-faq-a" id={`tr-faq-a-${i}`} role="region">
+                      <div className="tr-faq-inner">
+                        <p>{f.a}</p>
+                      </div>
                     </div>
-                  </div>
-                </Reveal>
-              );
-            })}
+                  </Reveal>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ================= RELATED SERVICES ================= */}
-      <section className="tr-section tr-section--tight">
-        <div className="tr-container">
-          <Reveal className="tr-head">
-            <span className="tr-label">Plan the Whole Trip</span>
-            <h2 className="tr-title">Transport is one part of your medical journey</h2>
-          </Reveal>
-          <div className="tr-related">
-            {relatedServices.map((r, i) => (
-              <Reveal key={r.title} delay={i * 0.07}>
-                <Link to={r.to} className="tr-rel">
-                  <span className="tr-rel-icon"><Icon name={r.icon} size={22} /></span>
-                  <span className="tr-rel-text">
-                    <strong>{r.title}</strong>
-                    <small>{r.text}</small>
-                  </span>
-                  <Icon name="arrow" size={16} />
-                </Link>
-              </Reveal>
-            ))}
+      {relatedServices.length > 0 && (
+        <section className="tr-section tr-section--tight">
+          <div className="tr-container">
+            <Reveal className="tr-head">
+              <span className="tr-label">{settings.related_label}</span>
+              <h2 className="tr-title">{settings.related_title}</h2>
+            </Reveal>
+            <div className="tr-related">
+              {relatedServices.map((r, i) => (
+                <Reveal key={`${r.title}-${i}`} delay={i * 0.07}>
+                  <Link to={r.to || "#"} className="tr-rel">
+                    <span className="tr-rel-icon"><Icon name={r.icon} size={22} /></span>
+                    <span className="tr-rel-text">
+                      <strong>{r.title}</strong>
+                      <small>{r.text}</small>
+                    </span>
+                    <Icon name="arrow" size={16} />
+                  </Link>
+                </Reveal>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ================= CTA ================= */}
-      <section className="tr-cta-wrap">
-        <div className="tr-container">
-          <Reveal className="tr-cta">
-            <div className="tr-cta-road" aria-hidden="true" />
-            <div className="tr-cta-text">
-              <h2>Flying abroad for treatment soon?</h2>
-              <p>Send us your flight and hospital details. Your driver will be waiting at the gate.</p>
-            </div>
-            <div className="tr-cta-actions">
-              <a href="#tr-book" className="tr-btn tr-btn--white">
-                Book Airport Pickup <Icon name="arrow" size={16} />
-              </a>
-              <Link to="/contact" className="tr-btn tr-btn--outline-white">
-                Contact Us
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      {(settings.cta_title || settings.cta_text) && (
+        <section className="tr-cta-wrap">
+          <div className="tr-container">
+            <Reveal className="tr-cta">
+              <div className="tr-cta-road" aria-hidden="true" />
+              <div className="tr-cta-text">
+                <h2>{settings.cta_title}</h2>
+                <p>{settings.cta_text}</p>
+              </div>
+              <div className="tr-cta-actions">
+                <a href="#tr-book" className="tr-btn tr-btn--white">
+                  Book Airport Pickup <Icon name="arrow" size={16} />
+                </a>
+                <Link to="/contact" className="tr-btn tr-btn--outline-white">
+                  Contact Us
+                </Link>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+      )}
     </main>
   );
 };
