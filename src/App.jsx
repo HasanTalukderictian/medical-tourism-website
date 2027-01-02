@@ -105,6 +105,7 @@ import AdminTreatmentPlan from './assets/Backend/AdminTreatmentPlan.jsx';
 import PlanTreatmentAdmin from './assets/Backend/PlanTreatmentAdmin.jsx';
 import AdminTransport from './assets/Backend/AdminTransport.jsx';
 import AdminInterpreter from './assets/Backend/AdminInterpreter.jsx';
+import AdminLocalGuide from './assets/Backend/AdminLocalGuide.jsx';
 
 
 function Services() {
@@ -246,7 +247,7 @@ function App() {
                         <Route path="pick-and-drop" element={<AdminPickdropPage />} />
                         <Route path="transport" element={<AdminTransport />} />
                         <Route path="interpreter" element={<AdminInterpreter />} />
-                        <Route path="local-guide" element={<LocalGuideAdmin />} />
+                        <Route path="local-guide" element={<AdminLocalGuide />} />
                         <Route path="medical-visa" element={<MedicalVisaAdmin />} />
                         <Route path="air-ticket" element={<AirTicketAdmin />} />
                         <Route path="hotel" element={<HotelAdmin />} />

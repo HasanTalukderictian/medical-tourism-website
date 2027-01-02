@@ -1,71 +1,13 @@
-import  { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { API_URL } from "../../components/api";
 import "../../Css/LocalGuide.css";
 
-/* ---------------------------- CONTACT ----------------------------
-   Asol number boshao
-------------------------------------------------------------------- */
-const CONTACT = {
-  phone: "+8801335-14605",
-  phoneLink: "tel:+880133514605",
-  whatsapp: "https://wa.me/880133514605",
-};
-
-/* ---------------------------- IMAGES ----------------------------
-   Unsplash er free demo photo. Nijer image dite chaile import kore bodlao:
-   import heroImg from "../Image/guide/hero.jpg";  ...  hero: heroImg
-   Image load na hole sundor placeholder dekhabe.
-------------------------------------------------------------------- */
-const u = (id, w = 1000) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
-const IMG = {
-  hero: u("photo-1519494026892-80bbd2d6fd0d"),
-  city: u("photo-1488646953014-85cb44e25828", 800),
-};
-
-/* ---------------------------- DATA ----------------------------
-   Guide gulo DEMO (kalponik naam). Tomar asol guide diye replace koro.
-------------------------------------------------------------------- */
-const cities = ["All", "Chennai", "Delhi NCR", "Kolkata", "Bangkok", "Kuala Lumpur"];
-
-const guides = [
-  { id: 1, name: "Rafiq Ahmed", city: "Chennai", languages: ["Bangla", "English", "Tamil"], years: 7, rating: 4.9, trips: 640, focus: "Apollo & MGM hospital area" },
-  { id: 2, name: "Sumaiya Khan", city: "Kolkata", languages: ["Bangla", "Hindi", "English"], years: 5, rating: 4.8, trips: 410, focus: "Tata Medical & AMRI area", female: true },
-  { id: 3, name: "Arjun Mehta", city: "Delhi NCR", languages: ["Hindi", "English", "Bangla"], years: 6, rating: 4.8, trips: 520, focus: "Fortis, Max & Medanta area" },
-  { id: 4, name: "Nita Somchai", city: "Bangkok", languages: ["Thai", "English"], years: 8, rating: 4.9, trips: 700, focus: "Bumrungrad & Sukhumvit area", female: true },
-  { id: 5, name: "Hafiz Rahman", city: "Kuala Lumpur", languages: ["Malay", "English", "Bangla"], years: 4, rating: 4.7, trips: 300, focus: "Prince Court & KLCC area" },
-  { id: 6, name: "Tanvir Hasan", city: "Chennai", languages: ["Bangla", "English", "Hindi"], years: 3, rating: 4.7, trips: 220, focus: "Kauvery & Vadapalani area" },
-];
-
-const helps = [
-  { icon: "hospital", title: "Hospital navigation", text: "Finds the right desk, floor and doctor's room so you never get lost." },
-  { icon: "doc", title: "Registration & billing", text: "Helps with forms, payments, insurance papers and getting reports." },
-  { icon: "pill", title: "Pharmacy & tests", text: "Takes you to the pharmacy, lab and scan centre on time." },
-  { icon: "sim", title: "SIM card & currency", text: "Helps you buy a local SIM and change money at fair rates." },
-  { icon: "food", title: "Food & daily needs", text: "Shows you halal restaurants, grocery shops and markets nearby." },
-  { icon: "map", title: "City tour on rest days", text: "Light sightseeing and shopping when your doctor says it is okay." },
-];
-
-const day = [
-  { time: "08:00", title: "Pick-up from your stay", text: "Your guide meets you at the hotel lobby with the day's plan." },
-  { time: "09:00", title: "Hospital registration", text: "Help at the international patient desk and with forms." },
-  { time: "10:30", title: "Doctor consultation", text: "Guide waits with you, helps with directions and next steps." },
-  { time: "13:00", title: "Lunch & pharmacy", text: "A clean halal meal, then medicines from the pharmacy." },
-  { time: "15:00", title: "Tests & reports", text: "Lab or scan visits, and collecting reports on time." },
-  { time: "18:00", title: "Back to your stay", text: "Drop-off and a quick plan for tomorrow." },
-];
-
-const plans = [
-  { name: "Half Day", price: 15, unit: "/ 4 hours", items: ["One hospital visit", "Registration help", "Pharmacy run"], icon: "clock" },
-  { name: "Full Day", price: 25, unit: "/ 8 hours", items: ["Hospital visit + tests", "Lunch & shopping help", "SIM & currency help", "WhatsApp support"], icon: "sun", popular: true },
-  { name: "Full Stay", price: 140, unit: "/ week", items: ["Daily guide support", "All hospital visits", "City tour on a rest day", "24/7 phone support"], icon: "calendar" },
-];
-
-const faqs = [
-  { q: "Is a local guide the same as an interpreter?", a: "A local guide helps you move around the hospital and city and handle daily tasks. Many guides speak Bangla, but for detailed medical talks with doctors we recommend a trained medical interpreter." },
-  { q: "Can I ask for a female guide?", a: "Yes. Tell us when you book and we will try to arrange a female guide in your city." },
-  { q: "Do guides travel with us in the car?", a: "Yes, your guide can ride with you. Transport is booked separately through our Pick & Drop or local transport service." },
-  { q: "How do I pay?", a: "We confirm the price before your trip. You can pay in advance or on arrival, depending on the plan." },
-];
+/* =====================================================================
+   LOCAL GUIDE — Medical Tourism design (API-driven)
+   Content: GET {API_URL}/local-guide/content
+   Booking: POST {API_URL}/local-guide-bookings
+   ===================================================================== */
 
 /* ---------------------------- ICONS ---------------------------- */
 const base = {
@@ -98,17 +40,16 @@ const paths = {
   plus: <path d="M12 5v14M5 12h14" />,
   phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z" />,
   compass: <><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></>,
+  plane: <path d="M10.5 3.5c.6-.6 1.6-.6 2.2 0 .4.5.5 1.2.2 1.8L11 9l6 2 2 2-5 1-2 5-2-6-4 4-2-.2.8-3.3-2.6-1.7.6-1.6 3.4.5 3.6-3.6z" />,
+  bed: <><path d="M3 7v11M3 12h18v6M21 18v-4a3 3 0 0 0-3-3h-7v4" /><circle cx="6.5" cy="10" r="1.6" /></>,
+  globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>,
+  star: <path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9L6.3 19.5l1.1-6L3 9.3l6-.8z" />,
+  passport: <><rect x="5" y="3" width="14" height="18" rx="2" /><circle cx="12" cy="10" r="3" /><path d="M9 16h6" /></>,
 };
 
 const Icon = ({ name, size = 20 }) => (
   <svg {...base} width={size} height={size}>
-    {paths[name]}
-  </svg>
-);
-
-const Star = ({ size = 14 }) => (
-  <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-    <path fill="currentColor" d="M12 2.5l2.94 6.1 6.56.9-4.8 4.6 1.2 6.6L12 17.5l-5.9 3.2 1.2-6.6-4.8-4.6 6.56-.9L12 2.5z" />
+    {paths[name] || paths.compass}
   </svg>
 );
 
@@ -118,7 +59,7 @@ const WhatsAppIcon = ({ size = 18 }) => (
   </svg>
 );
 
-/* ------------------- Scroll e ashle animation ------------------- */
+/* ------------------- Scroll reveal ------------------- */
 const Reveal = ({ children, className = "", delay = 0, as: Tag = "div" }) => {
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
@@ -137,7 +78,7 @@ const Reveal = ({ children, className = "", delay = 0, as: Tag = "div" }) => {
           io.disconnect();
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.12 }
     );
     io.observe(node);
     return () => io.disconnect();
@@ -150,126 +91,200 @@ const Reveal = ({ children, className = "", delay = 0, as: Tag = "div" }) => {
   );
 };
 
-/* Image na thakle / load na hole placeholder */
+/* Image fallback */
 const Pic = ({ src, alt, className = "" }) => {
   const [failed, setFailed] = useState(!src);
+  useEffect(() => { setFailed(!src); }, [src]);
   return (
     <div className={`lg-pic ${failed ? "lg-pic--empty" : ""} ${className}`}>
-      {failed ? <Icon name="compass" size={50} /> : <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />}
+      {failed ? <Icon name="globe" size={50} /> : <img src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />}
     </div>
   );
 };
 
-const SectionHead = ({ eyebrow, title, text, light = false }) => (
-  <Reveal className={`lg-head ${light ? "lg-head--light" : ""}`}>
+const SectionHead = ({ eyebrow, title, text, light = false, center = true }) => (
+  <Reveal className={`lg-head ${light ? "lg-head--light" : ""} ${center ? "" : "lg-head--left"}`}>
     <span className="lg-eyebrow">{eyebrow}</span>
     <h2>{title}</h2>
-    {text && <p>{text}</p>}
+    {text ? <p>{text}</p> : null}
   </Reveal>
 );
-
-/* Naam theke 2 ta letter (photo er bodole) */
-const initials = (name) =>
-  name
-    .split(" ")
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("");
 
 const today = () => new Date().toISOString().slice(0, 10);
 
 /* ---------------------------- PAGE ---------------------------- */
 const LocalGuide = () => {
-  const [city, setCity] = useState("All");
-  const [form, setForm] = useState({ name: "", phone: "", city: "", language: "Bangla", plan: "Full Day", date: "", days: "1", hospital: "", female: false, guide: "" });
+  const [loading, setLoading] = useState(true);
+  const [content, setContent] = useState(null);
+
+  const [form, setForm] = useState({ name: "", phone: "", city: "", language: "Bangla", plan: "", date: "", days: "1", hospital: "", female: false, guide: "" });
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const [openFaq, setOpenFaq] = useState(0);
   const formRef = useRef(null);
 
-  const list = useMemo(() => guides.filter((g) => city === "All" || g.city === city), [city]);
+  /* ---------- fetch content ---------- */
+  useEffect(() => {
+    let alive = true;
+    fetch(`${API_URL}/local-guide/content`)
+      .then((r) => r.json())
+      .then((res) => {
+        if (!alive) return;
+        const data = res && res.data ? res.data : {};
+        setContent(data);
+        const plans = data.plans || [];
+        if (plans.length) setForm((f) => ({ ...f, plan: f.plan || plans[0].name }));
+      })
+      .catch(() => { if (alive) setContent({}); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, []);
+
+  const s = (content && content.settings) || {};
+  const destinations = (content && content.cities) || [];
+  const journey = (content && content.journey) || [];
+  const trust = (content && content.trust) || [];
+  const helps = (content && content.helps) || [];
+  const day = (content && content.day) || [];
+  const plans = (content && content.plans) || [];
+  const faqs = (content && content.faqs) || [];
+  const floatLangs = s.float_langs || [];
+  const bookPoints = s.book_points || [];
+
+  const cityNames = useMemo(() => destinations.map((d) => d.city), [destinations]);
 
   const setField = (key) => (e) => {
     const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     setForm((f) => ({ ...f, [key]: value }));
   };
 
-  // Card / plan theke form e jay
   const goToForm = (patch) => {
     setForm((f) => ({ ...f, ...patch }));
     setSent(false);
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setError("");
+    if (formRef.current) formRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    /* EKHANE tomar API call boshao. Ekhon shudhu demo. Data: form */
-    setSent(true);
+    setSubmitting(true);
+    setError("");
+    fetch(`${API_URL}/local-guide-bookings`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(form),
+    })
+      .then((r) => r.json().then((body) => ({ ok: r.ok, body })))
+      .then(({ ok, body }) => {
+        if (!ok) throw new Error(body && body.message ? body.message : "Something went wrong. Please try again.");
+        setSent(true);
+      })
+      .catch((err) => setError(err.message || "Something went wrong."))
+      .finally(() => setSubmitting(false));
   };
+
+  const whatsapp = s.contact_whatsapp || "#";
+  const phoneLink = s.contact_phone_link || "#";
+
+  if (loading) {
+    return (
+      <main className="lg-page">
+        <div className="lg-container" style={{ padding: "120px 20px", textAlign: "center" }}>
+          <Icon name="globe" size={44} />
+          <p style={{ marginTop: 14 }}>Loading…</p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="lg-page">
       {/* ================= HERO ================= */}
       <section className="lg-hero">
+        <span className="lg-hero-glow" aria-hidden="true" />
         <div className="lg-container lg-hero-grid">
           <div className="lg-hero-text">
-          
             <span className="lg-badge">
-              <Icon name="compass" size={16} /> Local Guide Service
+              <Icon name="passport" size={16} /> {s.hero_badge || "Medical Travel Companion"}
             </span>
             <h1>
-              A friendly local by your side, <em>every step of treatment</em>
+              {s.hero_title || "Treatment abroad,"}{" "}
+              <em>{s.hero_highlight || "with a Bangla-speaking friend"}</em> beside you
             </h1>
-            <p>
-              New city, new language, a big hospital. Our Bangla-speaking local guides help you with hospital
-              visits, paperwork, food, SIM cards and everything in between, so your family feels at home.
-            </p>
+            <p>{s.hero_text}</p>
 
             <div className="lg-hero-actions">
               <button type="button" className="lg-btn" onClick={() => goToForm({})}>
                 Book a Guide <Icon name="arrow" size={18} />
               </button>
-              <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="lg-btn lg-btn--outline">
+              <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="lg-btn lg-btn--wa">
                 <WhatsAppIcon /> Ask on WhatsApp
               </a>
             </div>
 
+            {destinations.length ? (
+              <div className="lg-dest">
+                <span className="lg-dest-label">{s.dest_label || "Destinations"}</span>
+                <div className="lg-dest-flags">
+                  {destinations.map((d) => (
+                    <span key={d.city} className="lg-flag-chip" title={`${d.city}, ${d.country || ""}`}>
+                      <span className="lg-flag">{d.flag || "🏥"}</span> {d.city}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
             <ul className="lg-trust">
-              <li>
-                <strong>40+</strong>
-                <span>Trained guides</span>
-              </li>
-              <li>
-                <strong>5</strong>
-                <span>Cities</span>
-              </li>
-              <li>
-                <strong>4.8</strong>
-                <span>Patient rating</span>
-              </li>
+              {trust.map((t) => (
+                <li key={t.label}>
+                  <strong>{t.value}</strong>
+                  <span>{t.label}</span>
+                </li>
+              ))}
             </ul>
           </div>
 
+          {/* hero visual: journey card */}
           <div className="lg-hero-media">
-            <Pic src={IMG.hero} alt="Hospital corridor where a guide helps patients" className="lg-hero-img" />
+            <Reveal className="lg-journey">
+              <div className="lg-journey-top">
+                <span className="lg-journey-tag"><Icon name="globe" size={16} /> {s.journey_tag || "Your care journey"}</span>
+                <span className="lg-journey-live"><i /> Guided</span>
+              </div>
+              <ul className="lg-journey-steps">
+                {journey.map((j, i) => (
+                  <li key={j.label} style={{ "--i": i }}>
+                    <span className="lg-journey-ic"><Icon name={j.icon} size={18} /></span>
+                    <span className="lg-journey-label">{j.label}</span>
+                    <Icon name="check" size={16} />
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+
             <div className="lg-float lg-float--guide">
-              <span className="lg-avatar lg-avatar--sm">RA</span>
+              <span className="lg-avatar lg-avatar--sm">{s.float_init || "RA"}</span>
               <div>
-                <strong>Rafiq is waiting</strong>
-                <small>Your guide in Chennai</small>
+                <strong>{s.float_name || "Your guide is ready"}</strong>
+                <small>{s.float_sub || ""}</small>
               </div>
               <span className="lg-online" aria-hidden="true" />
             </div>
+
             <div className="lg-float lg-float--lang">
               <Icon name="lang" size={18} />
-              <span>Bangla</span>
-              <span>English</span>
-              <span>Hindi</span>
+              {floatLangs.map((l) => (
+                <span key={l}>{l}</span>
+              ))}
             </div>
-            <div className="lg-float lg-float--route">
-              <span className="lg-route-dot" />
+
+            <div className="lg-float lg-float--verified">
+              <Icon name="shield" size={20} />
               <div>
-                <small>Next stop</small>
-                <strong>Cardiology, 3rd floor</strong>
+                <strong>{s.float_verified_title || "Verified & trained"}</strong>
+                <small>{s.float_verified_sub || "Hospital-ready guides"}</small>
               </div>
             </div>
           </div>
@@ -280,49 +295,51 @@ const LocalGuide = () => {
       <section className="lg-section">
         <div className="lg-container">
           <SectionHead
-            eyebrow="How a guide helps"
-            title="More than directions, real everyday help"
-            text="Your guide takes care of the small things, so you can focus on getting better."
+            eyebrow={s.helps_eyebrow || "How a guide helps"}
+            title={s.helps_title || "Real, everyday help — far beyond directions"}
+            text={s.helps_text}
           />
           <div className="lg-helps">
             {helps.map((h, i) => (
               <Reveal key={h.title} className="lg-help" delay={(i % 3) * 0.08}>
-                <span className="lg-help-no">{String(i + 1).padStart(2, "0")}</span>
                 <span className="lg-help-icon">
-                  <Icon name={h.icon} size={26} />
+                  <Icon name={h.icon} size={24} />
                 </span>
                 <div>
                   <h3>{h.title}</h3>
                   <p>{h.text}</p>
                 </div>
+                <span className="lg-help-no">{String(i + 1).padStart(2, "0")}</span>
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ================= A DAY WITH YOUR GUIDE ================= */}
+      {/* ================= CARE DAY TIMELINE ================= */}
       <section className="lg-section lg-section--dark">
+        <span className="lg-dark-grid" aria-hidden="true" />
         <div className="lg-container lg-day">
           <div className="lg-day-intro">
             <SectionHead
               light
-              eyebrow="A day with your guide"
-              title="Here's what a typical hospital day looks like"
-              text="Every plan is shaped around your appointments. Your guide keeps the day calm and on time."
+              center={false}
+              eyebrow={s.day_eyebrow || "A day with your guide"}
+              title={s.day_title || "What a typical hospital day looks like"}
+              text={s.day_text}
             />
             <Reveal className="lg-day-card">
-              <Pic src={IMG.city} alt="Planning the day with a city map" className="lg-day-img" />
+              <Pic src={s.day_image} alt="Planning the day with a city map" className="lg-day-img" />
               <div className="lg-day-note">
                 <Icon name="shield" size={22} />
-                <span>All guides are verified and trained to support patients.</span>
+                <span>{s.day_note || "Every guide is background-checked and trained to support patients."}</span>
               </div>
             </Reveal>
           </div>
 
           <ol className="lg-timeline">
             {day.map((d, i) => (
-              <Reveal as="li" key={d.time} className="lg-tl-item" delay={i * 0.08}>
+              <Reveal as="li" key={d.title} className="lg-tl-item" delay={i * 0.06}>
                 <span className="lg-tl-time">{d.time}</span>
                 <span className="lg-tl-dot" aria-hidden="true" />
                 <div className="lg-tl-body">
@@ -335,148 +352,30 @@ const LocalGuide = () => {
         </div>
       </section>
 
-      {/* ================= GUIDES ================= */}
-      <section className="lg-section lg-section--soft">
-        <div className="lg-container">
-          <SectionHead
-            eyebrow="Meet our guides"
-            title="Local experts who speak your language"
-            text="Demo profiles. Choose a guide or let us match one to your hospital and city."
-          />
-
-          <div className="lg-chips" role="group" aria-label="Filter guides by city">
-            {cities.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className={`lg-chip ${city === c ? "is-active" : ""}`}
-                aria-pressed={city === c}
-                onClick={() => setCity(c)}
-              >
-                {c === "All" ? "All Cities" : c}
-              </button>
-            ))}
-          </div>
-
-          <div className="lg-guides" key={city}>
-            {list.map((g, i) => (
-              <Reveal as="article" key={g.id} className="lg-guide" delay={(i % 3) * 0.08}>
-                <div className="lg-guide-top">
-                  <span className={`lg-avatar ${g.female ? "lg-avatar--alt" : ""}`}>{initials(g.name)}</span>
-                  <div>
-                    <h3>{g.name}</h3>
-                    <p>
-                      <Icon name="pin" size={14} /> {g.city}
-                    </p>
-                  </div>
-                  <span className="lg-guide-rating">
-                    <Star size={13} /> {g.rating}
-                  </span>
-                </div>
-
-                <p className="lg-guide-focus">
-                  <Icon name="hospital" size={15} /> {g.focus}
-                </p>
-
-                <div className="lg-langs">
-                  {g.languages.map((l) => (
-                    <span key={l} className={l === "Bangla" ? "is-bn" : ""}>
-                      {l}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="lg-guide-stats">
-                  <div>
-                    <strong>{g.years} yrs</strong>
-                    <small>Experience</small>
-                  </div>
-                  <div>
-                    <strong>{g.trips}+</strong>
-                    <small>Patients helped</small>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  className="lg-btn lg-btn--ghost lg-btn--full"
-                  onClick={() => goToForm({ guide: g.name, city: g.city, female: !!g.female })}
-                >
-                  Request {g.name.split(" ")[0]}
-                </button>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ================= PLANS ================= */}
-      <section className="lg-section">
-        <div className="lg-container">
-          <SectionHead
-            eyebrow="Simple pricing"
-            title="Pick a plan that fits your schedule"
-            text="Sample prices in USD. The final price depends on city and hours."
-          />
-          <div className="lg-plans">
-            {plans.map((p, i) => (
-              <Reveal key={p.name} className={`lg-plan ${p.popular ? "is-popular" : ""}`} delay={i * 0.1}>
-                {p.popular && <span className="lg-popular">Most booked</span>}
-                <span className="lg-plan-icon">
-                  <Icon name={p.icon} size={26} />
-                </span>
-                <h3>{p.name}</h3>
-                <div className="lg-plan-price">
-                  <strong>${p.price}</strong>
-                  <span>{p.unit}</span>
-                </div>
-                <ul>
-                  {p.items.map((it) => (
-                    <li key={it}>
-                      <Icon name="check" size={16} /> {it}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  type="button"
-                  className={`lg-btn lg-btn--full ${p.popular ? "" : "lg-btn--ghost"}`}
-                  onClick={() => goToForm({ plan: p.name })}
-                >
-                  Choose {p.name}
-                </button>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ================= BOOKING ================= */}
       <section className="lg-section lg-section--soft lg-book-wrap" ref={formRef} id="book">
         <div className="lg-container lg-book">
           <div className="lg-book-info">
             <SectionHead
-              eyebrow="Book a guide"
-              title="Tell us when and where you need help"
-              text="We match you with a guide who knows your hospital and speaks your language, then confirm on WhatsApp."
+              center={false}
+              eyebrow={s.book_eyebrow || "Book a guide"}
+              title={s.book_title || "Tell us when and where you need help"}
+              text={s.book_text}
             />
             <ul className="lg-book-points">
-              <li>
-                <Icon name="users" size={20} /> Matched to your hospital &amp; language
-              </li>
-              <li>
-                <Icon name="heart" size={20} /> Female guide on request
-              </li>
-              <li>
-                <Icon name="shield" size={20} /> Verified &amp; trained guides
-              </li>
+              {bookPoints.map((pt, i) => (
+                <li key={i}>
+                  <span><Icon name={i === 0 ? "users" : i === 1 ? "heart" : "shield"} size={20} /></span> {pt}
+                </li>
+              ))}
             </ul>
-            <a href={CONTACT.phoneLink} className="lg-book-call">
+            <a href={phoneLink} className="lg-book-call">
               <span>
                 <Icon name="phone" size={18} />
               </span>
               <div>
                 <small>Prefer to talk?</small>
-                {CONTACT.phone}
+                {s.contact_phone}
               </div>
             </a>
           </div>
@@ -497,9 +396,8 @@ const LocalGuide = () => {
             </div>
           ) : (
             <form className="lg-form" onSubmit={handleSubmit}>
-              {form.guide && (
+              {form.guide ? (
                 <div className="lg-picked">
-                  <span className="lg-avatar lg-avatar--sm">{initials(form.guide)}</span>
                   <span>
                     Requested guide: <b>{form.guide}</b>
                   </span>
@@ -507,7 +405,7 @@ const LocalGuide = () => {
                     ×
                   </button>
                 </div>
-              )}
+              ) : null}
               <div className="lg-fields">
                 <label className="lg-field">
                   <span>Patient name</span>
@@ -523,7 +421,7 @@ const LocalGuide = () => {
                     <option value="" disabled>
                       Select city
                     </option>
-                    {cities.slice(1).map((c) => (
+                    {cityNames.map((c) => (
                       <option key={c}>{c}</option>
                     ))}
                   </select>
@@ -550,14 +448,16 @@ const LocalGuide = () => {
                     ))}
                   </select>
                 </label>
-                <label className="lg-field">
-                  <span>Plan</span>
-                  <select value={form.plan} onChange={setField("plan")}>
-                    {plans.map((p) => (
-                      <option key={p.name}>{p.name}</option>
-                    ))}
-                  </select>
-                </label>
+                {plans.length ? (
+                  <label className="lg-field">
+                    <span>Plan</span>
+                    <select value={form.plan} onChange={setField("plan")}>
+                      {plans.map((p) => (
+                        <option key={p.name}>{p.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
                 <label className="lg-field">
                   <span>Hospital (optional)</span>
                   <input type="text" value={form.hospital} onChange={setField("hospital")} placeholder="e.g. Apollo Hospitals" />
@@ -570,8 +470,9 @@ const LocalGuide = () => {
                 </span>
                 I would prefer a female guide
               </label>
-              <button type="submit" className="lg-btn lg-btn--full">
-                Request a Local Guide <Icon name="arrow" size={18} />
+              {error ? <p className="lg-form-note" style={{ color: "#f1503f" }}>{error}</p> : null}
+              <button type="submit" className="lg-btn lg-btn--full" disabled={submitting}>
+                {submitting ? "Sending…" : "Request a Local Guide"} <Icon name="arrow" size={18} />
               </button>
               <p className="lg-form-note">No payment now. We confirm the guide and price first.</p>
             </form>
@@ -582,7 +483,7 @@ const LocalGuide = () => {
       {/* ================= FAQ ================= */}
       <section className="lg-section">
         <div className="lg-container lg-faq-wrap">
-          <SectionHead eyebrow="FAQ" title="Good to know" />
+          <SectionHead eyebrow={s.faq_eyebrow || "FAQ"} title={s.faq_title || "Good to know before you travel"} />
           <div className="lg-faqs">
             {faqs.map((f, i) => {
               const open = openFaq === i;

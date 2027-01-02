@@ -38,6 +38,7 @@ const nonMedicalServices = [
       { to: "/services/transport", label: "Transport", icon: "car" },
       { to: "/services/interpreter", label: "Interpreter", icon: "chat" },
       { to: "/services/local-guide", label: "Local Guide", icon: "map" },
+         { to: "/services/Hotels", label: "Hotels", icon: "home" },
     ],
   },
   { to: "/services/medical-visa-assistance", label: "Medical Visa", icon: "doc" },
