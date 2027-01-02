@@ -1,97 +1,16 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import "../../Css/Interpreter.css";
+import { API_URL } from "../../components/api";
 
-/* ---------------------------- CONTACT ----------------------------
-   Asol number boshao
-------------------------------------------------------------------- */
-const CONTACT = {
-  phone: "+8801335-14605",
-  phoneLink: "tel:+880133514605",
-  whatsapp: "https://wa.me/880133514605",
-};
+/* =====================================================
+   INTERPRETER — shob content ekhon API theke ashe
+   GET  /api/interpreter/content      -> settings + sob section
+   POST /api/interpreter-bookings     -> booking form submit
+   Admin: AdminInterpreter.jsx theke shob edit hoy
+   ===================================================== */
 
-/* ---------------------------- DATA ----------------------------
-   Dam, sonkha DEMO. Asol tottho diye bodlao.
-------------------------------------------------------------------- */
-const languages = [
-  { name: "Bangla", native: "বাংলা", main: true },
-  { name: "English", native: "English" },
-  { name: "Hindi", native: "हिन्दी" },
-  { name: "Tamil", native: "தமிழ்" },
-  { name: "Telugu", native: "తెలుగు" },
-  { name: "Thai", native: "ไทย" },
-  { name: "Malay", native: "Bahasa Melayu" },
-  { name: "Chinese", native: "中文" },
-  { name: "Arabic", native: "العربية" },
-];
-
-const targetLanguages = languages.filter((l) => !l.main).map((l) => l.name);
-
-const helps = [
-  { icon: "stetho", title: "Doctor consultations", text: "Understand your diagnosis, options and every question you ask, word by word." },
-  { icon: "doc", title: "Consent & discharge", text: "Know exactly what you sign before surgery and what to do after going home." },
-  { icon: "lab", title: "Tests & reports", text: "Clear instructions for fasting, scans and lab tests, and help reading results." },
-  { icon: "pill", title: "Medicines & pharmacy", text: "Dose, timing and side effects explained in your own language." },
-  { icon: "bill", title: "Billing & insurance", text: "Help at the billing desk so you understand every charge." },
-  { icon: "siren", title: "Emergency support", text: "Urgent phone or video interpreting, 24 hours a day." },
-];
-
-const modes = [
-  {
-    id: "person",
-    icon: "users",
-    title: "In-person",
-    text: "Your interpreter sits with you at the hospital for consultations, tests and procedures.",
-    price: 30,
-    unit: "/ half day",
-    points: ["Best for surgery & long visits", "Available in 5 cities", "Book 24 hours ahead"],
-    popular: true,
-  },
-  {
-    id: "video",
-    icon: "video",
-    title: "Video call",
-    text: "Join your doctor's appointment over video, from anywhere.",
-    price: 12,
-    unit: "/ 30 minutes",
-    points: ["Online consultations", "Follow-ups from home", "Book same day"],
-  },
-  {
-    id: "phone",
-    icon: "phone",
-    title: "Phone",
-    text: "A quick call for short questions at the pharmacy, desk or ward.",
-    price: 6,
-    unit: "/ 15 minutes",
-    points: ["Short conversations", "Pharmacy & reception", "24/7 emergency line"],
-  },
-];
-
-const cities = ["Chennai", "Vellore", "Kolkata", "Delhi NCR", "Mumbai", "Bangalore", "Hyderabad", "Bangkok", "Kuala Lumpur", "Online (video / phone)"];
-
-const promises = [
-  { value: "60+", label: "Trained interpreters" },
-  { value: "9", label: "Languages" },
-  { value: "24/7", label: "Emergency line" },
-  { value: "100%", label: "Confidential" },
-];
-
-const faqs = [
-  { q: "Why not use a family member or a translation app?", a: "Medical words are hard to translate correctly, and a small mistake can change a treatment decision. Our interpreters are trained in medical terms, stay neutral, and keep everything private, so the patient and family can just focus on care." },
-  { q: "Are the interpreters trained in medical language?", a: "Yes. Every interpreter is trained in common medical terms, hospital procedures and patient privacy before working with patients." },
-  { q: "Can the same interpreter stay with me for the whole treatment?", a: "Yes. For in-person bookings we try to keep the same interpreter for all your visits, so you feel comfortable and do not have to repeat your story." },
-  { q: "Is my medical information kept private?", a: "Always. Our interpreters follow strict confidentiality rules and never share your information with anyone outside your care team." },
-  { q: "Can I get a female interpreter?", a: "Yes. Tell us when booking and we will arrange a female interpreter wherever possible." },
-];
-
-/* Hero er kotha (doctor → interpreter → patient) */
-const chat = [
-  { who: "doctor", name: "Doctor", lang: "English", text: "Your scan looks good. We can do the knee surgery next Monday." },
-  { who: "interpreter", name: "Interpreter", lang: "বাংলা", text: "আপনার স্ক্যান রিপোর্ট ভালো। আগামী সোমবার হাঁটুর অপারেশন করা যাবে।" },
-  { who: "patient", name: "Patient", lang: "বাংলা", text: "অপারেশনের পর কতদিন হাসপাতালে থাকতে হবে?" },
-  { who: "interpreter", name: "Interpreter", lang: "English", text: "How many days will I need to stay in the hospital after surgery?" },
-];
+/* form er duration list static (config) */
+const DURATIONS = ["30 minutes", "1-2 hours", "Half day (4 hours)", "Full day (8 hours)", "Several days"];
 
 /* ---------------------------- ICONS ---------------------------- */
 const base = {
@@ -126,7 +45,7 @@ const paths = {
 
 const Icon = ({ name, size = 20 }) => (
   <svg {...base} width={size} height={size}>
-    {paths[name]}
+    {paths[name] || paths.check}
   </svg>
 );
 
@@ -136,7 +55,7 @@ const WhatsAppIcon = ({ size = 18 }) => (
   </svg>
 );
 
-/* ------------------- Scroll e ashle animation ------------------- */
+/* ------------------- Scroll reveal ------------------- */
 const Reveal = ({ children, className = "", delay = 0, as: Tag = "div" }) => {
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
@@ -180,25 +99,75 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 /* ---------------------------- PAGE ---------------------------- */
 const emptyForm = {
-  name: "",
-  phone: "",
-  from: "Bangla",
-  to: "Hindi",
-  mode: "person",
-  city: "",
-  hospital: "",
-  date: "",
-  duration: "Half day (4 hours)",
-  female: false,
-  notes: "",
+  name: "", phone: "", from: "Bangla", to: "", mode: "person",
+  city: "", hospital: "", date: "", duration: "Half day (4 hours)", female: false, notes: "",
+};
+
+const emptyContent = {
+  settings: {}, languages: [], helps: [], modes: [], cities: [], promises: [], faqs: [], chat: [],
 };
 
 const Interpreter = () => {
+  const [content, setContent] = useState(null);
+  const [loadingContent, setLoadingContent] = useState(true);
+
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
-  const [openFaq, setOpenFaq] = useState(0);
+  const [sending, setSending] = useState(false);
   const formRef = useRef(null);
+
+  /* ---------- content load ---------- */
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const res = await fetch(`${API_URL}/interpreter/content`, { headers: { Accept: "application/json" } });
+        const json = await res.json();
+        const data = (json && json.data) || emptyContent;
+        if (!alive) return;
+        setContent(data);
+        // default from/to/mode content theke
+        const langs = data.languages || [];
+        const mainLang = langs.find((l) => l.main);
+        const otherLang = langs.find((l) => !l.main);
+        const firstMode = (data.modes || [])[0];
+        setForm((f) => ({
+          ...f,
+          from: mainLang ? mainLang.name : f.from,
+          to: otherLang ? otherLang.name : f.to,
+          mode: firstMode ? firstMode.id : f.mode,
+        }));
+      } catch (e) {
+        if (alive) setContent(emptyContent);
+      } finally {
+        if (alive) setLoadingContent(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const data = content || emptyContent;
+  const settings = data.settings || {};
+  const languages = data.languages || [];
+  const helps = data.helps || [];
+  const modes = data.modes || [];
+  const cities = data.cities || [];
+  const promises = data.promises || [];
+  const faqs = data.faqs || [];
+  const chat = data.chat || [];
+
+  const CONTACT = {
+    phone: settings.contact_phone || "",
+    phoneLink: settings.contact_phone_link || "#",
+    whatsapp: settings.contact_whatsapp || "#",
+  };
+
+  const langOptions = languages.map((l) => l.name);
+  const langPoints = Array.isArray(settings.lang_points) ? settings.lang_points : [];
+  const bookPoints = Array.isArray(settings.book_points) ? settings.book_points : [];
 
   const setField = (key) => (e) => {
     const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
@@ -212,12 +181,9 @@ const Interpreter = () => {
     if (formRef.current) formRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const swapLang = () => {
-    // Bangla shob shomoy ekdike thakbe (amader rogi Bangla bhashi)
-    setForm((f) => ({ ...f, from: f.to, to: f.from }));
-  };
+  const swapLang = () => setForm((f) => ({ ...f, from: f.to, to: f.from }));
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const er = {};
     if (!form.name.trim()) er.name = "Please enter the patient's name.";
@@ -227,12 +193,35 @@ const Interpreter = () => {
     if (form.from === form.to) er.to = "Please choose two different languages.";
     setErrors(er);
     if (Object.keys(er).length) return;
-    /* EKHANE tomar API call boshao. Ekhon shudhu demo. Data: form */
-    setSent(true);
+
+    setSending(true);
+    try {
+      const res = await fetch(`${API_URL}/interpreter-bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(form),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.message || "Request failed");
+      setSent(true);
+    } catch (err) {
+      setErrors({ submit: "Request pathano jayni. Abar try koro ba WhatsApp e jogajog koro." });
+    } finally {
+      setSending(false);
+    }
   };
 
-  const mode = modes.find((m) => m.id === form.mode);
-  const langOptions = languages.map((l) => l.name);
+  const mode = modes.find((m) => m.id === form.mode) || modes[0] || { icon: "users", title: "", price: 0, unit: "" };
+
+  if (loadingContent) {
+    return (
+      <main className="ip-page">
+        <div className="ip-container" style={{ padding: "90px 20px", textAlign: "center", color: "#6b7280" }}>
+          Loading…
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="ip-page">
@@ -240,179 +229,157 @@ const Interpreter = () => {
       <section className="ip-hero">
         <div className="ip-container ip-hero-grid">
           <div className="ip-hero-text">
-            
-            <span className="ip-badge">
-              <Icon name="lang" size={16} /> Medical Interpreter Service
-            </span>
+            {settings.hero_badge && (
+              <span className="ip-badge">
+                <Icon name="lang" size={16} /> {settings.hero_badge}
+              </span>
+            )}
             <h1>
-              Understand every word <em>your doctor says</em>
+              {settings.hero_title} {settings.hero_highlight && <em>{settings.hero_highlight}</em>}
             </h1>
-            <p>
-              Trained medical interpreters who speak Bangla and the local language, so you can talk to your
-              doctor clearly, ask every question and make the right decisions with confidence.
-            </p>
+            {settings.hero_text && <p>{settings.hero_text}</p>}
 
-            <div className="ip-hero-langs" aria-label="Languages">
-              {languages.slice(0, 6).map((l) => (
-                <span key={l.name} className={l.main ? "is-main" : ""} lang={l.name === "Bangla" ? "bn" : undefined}>
-                  {l.native}
-                </span>
-              ))}
-              <span className="is-more">+{languages.length - 6} more</span>
-            </div>
+            {languages.length > 0 && (
+              <div className="ip-hero-langs" aria-label="Languages">
+                {languages.slice(0, 6).map((l) => (
+                  <span key={l.name} className={l.main ? "is-main" : ""} lang={l.name === "Bangla" ? "bn" : undefined}>
+                    {l.native}
+                  </span>
+                ))}
+                {languages.length > 6 && <span className="is-more">+{languages.length - 6} more</span>}
+              </div>
+            )}
 
             <div className="ip-hero-actions">
               <button type="button" className="ip-btn" onClick={() => goToForm()}>
                 Book an Interpreter <Icon name="arrow" size={18} />
               </button>
-              <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="ip-btn ip-btn--wa">
-                <WhatsAppIcon /> WhatsApp
-              </a>
+              {CONTACT.whatsapp !== "#" && (
+                <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" className="ip-btn ip-btn--wa">
+                  <WhatsAppIcon /> WhatsApp
+                </a>
+              )}
             </div>
           </div>
 
           {/* Kotha bolar card */}
-          <div className="ip-chat" aria-label="Example conversation with an interpreter">
-            <div className="ip-chat-top">
-              <span className="ip-chat-live" aria-hidden="true" />
-              <strong>Consultation · Orthopedics</strong>
-              <span className="ip-chat-pair">
-                EN <Icon name="swap" size={14} /> বাং
-              </span>
+          {chat.length > 0 && (
+            <div className="ip-chat" aria-label="Example conversation with an interpreter">
+              <div className="ip-chat-top">
+                <span className="ip-chat-live" aria-hidden="true" />
+                <strong>{settings.chat_title || "Consultation"}</strong>
+                <span className="ip-chat-pair">
+                  {settings.chat_pair_left || "EN"} <Icon name="swap" size={14} /> {settings.chat_pair_right || "বাং"}
+                </span>
+              </div>
+              <ul className="ip-chat-list">
+                {chat.map((m, i) => (
+                  <li key={i} className={`ip-msg ip-msg--${m.who}`} style={{ "--i": i }}>
+                    <span className="ip-msg-meta">{m.name} · {m.lang}</span>
+                    <p lang={m.lang === "বাংলা" ? "bn" : "en"}>{m.text}</p>
+                  </li>
+                ))}
+              </ul>
+              <div className="ip-chat-typing" aria-hidden="true"><i /><i /><i /></div>
             </div>
-            <ul className="ip-chat-list">
-              {chat.map((m, i) => (
-                <li key={i} className={`ip-msg ip-msg--${m.who}`} style={{ "--i": i }}>
-                  <span className="ip-msg-meta">
-                    {m.name} · {m.lang}
-                  </span>
-                  <p lang={m.lang === "বাংলা" ? "bn" : "en"}>{m.text}</p>
-                </li>
-              ))}
-            </ul>
-            <div className="ip-chat-typing" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </div>
-          </div>
+          )}
         </div>
       </section>
 
       {/* ================= PROMISE STRIP ================= */}
-      <div className="ip-container">
-        <Reveal className="ip-promise">
-          {promises.map((p) => (
-            <div key={p.label}>
-              <strong>{p.value}</strong>
-              <span>{p.label}</span>
-            </div>
-          ))}
-        </Reveal>
-      </div>
+      {promises.length > 0 && (
+        <div className="ip-container">
+          <Reveal className="ip-promise">
+            {promises.map((p, i) => (
+              <div key={`${p.label}-${i}`}>
+                <strong>{p.value}</strong>
+                <span>{p.label}</span>
+              </div>
+            ))}
+          </Reveal>
+        </div>
+      )}
 
       {/* ================= WHERE THEY HELP ================= */}
-      <section className="ip-section">
-        <div className="ip-container">
-          <SectionHead
-            eyebrow="Where we help"
-            title="An interpreter by your side, at every step"
-            text="From the first consultation to the day you go home, nothing gets lost in translation."
-          />
-          <div className="ip-helps">
-            {helps.map((h, i) => (
-              <Reveal key={h.title} className="ip-help" delay={(i % 3) * 0.08}>
-                <span className="ip-help-icon">
-                  <Icon name={h.icon} size={26} />
-                </span>
-                <h3>{h.title}</h3>
-                <p>{h.text}</p>
-              </Reveal>
-            ))}
+      {helps.length > 0 && (
+        <section className="ip-section">
+          <div className="ip-container">
+            <SectionHead eyebrow={settings.helps_eyebrow} title={settings.helps_title} text={settings.helps_text} />
+            <div className="ip-helps">
+              {helps.map((h, i) => (
+                <Reveal key={`${h.title}-${i}`} className="ip-help" delay={(i % 3) * 0.08}>
+                  <span className="ip-help-icon"><Icon name={h.icon} size={26} /></span>
+                  <h3>{h.title}</h3>
+                  <p>{h.text}</p>
+                </Reveal>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ================= LANGUAGES ================= */}
-      <section className="ip-section ip-section--soft">
-        <div className="ip-container ip-lang-wrap">
-          <div className="ip-lang-text">
-            <SectionHead
-              eyebrow="Languages"
-              title="We speak your language, and your doctor's"
-              text="Every interpreter speaks Bangla, plus the language of the hospital, so the conversation flows naturally."
-            />
-            <ul className="ip-lang-points">
-              <li>
-                <Icon name="check" size={16} /> Native Bangla speakers
-              </li>
-              <li>
-                <Icon name="check" size={16} /> Trained in medical terms
-              </li>
-              <li>
-                <Icon name="check" size={16} /> Female interpreters on request
-              </li>
-            </ul>
-          </div>
+      {languages.length > 0 && (
+        <section className="ip-section ip-section--soft">
+          <div className="ip-container ip-lang-wrap">
+            <div className="ip-lang-text">
+              <SectionHead eyebrow={settings.lang_eyebrow} title={settings.lang_title} text={settings.lang_text} />
+              {langPoints.length > 0 && (
+                <ul className="ip-lang-points">
+                  {langPoints.map((pt) => (
+                    <li key={pt}><Icon name="check" size={16} /> {pt}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
-          <div className="ip-langs">
-            {languages.map((l, i) => (
-              <Reveal key={l.name} className={`ip-lang ${l.main ? "is-main" : ""}`} delay={(i % 3) * 0.06}>
-                <strong lang={l.name === "Bangla" ? "bn" : undefined}>{l.native}</strong>
-                <span>{l.name}</span>
-              </Reveal>
-            ))}
+            <div className="ip-langs">
+              {languages.map((l, i) => (
+                <Reveal key={`${l.name}-${i}`} className={`ip-lang ${l.main ? "is-main" : ""}`} delay={(i % 3) * 0.06}>
+                  <strong lang={l.name === "Bangla" ? "bn" : undefined}>{l.native}</strong>
+                  <span>{l.name}</span>
+                </Reveal>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
-
-    
+        </section>
+      )}
 
       {/* ================= BOOKING ================= */}
       <section className="ip-section ip-book-wrap" ref={formRef} id="book">
         <div className="ip-container ip-book">
           <div className="ip-book-info">
-            <span className="ip-eyebrow ip-eyebrow--light">Book an interpreter</span>
-            <h2>Tell us when you need help</h2>
-            <p>We confirm your interpreter on WhatsApp, with their name and phone number, before your appointment.</p>
+            <span className="ip-eyebrow ip-eyebrow--light">{settings.book_eyebrow || "Book an interpreter"}</span>
+            <h2>{settings.book_title}</h2>
+            {settings.book_text && <p>{settings.book_text}</p>}
 
             <div className="ip-book-summary">
-              <span className="ip-book-icon">
-                <Icon name={mode.icon} size={24} />
-              </span>
+              <span className="ip-book-icon"><Icon name={mode.icon} size={24} /></span>
               <div>
                 <small>Your booking</small>
-                <strong>
-                  {form.from} <Icon name="swap" size={14} /> {form.to}
-                </strong>
-                <span>
-                  {mode.title} · from ${mode.price} {mode.unit}
-                </span>
+                <strong>{form.from} <Icon name="swap" size={14} /> {form.to}</strong>
+                <span>{mode.title} · from ${mode.price} {mode.unit}</span>
               </div>
             </div>
 
-            <ul className="ip-book-points">
-              <li>
-                <Icon name="shield" size={18} /> Strict patient confidentiality
-              </li>
-              <li>
-                <Icon name="users" size={18} /> Same interpreter for all your visits
-              </li>
-              <li>
-                <Icon name="siren" size={18} /> 24/7 emergency phone line
-              </li>
-            </ul>
+            {bookPoints.length > 0 && (
+              <ul className="ip-book-points">
+                {bookPoints.map((pt, i) => (
+                  <li key={pt}><Icon name={["shield", "users", "siren"][i] || "check"} size={18} /> {pt}</li>
+                ))}
+              </ul>
+            )}
 
-            <a href={CONTACT.phoneLink} className="ip-book-call">
-              <Icon name="phone" size={18} /> {CONTACT.phone}
-            </a>
+            {CONTACT.phone && (
+              <a href={CONTACT.phoneLink} className="ip-book-call">
+                <Icon name="phone" size={18} /> {CONTACT.phone}
+              </a>
+            )}
           </div>
 
           {sent ? (
             <div className="ip-form ip-form--done" role="status">
-              <span className="ip-done-icon">
-                <Icon name="check" size={34} />
-              </span>
+              <span className="ip-done-icon"><Icon name="check" size={34} /></span>
               <h3>Booking request sent!</h3>
               <p>
                 Thank you, {form.name.split(" ")[0]}. We will confirm your {form.from}–{form.to} interpreter for{" "}
@@ -429,9 +396,7 @@ const Interpreter = () => {
                 <label className="ip-field">
                   <span>Patient speaks</span>
                   <select value={form.from} onChange={setField("from")}>
-                    {langOptions.map((l) => (
-                      <option key={l}>{l}</option>
-                    ))}
+                    {langOptions.map((l) => <option key={l}>{l}</option>)}
                   </select>
                 </label>
                 <button type="button" className="ip-swap" onClick={swapLang} aria-label="Swap languages">
@@ -440,57 +405,49 @@ const Interpreter = () => {
                 <label className="ip-field">
                   <span>Doctor speaks</span>
                   <select value={form.to} onChange={setField("to")}>
-                    {langOptions.map((l) => (
-                      <option key={l}>{l}</option>
-                    ))}
+                    {langOptions.map((l) => <option key={l}>{l}</option>)}
                   </select>
                 </label>
               </div>
               {errors.to && <em className="ip-pair-error">{errors.to}</em>}
 
               {/* Mode */}
-              <div className="ip-field ip-field--full">
-                <span>Type of interpreting</span>
-                <div className="ip-mode-pick" role="radiogroup" aria-label="Type of interpreting">
-                  {modes.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={form.mode === m.id}
-                      className={form.mode === m.id ? "is-on" : ""}
-                      onClick={() => setForm((f) => ({ ...f, mode: m.id }))}
-                    >
-                      <Icon name={m.icon} size={17} /> {m.title}
-                    </button>
-                  ))}
+              {modes.length > 0 && (
+                <div className="ip-field ip-field--full">
+                  <span>Type of interpreting</span>
+                  <div className="ip-mode-pick" role="radiogroup" aria-label="Type of interpreting">
+                    {modes.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={form.mode === m.id}
+                        className={form.mode === m.id ? "is-on" : ""}
+                        onClick={() => setForm((f) => ({ ...f, mode: m.id }))}
+                      >
+                        <Icon name={m.icon} size={17} /> {m.title}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="ip-fields">
                 <label className={`ip-field ${errors.name ? "has-error" : ""}`}>
-                  <span>
-                    Patient name <i>*</i>
-                  </span>
+                  <span>Patient name <i>*</i></span>
                   <input type="text" value={form.name} onChange={setField("name")} placeholder="Full name" autoComplete="name" />
                   {errors.name && <em>{errors.name}</em>}
                 </label>
                 <label className={`ip-field ${errors.phone ? "has-error" : ""}`}>
-                  <span>
-                    Phone / WhatsApp <i>*</i>
-                  </span>
+                  <span>Phone / WhatsApp <i>*</i></span>
                   <input type="tel" value={form.phone} onChange={setField("phone")} placeholder="+880 1XXX-XXXXXX" autoComplete="tel" />
                   {errors.phone && <em>{errors.phone}</em>}
                 </label>
                 <label className={`ip-field ${errors.city ? "has-error" : ""}`}>
-                  <span>
-                    City <i>*</i>
-                  </span>
+                  <span>City <i>*</i></span>
                   <select value={form.city} onChange={setField("city")}>
                     <option value="">Select city</option>
-                    {cities.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
+                    {cities.map((c) => <option key={c}>{c}</option>)}
                   </select>
                   {errors.city && <em>{errors.city}</em>}
                 </label>
@@ -499,43 +456,32 @@ const Interpreter = () => {
                   <input type="text" value={form.hospital} onChange={setField("hospital")} placeholder="e.g. Apollo Hospitals" />
                 </label>
                 <label className={`ip-field ${errors.date ? "has-error" : ""}`}>
-                  <span>
-                    Date <i>*</i>
-                  </span>
+                  <span>Date <i>*</i></span>
                   <input type="date" min={today()} value={form.date} onChange={setField("date")} />
                   {errors.date && <em>{errors.date}</em>}
                 </label>
                 <label className="ip-field">
                   <span>How long?</span>
                   <select value={form.duration} onChange={setField("duration")}>
-                    <option>30 minutes</option>
-                    <option>1-2 hours</option>
-                    <option>Half day (4 hours)</option>
-                    <option>Full day (8 hours)</option>
-                    <option>Several days</option>
+                    {DURATIONS.map((d) => <option key={d}>{d}</option>)}
                   </select>
                 </label>
                 <label className="ip-field ip-field--full">
                   <span>Anything we should know? (optional)</span>
-                  <textarea
-                    rows="3"
-                    value={form.notes}
-                    onChange={setField("notes")}
-                    placeholder="e.g. appointment time, department, type of treatment"
-                  />
+                  <textarea rows="3" value={form.notes} onChange={setField("notes")} placeholder="e.g. appointment time, department, type of treatment" />
                 </label>
               </div>
 
               <label className="ip-check">
                 <input type="checkbox" checked={form.female} onChange={setField("female")} />
-                <span className="ip-check-box" aria-hidden="true">
-                  <Icon name="check" size={14} />
-                </span>
+                <span className="ip-check-box" aria-hidden="true"><Icon name="check" size={14} /></span>
                 I would prefer a female interpreter
               </label>
 
-              <button type="submit" className="ip-btn ip-btn--full">
-                Request Interpreter <Icon name="arrow" size={18} />
+              {errors.submit && <p className="ip-form-note" style={{ color: "#c0392b" }}>{errors.submit}</p>}
+
+              <button type="submit" className="ip-btn ip-btn--full" disabled={sending}>
+                {sending ? "Sending…" : <>Request Interpreter <Icon name="arrow" size={18} /></>}
               </button>
               <p className="ip-form-note">No payment now. We confirm the interpreter and price first.</p>
             </form>
@@ -543,7 +489,6 @@ const Interpreter = () => {
         </div>
       </section>
 
-      
     </main>
   );
 };
